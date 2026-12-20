@@ -32,6 +32,8 @@ Píst přistál nahoře po 1,0833 s odvozených z vodorovné dráhy. Největší
 
 Mechanika předstisku a tolerance hrany má mezní kontroly v časech 99/100/101 a 59/60/61 ms. Tyto kontroly nastavují čas události přímo. Test vstupu zvlášť posílá WASD, pohyb myší, skok, pravé tlačítko, volbu všech devíti startů, reset, nápovědu a měření do řadiče hry. Neověřuje fyzická zařízení ani subjektivní dojem z citlivosti.
 
+Při zkoušce čistého klonu se po stisku F1 zároveň s nápovědou aktivovalo drátové zobrazení vývojové sestavy. Projekt ruší tuto výchozí vazbu. Testovací skript nyní kontroluje i změnu režimu vykreslování na Wireframe.
+
 ### Skutečná frekvence snímků
 
 Samostatné běhy s DirectX 12, 1920 × 1080, 100 % rozlišení, vykreslování mimo obrazovku. Dvě sekundy zahřátí, poté 12 s běhu po trase R3–W3–R4 a zpět na každý limit. Měří se čas mezi herními snímky včetně čekání na limit.

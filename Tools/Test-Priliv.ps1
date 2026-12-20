@@ -21,7 +21,7 @@ function Invoke-PrilivTrial([string]$Name,[string]$Flags,[string]$Expected) {
     $lines = Get-Content -LiteralPath $log
     $lines | Select-String 'EA_(COMPLETE|REPEAT|RATE|VIEWPORT|BENCH|INPUT_COMPLETE|FAIL|CAPTURE)' | ForEach-Object Line
     if ($proc.ExitCode -ne 0 -or -not ($lines -match $Expected) -or
-        ($lines -match 'EA_FAIL|Fatal error|: Error: |Ensure condition failed')) {
+        ($lines -match 'EA_FAIL|Fatal error|: Error: |Ensure condition failed|Set new viewmode: Wireframe')) {
         throw "$Name failed. Inspect $log"
     }
 }
