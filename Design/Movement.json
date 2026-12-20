@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "units": "m,s,deg",
+  "capsule": {"radius": 0.42, "half_height": 0.96, "eye_from_floor": 1.62, "step": 0.30, "walkable_deg": 35},
+  "ground": {"speed": 8, "accel": 32, "brake": 28},
+  "air": {"accel": 9, "speed_cap": 12, "gravity": 20, "jump_speed": 7},
+  "timing": {"max_step_s": 0.008333333333333333, "coyote_s": 0.060, "buffer_s": 0.100, "hold_jump": true},
+  "piston": {"speed": 9.25, "vertical": 14.5, "min_down_deg": 55, "steering_lock_s": 0.15,
+             "health_cost": 8, "ammo_cost": 2, "cooldown_s": 0.95},
+  "practice": {"health": 100, "piston_ammo": 8, "fov_horizontal_16_9_deg": 105}
+}

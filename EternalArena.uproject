@@ -1,0 +1,15 @@
+{
+ "FileVersion": 3,
+ "EngineAssociation": "5.9",
+ "Category": "Games",
+ "Description": "Eternal Arena - Priliv",
+ "Modules": [{"Name":"EternalArena","Type":"Runtime","LoadingPhase":"Default"}],
+ "Plugins": [
+  {"Name":"ProceduralMeshComponent","Enabled":true},
+  {"Name":"ModelingToolsEditorMode","Enabled":false},
+  {"Name":"OnlineSubsystem","Enabled":false},
+  {"Name":"ModelContextProtocol","Enabled":false},
+  {"Name":"AndroidFileServer","Enabled":false},
+  {"Name":"Fab","Enabled":false}
+ ]
+}
