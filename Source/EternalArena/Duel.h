@@ -28,6 +28,10 @@ bool PrivateAddress(const FString& Text,uint32& Value);
 struct FRules
 {
     uint8 Starts[14]={};
+    FVector Exits[14][2]={};
+    int RecentFrames=360;
+    double Exposure=3000, ProtectionRadius=600;
+    int CrowdedAt=6, RunoutCost[14]={};
     int TeamGoal=35;
     int Frags=25, Time=36000, Count=480, Lock=180, Overtime=5400, Board=720, Credit=240;
     double Reconnect=30;
@@ -98,6 +102,8 @@ struct FPlayer : FStats
     uint8 Ground=1, Weapon=0, Active=0, Waiting=0, Bot=0;
     bool Alive() const { return Active && !Waiting && HP>0; }
     bool Safe() const { return Alive() && Clock<Shield; }
+    double ShieldLeft() const { return Safe()?Shield-Clock:0.; }
+    double RadiusLeft(double Radius) const { return Safe()?FMath::Max(0.,Radius-FVector::Dist(Pos,Spawn)):0.; }
     FRotator Aim() const { return FRotator(Pitch,Yaw,0); }
 };
 struct FCue
@@ -280,7 +286,7 @@ private:
     struct FSeat { FGuid Identity; double Reserved=0; int Source=-1; uint32 At=0; };
     FSeat Reservations[Tide::Capacity];
     TMap<FGuid,Tide::FStats> Ledger;
-    struct FHit { int Source, Victim, Points; FVector From, Push=FVector::ZeroVector; };
+    struct FHit { int Source, Victim, Points, Mode; FVector From, Push=FVector::ZeroVector; };
     TArray<FHit> Hits;
     void ResolveHits();
     int Trial=0;
@@ -289,7 +295,9 @@ private:
     TArray<FIntent> Pending;
     TArray<Tide::FFlash> Flashes;
     double Last=0, Total=0, Start=0, Heard=0, Sample=0;
-    double Sent[128]={}, Used[14]={};
+    double Sent[128]={};
+    uint32 Used[14]={};
+    double ExitRisk(int Slot,int StartIndex) const;
     FVector Death[Tide::Capacity]={}, Smooth=FVector::ZeroVector;
     uint32 BindIp=0x7f000001;
     uint32 Serial=0, Sequence=0, Seen=0, PrevPad=0, Life=0;
@@ -309,10 +317,12 @@ private:
     bool BotProbe=false;
 #if !UE_BUILD_SHIPPING
     bool DryMetrics=false;
+    FRandomStream ExerciseDice;
+    bool PairedExercise=false, ReferenceRank=false;
     struct FBirth { int Pad=0; uint32 Life=0; bool Repeat=false; };
     FBirth Birth[Tide::Capacity];
     void SampleStarts();
-    bool ProbeResult=false;
+    bool ProbeResult=false, ReturnPhoto=false, ShieldPhoto=false;
     uint32 NextPhoto=0;
     int ProbeLength=0, ProbeSlot=0, ShotCount=0;
     uint32 ProbeBegin=0, ProbeRound=0, ProbePhase=999;
@@ -337,7 +347,7 @@ private:
     void DrawSites(double Dt);
     UProceduralMeshComponent *Bases[Tide::Sites]={}, *Goods[Tide::Sites]={}, *Beacon[Tide::Sites]={}, *Signal[Tide::Sites]={};
     double Drift=0;
-    bool Damage(int I,int Victim,int Amount,FVector From,bool Electric=false);
+    bool Damage(int I,int Victim,int Amount,FVector From,bool Electric=false,int Mode=-1);
     UProceduralMeshComponent *Water=nullptr, *Foam=nullptr, *Signs=nullptr;
     FSoundEdges Alarm;
     uint32 ShockLife=0;

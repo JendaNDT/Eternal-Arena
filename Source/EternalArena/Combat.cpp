@@ -45,12 +45,43 @@ bool FDuel::Wall(FVector A,FVector B,double Radius,FHitResult* Hit) const
     return R.GetWorld()->LineTraceSingleByChannel(Hit?*Hit:Temp,A,B,ECC_Visibility,Q);
 }
 
+// Score the next corner from the server snapshot, not from a bot's target.
+// A second shooter is dangerous even when the nearest one is behind cover.
+// Each opponent contributes once, taking the worse of the two exit samples.
+double FDuel::ExitRisk(int Slot,int StartIndex) const
+{
+    const FVector Eyes(0,0,R.T.Eye);
+    double Risk=0;
+    for (int K=0;K<Seats;++K)
+    {
+        const auto& Enemy=State.P[K];
+        if (K==Slot || !Enemy.Alive() || State.Allies(Slot,K)) continue;
+        double Worst=0;
+        for (const FVector& Feet:Rules.Exits[StartIndex])
+        {
+            const FVector Center=Feet+FVector(0,0,R.T.Half+.4);
+            const FVector Delta=Center-Enemy.Pos;
+            const double Gap=Delta.Size();
+            if (Gap>=Rules.Exposure) continue;
+            const FVector Eye=Enemy.Pos+Eyes;
+            if (Wall(Eye,Center) && Wall(Eye,Center+Eyes)) continue;
+            const bool Aimed=(Enemy.Aim().Vector()|Delta.GetSafeNormal())>.87;
+            const double RiskAtExit=(Aimed?17.:11.)*(1.-Gap/Rules.Exposure);
+            Worst=FMath::Max(Worst,RiskAtExit);
+        }
+        Risk+=Worst;
+    }
+    return FMath::Min(22.,Risk);
+}
+
 void FDuel::Spawn(int I)
 {
     auto& P=State.P[I];
 
     const auto Starts=Flow::At(R.Plant->Data,TEXT("spawns"));
     double Best=-1.e6;
+    const bool Returning=P.Life && !P.HP && Fighting();
+    const bool Crowded=Returning && !State.Teams && Population()>=Rules.CrowdedAt;
     int Index=-1;
     FVector Place{};
     float Yaw=0;
@@ -83,14 +114,35 @@ void FDuel::Spawn(int I)
         }
         for (int K=0;K<Capacity;++K) if (K!=I && !State.Allies(I,K) && State.Traps[K].Until &&
             FVector::Dist(A,FVector(State.Traps[K].Pos))<350.) Threat=true;
-        double Rank=FMath::Min(Range,24.)-12*Visible-8*Threat-6*(Last-Used[J]<6)
-            -4*(P.Life && FVector::Dist(A,Death[I])<800)+FMath::FRand()*.1;
+        double Noise;
+#if !UE_BUILD_SHIPPING
+        if (PairedExercise) Noise=ExerciseDice.FRand();
+        else
+#endif
+        Noise=FMath::FRand();
+        const bool Recent=State.Frame-Used[J]<uint32(Rules.RecentFrames);
+        double Rank=FMath::Min(Range,24.)-12*Visible-8*Threat-6*Recent
+            -4*(P.Life && FVector::Dist(A,Death[I])<800)+Noise*.1;
         if (Range>=10 && !Visible && !Threat) Rank+=50;
-        if (State.Teams && P.Team==Rules.Starts[J]) Rank+=100;
+        const bool Home=State.Teams && P.Team==Rules.Starts[J];
+        if (Home) Rank+=100;
+        if (Rank<=Best) continue; // Remaining terms only subtract.
+        if (Returning)
+        {
+#if !UE_BUILD_SHIPPING
+            if (!ReferenceRank)
+#endif
+            {
+                Rank-=ExitRisk(I,J);
+                if (Crowded) Rank-=Rules.RunoutCost[J];
+                if (State.Cycle && Basin.Phase(State.ActiveSteps)==EWater::Alarm &&
+                    Basin.Contains(A) && A.Z<300) Rank-=8;
+            }
+        }
         if (Rank>Best) { Best=Rank; Place=A; Yaw=Flow::N(D,TEXT("yaw_deg")); Index=J; }
     }
     if (Index<0) { P.Active=1; P.HP=0; P.Return=.15; return; }
-    Used[Index]=Last;
+    Used[Index]=State.Frame;
     if (State.Teams) UE_LOG(LogTemp,Display,TEXT("TDM spawn id=%u team=%d start=%d home=%d"),P.Number,P.Team,Index+1,Rules.Starts[Index]==P.Team);
 #if !UE_BUILD_SHIPPING
     if (DryMetrics) Birth[I]={Index+1,Life+1,P.Life!=0 && P.HP==0};
@@ -135,6 +187,10 @@ void FDuel::Simulate(int I,FPlayer& P,const FIntent& C,uint32 Step)
         Boosting=Mode==Pressure && P.Ground && -P.Pitch>=R.T.MinDown;
         if (P.Count(P.Weapon)>=Price && (!Boosting || P.HP>R.T.Cost))
         {
+#if !UE_BUILD_SHIPPING
+            if (Server && DryMetrics && Fighting())
+                UE_LOG(LogTemp,Display,TEXT("BAL fire %u %u %d"),State.Frame,P.Life,Boosting?int(Boost):Mode);
+#endif
             P.Shield=0;
             if (!Boosting)
             {
@@ -171,7 +227,7 @@ void FDuel::Simulate(int I,FPlayer& P,const FIntent& C,uint32 Step)
     P.Pos=R.Pos; P.Speed=R.Speed; P.Normal=R.FloorN;
     P.Clock=R.Clock; P.Edge=R.Edge; P.Queue=R.Queue; P.Locked=R.Locked; P.Next=R.NextFire;
     P.Stride=R.Stride; P.Ground=R.Grounded; P.HP=R.HP; P.Ammo=R.Ammo;
-    if (FVector::Dist(P.Pos,P.Spawn)>300) P.Shield=0;
+    if (FVector::Dist(P.Pos,P.Spawn)>Rules.ProtectionRadius) P.Shield=0;
     if (Server && R.Hops>Hops && !Boosting) Cue(Leap,I,P.Pos,P.Pos);
 }
 
@@ -188,13 +244,19 @@ void FDuel::Cue(int Kind,int I,FVector A,FVector B,int Target,int Amount)
     if (Lab) UE_LOG(LogTemp,Display,TEXT("DUEL event stage=%d t=%d kind=%d from=%d to=%d amount=%d"),State.Stage,State.Age,Kind,I,Target,Amount);
 }
 
-bool FDuel::Damage(int I,int Victim,int Amount,FVector From,bool Electric)
+bool FDuel::Damage(int I,int Victim,int Amount,FVector From,bool Electric,int Mode)
 {
     auto& P=State.P[Victim];
     if (State.Allies(I,Victim) || !P.Alive() || (!Electric && P.Safe()) || Amount<=0) return false;
     auto& Record=Reservations[Victim];
     if (I!=Victim) { Record.Source=I; Record.At=State.Frame; }
     const int Absorbed=Electric?0:FMath::Min(P.Armor,Amount/2);
+#if !UE_BUILD_SHIPPING
+    // Record the actual origin of deferred impacts, even after switching weapons.
+    if (DryMetrics && Fighting() && Mode>=0 && I!=Victim)
+        UE_LOG(LogTemp,Display,TEXT("BAL hit %u %u %d %d %d %d"),State.Frame,P.Life,Mode,
+            FMath::Min(P.HP,Amount-Absorbed),Absorbed,int(Amount-Absorbed>=P.HP));
+#endif
     P.Armor-=Absorbed;
     P.HP=FMath::Max(0,P.HP-Amount+Absorbed);
     if (Lab && Absorbed)
@@ -306,7 +368,7 @@ void FDuel::Shoot(int I,int Kind)
             else Cue(Petal,I,Muzzle,A+Dir*Distance,0,Ray);
         }
         for (int J=0;J<Capacity;++J) if (DamageSum[J])
-            Hits.Add({I,J,DamageSum[J],A});
+            Hits.Add({I,J,DamageSum[J],Kind,A});
         Cue(Kind,I,Muzzle,Endpoint);
         if (Lab) UE_LOG(LogTemp,Display,TEXT("DUEL rewind frames=%d ping=%.1f live_hit=%d past_hit=%d rays=%d"),
             Frames,State.Ping[I],LiveHit,PastHit,Rays);
@@ -319,7 +381,7 @@ void FDuel::Shoot(int I,int Kind)
             auto& Target=State.P[J];
             FVector V=Target.Pos-A;
             if (I==J || State.Allies(I,J) || !Target.Alive() || V.Size()>600 || (V.GetSafeNormal()|Unit)<.8660254 || Wall(A,Target.Pos)) continue;
-            Hits.Add({I,J,18,A,Unit});
+            Hits.Add({I,J,18,Kind,A,Unit});
         }
     }
     else
@@ -382,7 +444,7 @@ void FDuel::Projectiles()
             {
                 if (Direct)
                 {
-                    Damage(I,VictimId,40,A);
+                    Damage(I,VictimId,40,A,false,B.Kind);
                     Cue(Fizzle,I,Point,A,0,B.Kind);
                 }
                 else
@@ -395,12 +457,12 @@ void FDuel::Projectiles()
             }
             else if (B.Kind==Shard)
             {
-                if (Direct) Damage(I,VictimId,35,A);
+                if (Direct) Damage(I,VictimId,35,A,false,B.Kind);
                 Cue(Fizzle,I,Point,A,0,B.Kind);
             }
             else if (B.Kind==Disc)
             {
-                if (Direct) Damage(I,VictimId,38,A);
+                if (Direct) Damage(I,VictimId,38,A,false,B.Kind);
                 Cue(Fizzle,I,Point,A,0,B.Kind);
             }
             else
@@ -408,13 +470,13 @@ void FDuel::Projectiles()
                 Cue(Burst,I,Point,A);
                 for (int J=0;J<Capacity;++J)
                 {
-                    if (J==VictimId) { Damage(I,J,76,A); continue; }
+                    if (J==VictimId) { Damage(I,J,76,A,false,B.Kind); continue; }
                     auto& Victim=State.P[J];
                     double Range=Surface(Point,Victim.Pos,R.T);
                     if (!Victim.Alive() || Range>=350) continue;
                     bool Occluded=Wall(Point,Victim.Pos);
                     if (Lab) UE_LOG(LogTemp,Display,TEXT("DUEL splash stage=%d victim=%d cm=%.1f blocked=%d"),State.Stage,J,Range,Occluded);
-                    if (!Occluded) Damage(I,J,FMath::RoundToInt((1-Range/350)*(J==I?30:60)),Point);
+                    if (!Occluded) Damage(I,J,FMath::RoundToInt((1-Range/350)*(J==I?30:60)),Point,false,B.Kind);
                 }
             }
             break;
@@ -433,7 +495,7 @@ void FDuel::ResolveHits()
     for (const auto& H:Hits)
     {
         auto& Target=State.P[H.Victim];
-        if (!Damage(H.Source,H.Victim,H.Points,H.From) || !Target.Alive() || H.Push.IsZero()) continue;
+        if (!Damage(H.Source,H.Victim,H.Points,H.From,false,H.Mode) || !Target.Alive() || H.Push.IsZero()) continue;
         Target.Speed=(Target.Speed+H.Push.GetSafeNormal2D()*880).GetClampedToMaxSize2D(R.T.Cap);
         Target.Speed.Z=FMath::Max(360.,Target.Speed.Z);
         Target.Ground=0; Target.Edge=-100;

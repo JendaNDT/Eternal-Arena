@@ -1,6 +1,8 @@
 #include "Duel.h"
 #include "Harbor.h"
 #include "Practice.h"
+#include "Engine/World.h"
+#include "FlowData.h"
 #include "GameFramework/PlayerController.h"
 #include "InputKeyEventArgs.h"
 #include "IPAddress.h"
@@ -18,6 +20,51 @@ void FDuel::CheckTeams()
         ++Checks;
         if (!OK) { ++Errors; UE_LOG(LogTemp,Error,TEXT("TDM check failed %s"),Label); }
     };
+    // Real map, 14 starts and two independent sight samples per start.
+    const FVector Up(0,0,1), Center(0,0,R.T.Half+.4);
+    for (const auto& Pair:Rules.Exits) for (const FVector& Feet:Pair)
+    {
+        Expect(Wall(Feet+Up*2,Feet-Up*2),TEXT("exit has a floor"));
+        Expect(!R.GetWorld()->OverlapBlockingTestByChannel(Feet+Center,FQuat::Identity,ECC_Pawn,
+            FCollisionShape::MakeCapsule(R.T.Radius,R.T.Half),FCollisionQueryParams(NAME_None,false,&R)),
+            TEXT("exit admits capsule"));
+    }
+    {
+        auto& Runner=State.P[0];
+        auto& Guard=State.P[1];
+        Runner.Active=Guard.Active=1;
+        Runner.Team=1; Guard.Team=2;
+        Guard.Pos=Flow::P(61,18,4)+Center;
+        Runner.Pos=Runner.Spawn=Flow::P(69,13,4)+Center;
+        Expect(Wall(Guard.Pos+Up*R.T.Eye,Runner.Pos),TEXT("K4 screens S5"));
+        Guard.Yaw=90;
+        const double Watching=ExitRisk(0,4);
+        Guard.Yaw=-90;
+        Expect(Watching>ExitRisk(0,4) && ExitRisk(0,4)>0,TEXT("S5 watched turn"));
+        Guard.Team=1;
+        Expect(!ExitRisk(0,4),TEXT("no risk from teammate"));
+        Guard.Team=2; Guard.HP=0;
+        Expect(!ExitRisk(0,4),TEXT("no risk from dead enemy"));
+        Guard.HP=100; Guard.Pos=Flow::P(4,43,4)+Center;
+        Expect(!ExitRisk(0,4),TEXT("no distant pressure"));
+        Runner.Clock=.4; Runner.Pos.Y+=120;
+        Expect(FMath::IsNearlyEqual(Runner.RadiusLeft(Rules.ProtectionRadius),Rules.ProtectionRadius-120.) &&
+            FMath::IsNearlyEqual(Runner.ShieldLeft(),.5),TEXT("protection counters"));
+        Runner.Clock=.9;
+        Expect(!Runner.Safe() && !Runner.RadiusLeft(Rules.ProtectionRadius) && !Runner.ShieldLeft(),TEXT("protection expired"));
+        Runner.Clock=0;
+        Runner.Pos=Runner.Spawn+FVector(-Rules.ProtectionRadius+2,0,0);
+        FIntent Idle;
+        Simulate(0,Runner,Idle,0);
+        Expect(Runner.Safe(),TEXT("protected inside the runout"));
+        Runner.Pos=Runner.Spawn+FVector(-Rules.ProtectionRadius-2,0,0);
+        Simulate(0,Runner,Idle,0);
+        Expect(!Runner.Safe(),TEXT("runout ends protection"));
+        Runner.Pos=Runner.Spawn;
+        Simulate(0,Runner,Idle,0);
+        Expect(!Runner.Safe(),TEXT("no protection on backtracking"));
+        Runner=Guard=FPlayer{};
+    }
     for (int I=0;I<Seats;++I) { Peers[I].Confirmed=true; State.P[I].Number=I+1; }
     ResetArena(true);
     int Counts[]={0,0,0};

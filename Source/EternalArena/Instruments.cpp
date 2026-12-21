@@ -235,14 +235,26 @@ void AFlowHUD::DrawHUD()
         else if (S.Phase==Tide::Locked || S.Phase==Tide::Resuming)
             Pill(FString::Printf(TEXT("%s    /    %d"),S.Phase==Tide::Locked?TEXT("NA START"):TEXT("POKRAČUJEME"),Time),CY-103,Orange);
         else if (S.Phase==Tide::Paused) Pill(FString::Printf(TEXT("PAUZA   /   čekám na návrat   •   %d s"),Time),102,Orange,520);
+        else if (P.Safe())
+        {
+            // The two limits run concurrently. Distance is radial, not total travel.
+            const int Time10=FMath::CeilToInt(P.ShieldLeft()*10.-1.e-6);
+            const int Range10=FMath::CeilToInt(P.RadiusLeft(D.Rules.ProtectionRadius)*.1);
+            Pill(FString::Printf(TEXT("OCHRANA    %d,%d s    /    %d,%d m"),Time10/10,Time10%10,
+                Range10/10,Range10%10),102,Aqua,342);
+            const double Fraction=FMath::Min(P.ShieldLeft()/P.Shield,P.RadiusLeft(D.Rules.ProtectionRadius)/D.Rules.ProtectionRadius);
+            Box(CX-171,141,342.f*float(Fraction),3,Aqua);
+        }
         else if (S.Phase==Tide::Extra) Pill(TEXT("SHODA   /   prodloužení"),102,Orange);
-        else if (P.Safe()) Pill(TEXT("OCHRANA   /   0,9 s"),102,Aqua,322);
         else if (D.Kill>0) Pill(TEXT("SOUPEŘ VYŘAZEN"),102,Orange,246);
         if (!P.Alive())
         {
             Box(0,0,W,H,Color(.08f,.005f,.015f,.50f));
             Pill(TEXT("VYŘAZEN"),CY-47,Coral,360);
-            Pill(FString::Printf(TEXT("Návrat za %.1f s"),P.Return),CY+2,White,360);
+            const int Tenths=FMath::Max(0,FMath::CeilToInt(P.Return*10.-1.e-6));
+            Pill(FString::Printf(TEXT("Návrat za %d,%d s"),Tenths/10,Tenths%10),CY+2,White,360);
+            Pill(FString::Printf(TEXT("Ochrana 0,9 s    •    končí střelbou, sběrem či za hranicí %d m"),
+                int(D.Rules.ProtectionRadius/100.)),CY+56,Aqua,650);
             return;
         }
         if (S.Cycle && (S.Phase==Tide::Play || S.Phase==Tide::Extra))

@@ -85,6 +85,19 @@ void FDuel::WatchProbe()
             FScreenshotRequest::RequestScreenshot(Folder/Title,false,false);
             NextPhoto=Elapsed+220;
         }
+        if (Elapsed>410 && State.Phase==Play && Local.Deaths>0 && !FScreenshotRequest::IsScreenshotRequested())
+        {
+            if (!ReturnPhoto && !Local.Alive() && Local.Return>.6)
+            {
+                FScreenshotRequest::RequestScreenshot(Folder/TEXT("Bots-return.png"),false,false);
+                ReturnPhoto=true;
+            }
+            else if (ReturnPhoto && !ShieldPhoto && Local.Safe() && Local.Clock>.12)
+            {
+                FScreenshotRequest::RequestScreenshot(Folder/TEXT("Bots-protection.png"),false,false);
+                ShieldPhoto=true;
+            }
+        }
         if (State.Phase==Results && Captured!=3)
         {FScreenshotRequest::RequestScreenshot(Folder/TEXT("Bots-end.png"),false,false); Captured=3;}
     }

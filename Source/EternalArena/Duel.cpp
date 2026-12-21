@@ -88,8 +88,8 @@ FDuel::FDuel(ARunner& In,const FSession* Options) : R(In)
         UE_LOG(LogTemp,Display,TEXT("DUEL validation passed=%d"),Good && !ValidIntent(C));
     }
 #endif
-    for (double& U:Used) U=-100;
     Rules.Load();
+    for (auto& T:Used) T=State.Frame-Rules.RecentFrames;
     Basin.Load();
     Out.RulesVersion=Basin.Version;
     State.Cycle=Server && !Lab && (Options?Options->Cycle:FParse::Param(Args,TEXT("TideCycle")));

@@ -63,6 +63,10 @@ def run(args):
                 options+=['-BotEndurance']
             if args.exercise:
                 options+=['-BotExercise']
+                if args.balance_seed:
+                    options+=[f'-BalanceSeed={args.balance_seed}']
+                    if args.reference_rank:
+                        options+=['-ReferenceRank']
         else:
             options+=['-DuelJoin','-DuelProbe',f'-BotProbe={frames}',f'-BotObserver={slot}']
         if server or not args.render or slot>1:
@@ -137,7 +141,9 @@ def run(args):
 def arguments():
     parser=argparse.ArgumentParser()
     parser.add_argument('game',type=Path)
-    parser.add_argument('--bots',type=int,choices=range(0,8),default=3)
+    parser.add_argument('--bots',type=int,choices=range(0,9),default=3)
+    parser.add_argument('--balance-seed',type=int,help='Isolated eight-seat spawn comparison with --exercise --dry')
+    parser.add_argument('--reference-rank',action='store_true',help='Use prior start scoring and 3 m protection in a seeded exercise')
     parser.add_argument('--clients',type=int,choices=range(1,9),default=1)
     parser.add_argument('--level',type=int,choices=range(1,6),default=3)
     parser.add_argument('--seconds',type=int,default=60)
@@ -153,12 +159,16 @@ def arguments():
     if a.audio and not a.render: parser.error('Use --audio with --render')
     if a.profile and (not a.render or not a.cycle or a.exercise or a.clients!=1):
         parser.error('Use --profile with --cycle --render and one client')
-    if not __debug__ or a.clients+a.bots>8 or a.seconds<15 or (a.clients<2 and a.rejoin):
+    if a.balance_seed is not None and not (0<a.balance_seed<2**31 and a.exercise and a.dry and a.clients==1):
+        parser.error('Balance seed requires isolated dry metrics')
+    if a.reference_rank and not a.balance_seed:
+        parser.error('Reference rank requires a seeded exercise')
+    if not __debug__ or (not a.balance_seed and a.clients+a.bots>8) or a.seconds<15 or (a.clients<2 and a.rejoin):
         parser.error('Require asserts, 2..8 players, >=15 seconds and >=2 clients for rejoin')
     if not a.bots and (a.clients<2 or not a.dry or a.exercise):
         parser.error("Zero bots requires --dry instrumentation and real clients")
     if a.exercise and (a.bots<2 or a.endurance or a.complete or a.impaired or a.rejoin):
-        parser.error('Isolated exercise requires 2..7 bots and no network options')
+        parser.error('Isolated exercise requires 2..7 bots (8 in balance test) and no network options')
     return a
 
 def windows(rows,seconds):
@@ -218,6 +228,9 @@ def verify(folder,args):
     truth=dict(re.findall(r'BOT truth (\d+) (.+)',server))
     if args.bots:assert f'BOT configured n={args.bots} level={args.level}' in server
     if args.exercise:
+        if args.balance_seed:
+            assert f'BALANCE isolated seed={args.balance_seed} reference={int(args.reference_rank)}' in server
+            assert '-nosound' in server.lower() and 'SOUND stereo start' not in server
         assert 'BOT exercise finished' in server and 'DUEL join ' not in server
         assert all(len(rs)>=2400 for rs in steps.values())
         assert not bad,bad

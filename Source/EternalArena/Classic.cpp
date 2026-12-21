@@ -1,4 +1,5 @@
 #include "Duel.h"
+#include "FlowData.h"
 #include "Dom/JsonObject.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
@@ -35,6 +36,38 @@ void FRules::Load()
     Count=60*Read(TEXT("countdown_s"),60); Lock=60*Read(TEXT("freeze_s"),Count/60-1);
     Overtime=60*Read(TEXT("overtime_s"),600); Board=60*Read(TEXT("results_s"),120);
     Reconnect=Read(TEXT("reconnect_s"),120); Credit=60*Read(TEXT("credit_s"),20);
+    // Two sight samples along the first turns of each playable start.
+    // These are not movement waypoints and are never handed to a player or bot.
+    if (!FFileHelper::LoadFileToString(Text,*(FPaths::ProjectDir()/TEXT("Design/Priliv.returns.json"))) ||
+        !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text),Root) || !Root ||
+        Root->GetStringField(TEXT("map"))!=TEXT("Priliv") || Read(TEXT("schema"),1)!=1)
+        UE_LOG(LogTemp,Fatal,TEXT("Invalid return data"));
+    RecentFrames=60*Read(TEXT("recent_s"),30);
+    Exposure=100*Read(TEXT("exposure_m"),60);
+    ProtectionRadius=100*Read(TEXT("protection_m"),10);
+    auto Crowded=Flow::At(Root,TEXT("crowded_ffa"));
+    CrowdedAt=int(Flow::N(Crowded,TEXT("min_players")));
+    if (CrowdedAt<2 || CrowdedAt>Seats) UE_LOG(LogTemp,Fatal,TEXT("Invalid FFA density"));
+    auto Costs=Flow::At(Crowded,TEXT("cost"));
+    auto Marks=Flow::At(Root,TEXT("exits_xyz"));
+    for (int J=0;J<14;++J)
+    {
+        const FString Name=FString::Printf(TEXT("S%d"),J+1);
+        RunoutCost[J]=0;
+        if (Costs->HasField(Name) && (!Costs->TryGetNumberField(Name,RunoutCost[J]) ||
+            RunoutCost[J]<0 || RunoutCost[J]>8)) UE_LOG(LogTemp,Fatal,TEXT("Invalid start cost %s"),*Name);
+        const auto& Pair=Marks->GetArrayField(Name);
+        if (Pair.Num()!=2) UE_LOG(LogTemp,Fatal,TEXT("Missing runouts S%d"),J+1);
+        for (int K=0;K<2;++K)
+        {
+            const auto& XYZ=Pair[K]->AsArray();
+            if (XYZ.Num()!=3) UE_LOG(LogTemp,Fatal,TEXT("Invalid runout S%d"),J+1);
+            const auto V=Flow::Vector(XYZ);
+            if (!(V.X>0 && V.X<72 && V.Y>0 && V.Y<56 && (V.Z==0 || V.Z==4)))
+                UE_LOG(LogTemp,Fatal,TEXT("Runout outside arena S%d"),J+1);
+            Exits[J][K]=Flow::P(V.X,V.Y,V.Z);
+        }
+    }
 }
 
 // Joining players cannot choose a side. Prefer a previous seat when it still fits.
@@ -155,7 +188,7 @@ void FDuel::ResetArena(bool Staging)
     for (auto& V:State.Bolts) V=FBolt{};
     for (auto& Z:State.Traps) Z=FTrap{};
     for (int K=0;K<Sites;++K) { State.Ready[K]=0; ++State.Generation[K]; }
-    for (auto& T:Used) T=-100;
+    for (auto& T:Used) T=State.Frame-Rules.RecentFrames;
     for (int I=0;I<Capacity;++I)
     {
         auto& Peer=Peers[I];

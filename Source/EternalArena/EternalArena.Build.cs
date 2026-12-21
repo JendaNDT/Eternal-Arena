@@ -11,6 +11,7 @@ public class EternalArena : ModuleRules
         PrivateDependencyModuleNames.AddRange(new[] { "Slate", "Sockets", "RenderCore", "RHI" });
         RuntimeDependencies.Add("$(ProjectDir)/Design/Priliv.json", StagedFileType.UFS);
         RuntimeDependencies.Add("$(ProjectDir)/Design/Classic.json", StagedFileType.UFS);
+        RuntimeDependencies.Add("$(ProjectDir)/Design/Priliv.returns.json", StagedFileType.UFS);
         RuntimeDependencies.Add("$(ProjectDir)/Design/Priliv.nav.json", StagedFileType.UFS);
         RuntimeDependencies.Add("$(ProjectDir)/Design/Bots.json", StagedFileType.UFS);
         if (Target.Platform == UnrealTargetPlatform.Win64)

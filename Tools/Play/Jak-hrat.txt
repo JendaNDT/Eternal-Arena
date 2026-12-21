@@ -1,4 +1,4 @@
-ETERNAL ARENA   /   PŘÍLIV 0.7 I
+ETERNAL ARENA   /   PŘÍLIV 0.7 J
 
 EternalArena.exe otevře nabídku. Tise.cmd ji otevře bez zvuku.
 Výchozí je Direct3D 11. DX12-Tise.cmd spustí stejnou hru přes Direct3D 12
@@ -24,7 +24,7 @@ Zbrane.cmd    •  35 s v enginu, Esc pro předčasné ukončení.
 21–35 s  Stojany, odběr B1, střih na poslední sekundu, obnova a ponor.
 V zápase volí zbraně 1–4, kolečko nebo Q. Levé tlačítko drž, pravé stiskni.
 Začínáš se Sponou. W1 a W2 nesou Píst, W3 na mostě Vřeteno, W4 a W5 Hřeben.
-Pro hru v LAN použij na všech počítačích verzi 0.7 I. Prohlídky běží místně, bez připojení.
+Pro hru v LAN použij na všech počítačích verzi 0.7 J. Prohlídky běží místně, bez připojení.
 Windows  •  Týmový souboj a každý proti všem pro 2–8 hráčů
 
 Poslech.cmd předvede zvuk v aréně během 35 sekund. Nech okno hry
@@ -127,7 +127,11 @@ Ovladač        Páčky pro pohyb a pohled, A skok, Y zbraň, RT / LT palba,
 
 Najděte se u velké turbíny. Červený oblouk ukazuje směr zásahu.
 Po smrti se vrátíš za 2 s se 100 zdraví, bez brnění, jen se Sponou.
-Krátkou ochranu ukončí sebrání, výstřel nebo přesun o více než 3 m.
+Ochrana před střelbou trvá nejvýše 0,9 s. Končí výstřelem,
+sebráním nebo vzdálením přes 6 m od startu. Proud působí i během ní.
+Nahoře uvidíš zbývající čas a vzdálenost k okraji ochrany.
+První chvíli využij k přesunu za kryt. Sebranou zbraň si zvol
+sám. Přepnutí trvá 0,30 s.
 Po zavření obou oken počkej před dalším spuštěním asi 6 sekund.
 
 Trénink
@@ -138,7 +142,7 @@ Hra po LAN přes volitelný spouštěč
 Na každém PC potřebuješ stejnou celou složku Windows. Spusť LAN.cmd.
 První hráč vybere 1 a zadá místní IPv4. Enter ponechá hru bez botů.
 Může také přidat 1–6 botů a zvolit jejich úroveň. Ostatním sdělí
-adresu a kód. Používejte stejnou verzi 0.7 I, dohromady nejvýš 8 hráčů.
+adresu a kód. Používejte stejnou verzi 0.7 J, dohromady nejvýš 8 hráčů.
 Každý další vybere 2 a zadá vlastní IPv4, IPv4 hostitele a dvanáctimístný kód.
 Používej jen důvěryhodnou privátní síť se shodnými prvními třemi čísly
 adres a už povoleným UDP 28742. Přenos je nešifrovaný. Spouštěče

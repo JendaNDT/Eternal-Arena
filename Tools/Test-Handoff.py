@@ -53,7 +53,7 @@ def main():
           and 'CulturesToStage=cs' in settings and 'bUseIoStore=True' in settings, 'Cook settings')
     staged = {line.split('\t')[0].replace('\\','/') for line in
               (args.archive/'Manifest_UFSFiles_Win64.txt').read_text(encoding='utf-8-sig').splitlines()}
-    design = {'Design/'+s+'.json' for s in ('Classic','Priliv','Priliv.nav','Bots')}
+    design = {'Design/'+s+'.json' for s in ('Classic','Priliv','Priliv.nav','Bots','Priliv.returns')}
     check(set(re.findall(r'\$\(ProjectDir\)/(Design/.*?\.json)',build))==design,'RuntimeDependencies')
     cooked = sorted(design | {p for p in paths if p.startswith('Content/')})
     for name in cooked:

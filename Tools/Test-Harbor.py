@@ -42,7 +42,7 @@ def verify(exe,small=False,pair=False):
     try:
         launch('rules','-nullrhi','-DuelHost','-TeamPlay','-TeamChecks')
         checks=re.search(r'TDM checks=(\d+) errors=0',finish('rules'))
-        assert checks and int(checks[1])>=55
+        assert checks and int(checks[1])>=121
         print('TDM rules',checks[0])
         launch('host','-MenuCheck',f'-DuelShots={folder}',*(['-MenuPair'] if pair else []))
         if pair:

@@ -121,7 +121,23 @@ void FDuel::ConfigureBots(const FSession* Options)
         FParse::Value(Args,TEXT("BotLevel="),Level);
     }
     if (!N) return;
-    if (N<1 || N>=Seats || Level<1 || Level>5)
+    int MaxBots=Seats-1;
+#if !UE_BUILD_SHIPPING
+    // Isolated comparison runs finish before Receive(), never on a playable host.
+    int Seed=0;
+    if (!Embedded && !Options && BindIp==0x7f000001 && DryMetrics && N>=2 &&
+        FParse::Param(Args,TEXT("BotExercise")) && FParse::Param(Args,TEXT("BotTrace")) &&
+        FParse::Param(Args,TEXT("NoSound")) && FParse::Value(Args,TEXT("BalanceSeed="),Seed) && Seed>0)
+    {
+        PairedExercise=true;
+        MaxBots=Seats;
+        ExerciseDice.Initialize(Seed);
+        ReferenceRank=FParse::Param(Args,TEXT("ReferenceRank"));
+        if (ReferenceRank) Rules.ProtectionRadius=300.;
+        UE_LOG(LogTemp,Display,TEXT("BALANCE isolated seed=%d reference=%d"),Seed,int(ReferenceRank));
+    }
+#endif
+    if (N<1 || N>MaxBots || Level<1 || Level>5)
     {
         UE_LOG(LogTemp,Error,TEXT("Use -Bots=1..7 and -BotLevel=1..5"));
         FPlatformMisc::RequestExit(false);

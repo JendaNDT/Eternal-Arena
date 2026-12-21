@@ -6,15 +6,16 @@
 void Tide::FBasin::Load()
 {
     // Stage Design as UFS next to Classic. The approved dry level stays byte-identical.
-    FString Text,Classic;
+    FString Text,Classic,Returns;
     Flow::Doc Root;
     const auto Path=FPaths::ProjectDir()/TEXT("Design");
     if (!FFileHelper::LoadFileToString(Text,*(Path/TEXT("Priliv.json"))) ||
         !FFileHelper::LoadFileToString(Classic,*(Path/TEXT("Classic.json"))) ||
+        !FFileHelper::LoadFileToString(Returns,*(Path/TEXT("Priliv.returns.json"))) ||
         !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text),Root) || !Root)
-        UE_LOG(LogTemp,Fatal,TEXT("Missing Priliv or Classic data"));
+        UE_LOG(LogTemp,Fatal,TEXT("Missing Priliv, Classic or return data"));
     // The low bit is reserved for the host's choice. CRC is a compatibility check.
-    Version=FCrc::StrCrc32(*(Text+Classic).Replace(TEXT("\r"),TEXT("")))&~1u;
+    Version=FCrc::StrCrc32(*(Text+Classic+Returns).Replace(TEXT("\r"),TEXT("")))&~1u;
     const auto Cycle=Flow::At(Root,TEXT("tide_cycle"));
     const auto& Times=Cycle->GetArrayField(TEXT("phases_s"));
     if (Flow::N(Cycle,TEXT("schema"))!=1 || Times.Num()!=5)

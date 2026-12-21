@@ -170,7 +170,7 @@ void FDuel::Traps()
             const auto& Target=State.P[J];
             if (J==I || !Target.Alive() || (Z.Spent&(1u<<J))) continue;
             if (FVector::DistSquared(From,Target.Pos)<=250*250 && !Wall(From,Target.Pos)
-                && Damage(I,J,40,From)) Z.Spent|=1u<<J;
+                && Damage(I,J,40,From,false,Dart)) Z.Spent|=1u<<J;
         }
     }
 }
