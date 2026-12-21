@@ -1,5 +1,6 @@
 #include "Practice.h"
 #include "Duel.h"
+#include "Harbor.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "CanvasItem.h"
@@ -114,6 +115,7 @@ void AFlowHUD::DrawHUD()
     Super::DrawHUD();
     auto* R=Cast<ARunner>(GetOwningPawn());
     if (!R || !R->Plant || !Canvas) return;
+    if (R->InMenu()) { R->Menu->Paint(*this,*Canvas); return; }
     const float K=FMath::Min(Canvas->SizeX/1440.f,Canvas->SizeY/810.f);
     if (K<.01f) return;
     const float W=Canvas->SizeX/K,H=Canvas->SizeY/K,CX=W/2,CY=H/2;
@@ -154,6 +156,7 @@ void AFlowHUD::DrawHUD()
         Rows.Sort([&](int A,int B)
         {
             const auto& Left=S.P[A]; const auto& Right=S.P[B];
+            if (S.Teams && Left.Team!=Right.Team) return Left.Team<Right.Team;
             if (!End && Left.Active!=Right.Active) return Left.Active>Right.Active;
             if (Left.Score!=Right.Score) return Left.Score>Right.Score;
             if (Left.Deaths!=Right.Deaths) return Left.Deaths<Right.Deaths;
@@ -165,6 +168,8 @@ void AFlowHUD::DrawHUD()
             return V.Bot?FString::Printf(TEXT("Bot %02u   •   úr. %d"),V.Number,int(V.Bot)):
                 FString::Printf(TEXT("Hráč %02u"),V.Number);
         };
+        const Color TideBlue(.14f,.73f,1.f), FireOrange(1,.37f,.09f);
+        const auto Own=P.Team==1?TideBlue:FireOrange;
         if (D.Server) return;
         auto Pill=[&](const FString& S,float Y,Color Ink,float Width=400)
         {
@@ -175,19 +180,34 @@ void AFlowHUD::DrawHUD()
         {
             Box(0,0,W,H,Shade);
             Pill(D.Status,CY-25,Aqua,720);
-            Pill(TEXT("PŘÍLIV    /    FFA    •    Esc    zavřít"),CY+24,White,490);
+            Pill(TEXT("PŘÍLIV    •    Esc    zpět"),CY+24,White,490);
             return;
         }
-        Box(30,26,252,52,Panel); Box(30,26,5,52,Aqua);
-        Text(TEXT("PŘÍLIV"),50,38,26,White);
-        Text(FString::Printf(TEXT("HRÁČ   %02d"),P.Number),259,42,18,Aqua,1);
+        Box(30,26,252,52,Panel); Box(30,26,5,52,S.Teams?Own:Aqua);
+        Text(S.Teams?(P.Team==1?TEXT("VLNA"):TEXT("ŽÁR")):TEXT("PŘÍLIV"),50,38,26,S.Teams?Own:White);
+        Text(FString::Printf(TEXT("HRÁČ   %02d"),P.Number),259,42,18,S.Teams?Own:Aqua,1);
         Box(CX-209,24,418,67,Panel);
+        if (S.Teams)
+        {
+            for (int J=0;J<2;++J)
+            {
+                const auto Ink=J?FireOrange:TideBlue;
+                float X=CX+(J?145:-145);
+                Box(X-61,24,122,3,Ink);
+                Text(FString::FromInt(S.Points[J]),X,27,34,Ink,.5);
+                Text(J?(P.Team==2?TEXT("ŽÁR  •  TY"):TEXT("ŽÁR")):
+                       (P.Team==1?TEXT("VLNA  •  TY"):TEXT("VLNA")),X,67,16,Ink,.5);
+            }
+        }
+        else
+        {
         Box(CX-209,24,4,67,Aqua); Box(CX+205,24,4,67,Coral);
         Text(FString::FromInt(P.Score),CX-145,27,34,Aqua,.5);
         Text(TEXT("TY"),CX-145,68,15,Muted,.5);
         Text(Best==MIN_int32?TEXT("–"):FString::FromInt(Best),CX+145,27,34,Coral,.5);
         Text(TEXT("SOUPEŘ"),CX+145,68,15,Muted,.5);
-        Text(S.Phase==Tide::Warmup?TEXT("FFA"):FString::Printf(TEXT("%02d:%02d"),Time/60,Time%60),CX,26,34,White,.5);
+        }
+        Text(S.Phase==Tide::Warmup?(S.Teams?TEXT("TDM"):TEXT("FFA")):FString::Printf(TEXT("%02d:%02d"),Time/60,Time%60),CX,26,34,White,.5);
         Text(FString::Printf(TEXT("%d / 8    •    CÍL %d"),D.Population(),S.Goal),CX,68,15,Muted,.5);
         Box(W-344,26,314,44,Panel);
         Text(D.Pad?TEXT("A skok   Y zbraň   Start pomoc"):TEXT("Tab  pořadí      H / F1  pomoc"),W-187,38,18,White,.5);
@@ -201,11 +221,19 @@ void AFlowHUD::DrawHUD()
             if (End)
             {
                 if (S.Cancelled) Title=TEXT("ZÁPAS PŘERUŠEN");
+                else if (S.Teams)
+                    Title=S.Points[0]==S.Points[1]?TEXT("REMÍZA"):S.Points[0]>S.Points[1]?TEXT("VÍTĚZÍ VLNA"):TEXT("VÍTĚZÍ ŽÁR");
                 else if (S.Winners&(S.Winners-1)) Title=TEXT("SDÍLENÁ VÝHRA");
                 else for (int I:Rows) if (S.Winners&(1u<<I)) Title=FString::Printf(TEXT("VÍTĚZ    /    %s"),*Label(S.P[I]));
             }
             Text(Title,X+36,Y+27,36,End?Orange:Aqua);
-            Text(TEXT("CLASSIC    /    PŘÍLIV"),X+775,Y+39,19,Muted,1);
+            if (S.Teams)
+            {
+                Text(FString::Printf(TEXT("VLNA   %d"),S.Points[0]),X+590,Y+33,26,TideBlue,1);
+                Text(FString::Printf(TEXT("ŽÁR   %d"),S.Points[1]),X+772,Y+33,26,FireOrange,1);
+            }
+            else Text(TEXT("CLASSIC    /    PŘÍLIV"),X+775,Y+39,19,Muted,1);
+            if (S.Teams) Text(TEXT("TÝM"),X+35,Y+103,16,Muted);
             Text(TEXT("HRÁČ"),X+100,Y+103,18,Muted);
             Text(TEXT("BODY"),X+445,Y+103,18,Muted,1);
             Text(TEXT("FRAGY"),X+548,Y+103,18,Muted,1);
@@ -219,9 +247,15 @@ void AFlowHUD::DrawHUD()
                 Color Ink=Won?Orange:I==D.Me?Aqua:Entry.Active?White:Muted;
                 Box(X+24,Top,762,46,I==D.Me?Color(.016f,.14f,.17f,.99f):Color(.026f,.055f,.077f,.92f));
                 if (Won || I==D.Me) Box(X+24,Top,5,46,Ink);
-                Text(FString::Printf(TEXT("%02d"),N+1),X+45,Top+10,20,Muted);
+                if (S.Teams)
+                {
+                    Color Side=Entry.Team==1?TideBlue:FireOrange;
+                    Box(X+24,Top,5,46,Side);
+                    Text(Entry.Team==1?TEXT("VLNA"):TEXT("ŽÁR"),X+35,Top+12,16,Side);
+                }
+                else Text(FString::Printf(TEXT("%02d"),N+1),X+45,Top+10,20,Muted);
                 Text(Label(Entry),X+100,Top+8,23,Ink);
-                Text(Won?TEXT("VÍTĚZ"):I==D.Me?TEXT("TY"):!Entry.Active && !End?TEXT("ODEŠEL"):TEXT(""),X+275,Top+12,16,Ink);
+                Text(Won && (!S.Teams || I!=D.Me)?TEXT("VÍTĚZ"):I==D.Me?TEXT("TY"):!Entry.Active && !End?TEXT("ODEŠEL"):TEXT(""),X+275,Top+12,16,Ink);
                 Text(FString::FromInt(Entry.Score),X+445,Top+7,25,Ink,1);
                 Text(FString::FromInt(Entry.Kills),X+548,Top+9,22,White,1);
                 Text(FString::FromInt(Entry.Deaths),X+647,Top+9,22,White,1);
@@ -316,7 +350,7 @@ void AFlowHUD::DrawHUD()
             Box(0,0,W,H,Color(0,0,0,.4f));
             float X=CX-353,Y=CY-293;
             Box(X,Y,706,586,Color(.006f,.02f,.034f,.97f)); Box(X,Y,706,4,Aqua);
-            Text(TEXT("PŘÍLIV    /    CLASSIC FFA"),X+36,Y+27,30,Aqua);
+            Text(S.Teams?TEXT("PŘÍLIV    /    TÝMY"):TEXT("PŘÍLIV    /    CLASSIC FFA"),X+36,Y+27,30,Aqua);
             Text(TEXT("H   /   F1   zavřít"),X+667,Y+34,19,Muted,1);
             auto Row=[&](int J,const TCHAR* Key,const TCHAR* Hint)
             {
@@ -330,10 +364,10 @@ void AFlowHUD::DrawHUD()
             Row(4,TEXT("2   Píst      W1 / W2"),TEXT("Výbuch / vlna nebo odraz při míření dolů"));
             Row(5,TEXT("3   Hřeben      W4 / W5"),TEXT("Devět paprsků / tři střely"));
             Row(6,TEXT("4   Vřeteno      W3"),TEXT("Přesný paprsek / šipka se zónou"));
-            Row(7,TEXT("Tab   /   L   /   Esc"),TEXT("Tabulka a odezva / trasy / konec"));
+            Row(7,TEXT("Tab   /   L   /   Esc"),R->Menu?TEXT("Tabulka / trasy / nabídka"):TEXT("Tabulka / trasy / konec"));
             Row(8,TEXT("Ovladač   •   A / Y"),TEXT("Skok / zbraň    •    RT / LT střelba"));
             Text(TEXT("Předměty seber průchodem. Pro odraz na zemi zamiř alespoň 55° dolů."),CX,Y+473,19,Aqua,.5);
-            Text(TEXT("25 bodů nebo 10 min    •    vlastní smrt −1    •    návrat za 2 s"),CX,Y+514,19,Muted,.5);
+            Text(S.Teams?FString::Printf(TEXT("%d bodů   •   modré kruhy a oranžové trojúhelníky   •   bez palby do vlastních"),S.Goal):FString(TEXT("25 bodů nebo 10 min    •    vlastní smrt −1    •    návrat za 2 s")),CX,Y+514,19,Muted,.5);
         }
         return;
     }
@@ -400,7 +434,7 @@ void AFlowHUD::DrawHUD()
         const TCHAR* Values[]={TEXT("Běh a rozhlížení. Ve vzduchu zatáčej."),TEXT("Skok. Drž pro odraz hned po dopadu."),
             TEXT("Píst. Na zemi zamiř alespoň 55° dolů."),TEXT("Vrátit na start   /   zobrazit měření"),
             TEXT("Běh, skok, R1 pomalu, rychle, řetězení"),TEXT("Píst od W1, odraz, jímka, ochoz"),
-            TEXT("Trasy na zemi   /   citlivost myši"),TEXT("Nápověda   /   ukončit hraní")};
+            TEXT("Trasy na zemi   /   citlivost myši"),R->Menu?TEXT("Nápověda   /   herní nabídka"):TEXT("Nápověda   /   ukončit hraní")};
         for(int I=0;I<8;I++)
         {
             Text(Keys[I],CX-321,CY-141+I*36,22,Aqua);

@@ -14,7 +14,7 @@ void FDuel::DriveProbe(FIntent& C)
     double Distance=1.e9;
     int Target=-1;
     FVector Eye=Self.Pos+FVector(0,0,R.T.Eye);
-    for (int I=0;I<Seats;++I) if (I!=Me && Remote[I].Alive())
+    for (int I=0;I<Seats;++I) if (I!=Me && !State.Allies(Me,I) && Remote[I].Alive())
     {
         double Range=FVector::Dist(Eye,Remote[I].Pos);
         if (Range<Distance && !Wall(Eye,Remote[I].Pos))
@@ -50,6 +50,11 @@ void FDuel::WatchProbe()
         UE_LOG(LogTemp,Display,TEXT("BOT client phase=%u frame=%u n=%d id=%u score=%d deaths=%d winners=%u"),
             ProbePhase,State.Frame,Population(),Local.Number,Local.Score,Local.Deaths,uint32(State.Winners));
     }
+    if (State.Teams && State.Phase==Results && !ProbeResult)
+    {
+        ProbeResult=true;
+        UE_LOG(LogTemp,Display,TEXT("TDM result a=%d b=%d winners=%d"),State.Points[0],State.Points[1],int(State.Winners));
+    }
     if (!ProbeBegin && State.Phase==Play) ProbeBegin=State.Frame;
     if (!ProbeBegin) return;
     const uint32 Elapsed=State.Frame-ProbeBegin;
@@ -59,6 +64,11 @@ void FDuel::WatchProbe()
         FString Board;
         for (auto& V:State.P) if (V.Active)
             Board+=FString::Printf(TEXT(" %u,%d,%d,%d,%d"),V.Number,int(V.Bot),V.Score,V.Kills,V.Deaths);
+        if (State.Teams)
+        {
+            Board+=FString::Printf(TEXT(" | %d %d"),State.Points[0],State.Points[1]);
+            for (auto& V:State.P) if (V.Active) Board+=FString::Printf(TEXT(" %d"),int(V.Team));
+        }
         UE_LOG(LogTemp,Display,TEXT("BOT view %u%s"),State.Frame,*Board);
     }
     FString Folder;
@@ -67,7 +77,14 @@ void FDuel::WatchProbe()
         R.Detail=Elapsed>=240 && Elapsed<365;
         if (Elapsed>270 && !Captured) {FScreenshotRequest::RequestScreenshot(Folder/TEXT("Bots-board.png"),false,false); Captured=1;}
         if (Captured==1 && Elapsed>410 && (Mark>0 || Hurt>0) && Local.Alive())
-        {FScreenshotRequest::RequestScreenshot(Folder/TEXT("Bots-play.png"),false,false); Captured=2;}
+        {FScreenshotRequest::RequestScreenshot(Folder/TEXT("Bots-play.png"),false,false); Captured=2; NextPhoto=Elapsed+140;}
+        if (State.Teams && Elapsed>=600 && State.Phase==Play && Local.Alive() && ShotCount<6 &&
+            Elapsed>=NextPhoto && (Hurt>0 || Mark>0))
+        {
+            const FString Title=FString::Printf(TEXT("Team-%d.png"),++ShotCount);
+            FScreenshotRequest::RequestScreenshot(Folder/Title,false,false);
+            NextPhoto=Elapsed+220;
+        }
         if (State.Phase==Results && Captured!=3)
         {FScreenshotRequest::RequestScreenshot(Folder/TEXT("Bots-end.png"),false,false); Captured=3;}
     }

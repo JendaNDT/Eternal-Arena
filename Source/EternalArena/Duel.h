@@ -9,12 +9,22 @@ class UProceduralMeshComponent;
 // Win64 local duel protocol. Both ends must use the same build. All distances in cm.
 namespace Tide
 {
-constexpr uint32 Protocol=0x45410501;
+constexpr uint32 Protocol=0x45410601;
 struct FBotTeam;
 constexpr int Capacity=16, Seats=8, ProjectilesMax=128, MaxBytes=1200;
 enum EPhase : uint8 { Warmup, Countdown, Locked, Play, Extra, Paused, Resuming, Results };
+struct FSession
+{
+    bool Host=false, Teams=false, Network=false;
+    int Bots=0, Level=3, Port=28742;
+    FString Local, Destination, Code;
+    FGuid Identity;
+};
+bool PrivateAddress(const FString& Text,uint32& Value);
 struct FRules
 {
+    uint8 Starts[14]={};
+    int TeamGoal=35;
     int Frags=25, Time=36000, Count=480, Lock=180, Overtime=5400, Board=720, Credit=240;
     double Reconnect=30;
     void Load();
@@ -23,6 +33,7 @@ struct FStats
 {
     uint32 Number=0;
     int32 Score=0, Kills=0, Deaths=0;
+    uint8 Team=0;
 };
 constexpr double StepTime=1./60;
 constexpr int Delay=4;
@@ -102,7 +113,9 @@ struct FState
     EPhase Phase=Warmup;
     int32 Remaining=0, Goal=25;
     uint16 Winners=0, Finalists=0;
-    bool Cancelled=false;
+    bool Cancelled=false, Teams=false;
+    int32 Points[2]={};
+    bool Allies(int A,int B) const { return Teams && A!=B && P[A].Team && P[A].Team==P[B].Team; }
     bool Frozen() const { return Phase==Locked || Phase==Paused || Phase==Resuming || Phase==Results; }
     float Ping[Capacity]={};
     FPlayer P[Capacity];
@@ -115,6 +128,9 @@ struct FState
 struct FPeerModel
 {
     UProceduralMeshComponent *Shell=nullptr,*Head=nullptr,*Hand[4]={},*Field=nullptr,*Leg[2]={};
+    uint8 Side=0;
+    UProceduralMeshComponent* Badge=nullptr;
+    void Clear();
     double Walk=0, Kick=0, Hit=0;
 };
 struct FPeer
@@ -140,7 +156,9 @@ class FDuel
     using FIntent=Tide::FIntent;
     using FState=Tide::FState;
 public:
-    explicit FDuel(ARunner& In);
+    explicit FDuel(ARunner& In,const Tide::FSession* Options=nullptr);
+    void ClearView();
+    bool Open=false, Embedded=false;
     ~FDuel();
     void Tick(float Dt);
     ARunner& R;
@@ -163,6 +181,7 @@ private:
     Tide::FPeer Peers[Tide::Capacity];
     Tide::FPeerModel Models[Tide::Capacity];
     Tide::FCue Events[512];
+    uint32 ConnectedSession=0;
     uint32 LastRoster=0, Assembly=0, WorldSeen=0;
     uint16 Pages=0;
     Tide::FBolt Incoming[Tide::ProjectilesMax];
@@ -171,6 +190,9 @@ private:
     void Decode(const uint8* Data,int Size);
     void Reject(const Tide::FInputPacket& In,const FInternetAddr& Addr);
     void Encode(int I,bool Inspect=false);
+    uint8 SideFor(bool Bot,int Preferred=0) const;
+    void ClearOwnership(int Slot);
+    void Balance();
     void BeginStep();
     void EndStep();
     void ResetArena(bool Staging);
@@ -206,16 +228,19 @@ private:
     void Disconnect(int I);
     void HostFrame();
     TSharedPtr<Tide::FBotTeam> Bots;
-    void ConfigureBots();
+    void ConfigureBots(const Tide::FSession* Options);
     void SeatBots();
     void BotIntent(int Slot,Tide::FIntent& C);
     void TraceBots();
     bool BotProbe=false;
 #if !UE_BUILD_SHIPPING
-    int ProbeLength=0, ProbeSlot=0;
+    bool ProbeResult=false;
+    uint32 NextPhoto=0;
+    int ProbeLength=0, ProbeSlot=0, ShotCount=0;
     uint32 ProbeBegin=0, ProbeRound=0, ProbePhase=999;
     void DriveProbe(Tide::FIntent& C);
     void WatchProbe();
+    void CheckTeams();
 #endif
     void ClientFrame();
     void Controls(float Dt);
@@ -232,7 +257,7 @@ private:
     void Supplies(const FVector Before[Tide::Capacity]);
     bool Give(FPlayer& P,int Kind);
     void DrawSites(double Dt);
-    UProceduralMeshComponent *Goods[Tide::Sites]={}, *Beacon[Tide::Sites]={}, *Signal[Tide::Sites]={};
+    UProceduralMeshComponent *Bases[Tide::Sites]={}, *Goods[Tide::Sites]={}, *Beacon[Tide::Sites]={}, *Signal[Tide::Sites]={};
     double Drift=0;
     bool Damage(int I,int Victim,int Amount,FVector From);
     void Cue(int Kind,int I,FVector A,FVector B,int Target=0,int Amount=0);

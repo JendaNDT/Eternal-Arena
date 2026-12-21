@@ -1,5 +1,6 @@
 #include "Practice.h"
 #include "Duel.h"
+#include "Harbor.h"
 #include "PrilivArena.h"
 #include "Components/InputComponent.h"
 #include "Engine/Console.h"
@@ -43,6 +44,7 @@ namespace
 #if PLATFORM_WINDOWS
             const uint32 Code=Event.GetKeyCode();
             if (Code>='1' && Code<='9') Key=Starts().Row[Code-'1'];
+            else if (Code=='0' && Owner.IsValid() && Owner->InMenu()) Key=EKeys::Zero;
             else if (!HelpKey) return false;
 #else
             if (!HelpKey) return false;
@@ -66,6 +68,7 @@ void ARunner::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindKey(EKeys::SpaceBar,IE_Pressed,this,&ARunner::JumpDown);
     Input->BindKey(EKeys::RightMouseButton,IE_Pressed,this,&ARunner::FireDown);
     Input->BindKey(EKeys::R,IE_Pressed,this,&ARunner::ResetRun);
+    for (FKey Key : {EKeys::Zero,EKeys::NumPadZero}) Input->BindKey(Key,IE_Pressed,this,&ARunner::Shortcut);
     for (FKey Key : Starts().Row) Input->BindKey(Key,IE_Pressed,this,&ARunner::Shortcut);
     for (FKey Key : Starts().Pad) Input->BindKey(Key,IE_Pressed,this,&ARunner::Shortcut);
     for (FKey Key : {EKeys::F1,EKeys::H,EKeys::Tab,EKeys::L,EKeys::Equals,EKeys::Hyphen,EKeys::Add,EKeys::Subtract})
@@ -81,6 +84,8 @@ void ARunner::EndPlay(const EEndPlayReason::Type Reason)
 {
     if (ViewportKeys && FSlateApplication::IsInitialized())
         FSlateApplication::Get().UnregisterInputPreProcessor(ViewportKeys);
+    if (Menu) Menu->Close();
+    Menu.Reset();
     Duel.Reset();
     ViewportKeys.Reset();
     Super::EndPlay(Reason);
@@ -90,6 +95,12 @@ void ARunner::Shortcut(FKey Key)
 {
     if (!Plant) return;
     const auto& Keys=Starts();
+    if (InMenu())
+    {
+        if (Key==EKeys::Zero || Key==EKeys::NumPadZero) Menu->Digit(0);
+        for (int I=0;I<9;++I) if (Key==Keys.Row[I] || Key==Keys.Pad[I]) Menu->Digit(I+1);
+        return;
+    }
     for (int32 I=0; I<UE_ARRAY_COUNT(Keys.Row); ++I)
         if (Key==Keys.Row[I] || Key==Keys.Pad[I]) {
             if (!Duel) Select(I);

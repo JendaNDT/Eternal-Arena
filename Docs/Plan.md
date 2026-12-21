@@ -44,6 +44,10 @@ Možné cesty, rozhodnutí patří do verze 0.4: úspornější zápis stavu hr�
 
 **Realizace 0.4.** [Classic Deathmatch a výsledky zkoušek](Classic.md) používá úplný stav hráčů, stránkované projektily se zónami a zvlášť potvrzované události. Datový formát má rezervu pro 16 hráčů. V zápase je dostupných 8 míst.
 
+## Týmy a nabídka
+
+Verze 0.6 přidává týmový souboj na Přílivu a nabídku přímo ve hře. [Týmové starty, bodování, připojení a protokol zkoušek](Tymy.md) popisují současné chování. Týmy pro vlajky a jejich specializované role zůstávají v plánu.
+
 ## Boti
 
 Ve verzi 0.5 se na Přílivu hraje Classic s volitelnými boty na pěti úrovních. [Popis chování, rozhraní pro další pohybové akce a zkoušky](Boti.md) odlišuje hotovou část od dalších plánů. Role pro týmy, řetězené skoky a navigace odrazem Pístu zůstávají otevřené.

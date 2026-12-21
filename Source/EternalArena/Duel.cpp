@@ -14,9 +14,7 @@
 
 using namespace Tide;
 
-namespace
-{
-bool PrivateAddress(const FString& Text,uint32& Value)
+bool Tide::PrivateAddress(const FString& Text,uint32& Value)
 {
     TArray<FString> Parts;
     if (Text.ParseIntoArray(Parts,TEXT("."),false)!=4) return false;
@@ -32,6 +30,8 @@ bool PrivateAddress(const FString& Text,uint32& Value)
         (Value&255)!=0 && (Value&255)!=255;
 }
 
+namespace
+{
 bool ValidIntent(const FIntent& C)
 {
     return FMath::IsFinite(C.Yaw) && FMath::IsFinite(C.Pitch) && FMath::Abs(C.Yaw)<=360 &&
@@ -49,15 +49,17 @@ void Datagram(FSocket* Socket,const T& Data,const FInternetAddr& To)
 }
 }
 
-FDuel::FDuel(ARunner& In) : R(In)
+FDuel::FDuel(ARunner& In,const FSession* Options) : R(In)
 {
     const TCHAR* Args=FCommandLine::Get();
-    Server=FParse::Param(Args,TEXT("DuelHost"));
+    Embedded=Options!=nullptr;
+    Server=Options?Options->Host:FParse::Param(Args,TEXT("DuelHost"));
+    State.Teams=Server && (Options?Options->Teams:FParse::Param(Args,TEXT("TeamPlay")));
     Silent=Server;
     WantPad=FParse::Param(Args,TEXT("DuelPad"));
 #if !UE_BUILD_SHIPPING
-    Lab=FParse::Param(Args,TEXT("DuelLab")) && FParse::Param(Args,TEXT("unattended"));
-    Probe=FParse::Param(Args,TEXT("DuelProbe")) && FParse::Param(Args,TEXT("unattended"));
+    Lab=!Embedded && FParse::Param(Args,TEXT("DuelLab")) && FParse::Param(Args,TEXT("unattended"));
+    Probe=!Embedded && FParse::Param(Args,TEXT("DuelProbe")) && FParse::Param(Args,TEXT("unattended"));
     if (Lab && FParse::Value(Args,TEXT("ArenaTrial="),Trial))
     {
         if (Trial!=4 && Trial!=8) Trial=0;
@@ -86,21 +88,24 @@ FDuel::FDuel(ARunner& In) : R(In)
 #endif
     for (double& U:Used) U=-100;
     Rules.Load();
+    if (State.Teams) Rules.Frags=Rules.TeamGoal;
     State.Goal=Rules.Frags;
     State.Session=NewTicket(); State.Round=1;
     LoadSites();
     R.TrailsOn=false;
     R.Plant->ShowTrails(false);
     int Port=28742;
-    FParse::Value(Args,TEXT("DuelPort="),Port);
+    if (Options) Port=Options->Port;
+    else FParse::Value(Args,TEXT("DuelPort="),Port);
     auto* Sys=ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM);
     FString Lan,Bind;
     uint32 Destination=BindIp;
-    const bool Network=FParse::Value(Args,TEXT("DuelLAN="),Lan);
-    if (Network || FParse::Param(Args,TEXT("DuelRoom")))
+    if (Options) { Lan=Options->Destination; Bind=Options->Local; }
+    const bool Network=Options?Options->Network:FParse::Value(Args,TEXT("DuelLAN="),Lan);
+    if (Network || (!Embedded && FParse::Param(Args,TEXT("DuelRoom"))))
     {
         // Never bind wildcard. The caller must explicitly supply both endpoints on the same /24.
-        FString Code=FPlatformMisc::GetEnvironmentVariable(TEXT("EA_DUEL_ROOM"));
+        FString Code=Options?Options->Code:FPlatformMisc::GetEnvironmentVariable(TEXT("EA_DUEL_ROOM"));
         bool Valid=Code.Len()==12;
         for (TCHAR Digit:Code)
         {
@@ -108,9 +113,10 @@ FDuel::FDuel(ARunner& In) : R(In)
             Out.Room=Out.Room*10+(Digit-'0');
         }
         if (!Valid || !Out.Room || (Network && (Lab || Probe || !PrivateAddress(Lan,Destination) ||
-            !FParse::Value(Args,TEXT("DuelBind="),Bind) || !PrivateAddress(Bind,BindIp) ||
+            (!Options && !FParse::Value(Args,TEXT("DuelBind="),Bind)) || !PrivateAddress(Bind,BindIp) ||
             (Destination>>8)!=(BindIp>>8) || (Server && Destination!=BindIp))))
         {
+            if (Embedded) return;
             UE_LOG(LogTemp,Error,TEXT("DUEL invalid private session"));
             FPlatformMisc::RequestExit(false);
             return;
@@ -126,6 +132,7 @@ FDuel::FDuel(ARunner& In) : R(In)
     if (!Socket || Port<1024 || Port>65535 || !Socket->SetNonBlocking(true)
         || !Socket->Bind(*Address(BindIp,Server?Port:0)))
     {
+        if (Embedded) return;
         UE_LOG(LogTemp,Error,TEXT("DUEL bind failed port=%d"),Port);
         FPlatformMisc::RequestExit(false);
         return;
@@ -135,10 +142,10 @@ FDuel::FDuel(ARunner& In) : R(In)
     Socket->SetReceiveBufferSize(512*1024,Size);
     Socket->SetSendBufferSize(512*1024,Size);
     Out.Nonce=NewTicket(); Out.Test=Lab?uint32(Trial?Trial:1):0;
-    Out.Identity=FGuid::NewGuid();
+    Out.Identity=Options && Options->Identity.IsValid()?Options->Identity:FGuid::NewGuid();
     // Local seat identity is never committed, logged or accepted as a score.
-    int Seat=0;
-    if (!Server && !Lab && !Probe && FParse::Value(Args,TEXT("DuelSeat="),Seat) && Seat>=1 && Seat<=Seats)
+    int Seat=Embedded && Network?1:0;
+    if (!Server && !Lab && !Probe && (Seat || (!Embedded && FParse::Value(Args,TEXT("DuelSeat="),Seat))) && Seat>=1 && Seat<=Seats)
     {
         FString Path=FPaths::Combine(FPlatformMisc::GetEnvironmentVariable(TEXT("LOCALAPPDATA")),TEXT("EternalArena"),FString::Printf(TEXT("LocalSeat%d.txt"),Seat));
         IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path),true);
@@ -155,7 +162,8 @@ FDuel::FDuel(ARunner& In) : R(In)
     if (Trial && !Server && FParse::Value(Args,TEXT("TrialId="),TrialId))
         Out.Identity=FGuid(1,1,1,TrialId+1);
 #endif
-    if (Server) ConfigureBots();
+    if (Server) ConfigureBots(Options);
+    Open=true;
 #if !UE_BUILD_SHIPPING
     if (Probe && !Server && !Lab && FParse::Value(Args,TEXT("BotProbe="),ProbeLength))
     {
@@ -164,7 +172,7 @@ FDuel::FDuel(ARunner& In) : R(In)
         Out.Identity=FGuid(1,5,1,ProbeSlot+1);
     }
 #endif
-    Status=TEXT("Připojuji se k místnímu serveru…");
+    Status=TEXT("Připojuji se k serveru…");
     UE_LOG(LogTemp,Display,TEXT("DUEL ready host=%d port=%d lab=%d input=%d"),Server,Port,Lab,int(sizeof(Out)));
 }
 
@@ -226,9 +234,7 @@ void FDuel::Accept(const FInputPacket& In,const TSharedRef<FInternetAddr>& Addr)
         if (Reservations[I].Identity!=In.Identity)
         {
             // A replacement may not inherit a shot, a trap or credit from the previous occupant.
-            for (auto& V:State.Bolts) if (V.Owner==I) V.Id=0;
-            State.Traps[I]=FTrap{};
-            for (auto& Record:Reservations) if (Record.Source==I) Record.Source=-1;
+            ClearOwnership(I);
         }
         Reservations[I]={In.Identity,0,-1,0};
         const bool Wait=State.Phase==Results || State.Phase==Extra ||
@@ -237,6 +243,15 @@ void FDuel::Accept(const FInputPacket& In,const TSharedRef<FInternetAddr>& Addr)
         {
             Joined=FPlayer{};
             static_cast<FStats&>(Joined)=Stats;
+            Joined.Team=SideFor(false,Stats.Team);
+            // The same seat may return on the other side after intervening joins.
+            if (Stats.Team && Stats.Team!=Joined.Team) ClearOwnership(I);
+        }
+        if (State.Phase==Results && !Joined.Number)
+        {
+            // Reserve a new seat without replacing a finalist in the result snapshot.
+            Joined.Number=Stats.Number;
+            Joined.Team=SideFor(false,Stats.Team);
         }
         Joined.Active=1; Joined.Waiting=Wait;
         if (!Wait) Spawn(I);
@@ -302,7 +317,7 @@ void FDuel::HostFrame()
     for (int I=0;I<Seats;++I) if (Peers[I].Addr && (Peers[I].Leaving || Last-Peers[I].Heard>5)) Disconnect(I);
     bool Any=Bots && Bots->Accelerated;
     for (auto& Peer:Peers) if (Peer.Addr) Any=true;
-    if (!Any && Last-Heard>(Ever?6.:90.))
+    if (!Embedded && !Any && Last-Heard>(Ever?6.:90.))
     {
         UE_LOG(LogTemp,Display,TEXT("DUEL idle shutdown"));
         FPlatformMisc::RequestExit(false);
@@ -370,6 +385,7 @@ void FDuel::Read(const FState& S)
     if (!Ever)
     {
         Ever=true;
+        ConnectedSession=S.Session;
         UE_LOG(LogTemp,Display,TEXT("DUEL connected slot=%d frame=%u"),Me,S.Frame);
     }
     if (S.Phase!=State.Phase)
@@ -424,6 +440,12 @@ void FDuel::Read(const FState& S)
     for (auto& C:Pending) Simulate(Me,Local,C);
     Silent=false;
     Correction=Fresh?0:FVector::Dist(Before,Local.Pos);
+#if !UE_BUILD_SHIPPING
+    // Several snapshots can arrive in one frame. Sample each reconciliation
+    // before the next packet replaces the value displayed by the HUD.
+    if (Lab && !Trial && State.Stage==1 && !Me && Correction>=20)
+        UE_LOG(LogTemp,Display,TEXT("DUEL correction cm=%.1f"),Correction);
+#endif
     if (Correction>0.01 && Correction<80 && P.Alive()) Smooth=(Smooth+Before-Local.Pos).GetClampedToMaxSize(20.);
     else if (Correction>=80) Smooth=FVector::ZeroVector;
 
@@ -458,7 +480,8 @@ void FDuel::Controls(float Dt)
     auto* PC=CastChecked<APlayerController>(R.GetController());
     auto Press=[&](FKey K){return PC->WasInputKeyJustPressed(K);};
     auto HeldKey=[&](FKey K){return PC->IsInputKeyDown(K);};
-    if (Press(EKeys::Escape))
+    if (R.InMenu()) { Buttons=FIntent{}; Jump=Alt=Primary=false; return; }
+    if (!Embedded && Press(EKeys::Escape))
     {
         if (R.Help) R.Help=false;
         else FPlatformMisc::RequestExit(false);
@@ -520,7 +543,17 @@ void FDuel::ClientFrame()
 
 void FDuel::Tick(float Dt)
 {
-    if (!Socket || !Host) return;
+    if (!Open || !Socket || !Host) return;
+#if !UE_BUILD_SHIPPING
+    if (Server && State.Teams && !Embedded && !Lab && BindIp==0x7f000001 &&
+        FParse::Param(FCommandLine::Get(),TEXT("TeamChecks")) && FParse::Param(FCommandLine::Get(),TEXT("unattended")))
+    {
+        Open=false;
+        CheckTeams();
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+#endif
     double Now=FPlatformTime::Seconds();
     double Delta=FMath::Min(.15,Now-Last);
     Last=Now; Total+=Delta;

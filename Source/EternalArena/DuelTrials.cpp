@@ -328,8 +328,6 @@ void FDuel::Observe()
     }
     Highest=FMath::Max(Highest,Other.Pos.Z-Other.Spawn.Z);
     Furthest=FMath::Max(Furthest,FVector::Dist2D(Other.Pos,Other.Spawn));
-    if (Phase==1 && !Me && Correction>=20)
-        UE_LOG(LogTemp,Display,TEXT("DUEL correction cm=%.1f"),Correction);
     if (Phase==1 && State.Age>=99 && State.Age<114)
         UE_LOG(LogTemp,Display,TEXT("DUEL settle slot=%d cm=%.3f other_yaw=%.1f"),Me,FVector::Dist(Local.Pos,State.P[Me].Pos),Other.Yaw);
     const int CaptureAge=Phase==13?26:Phase==1?(Me?50:108):Phase==2?62:Phase==3?48:Phase==5?48:

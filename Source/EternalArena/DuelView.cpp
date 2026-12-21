@@ -6,6 +6,23 @@
 #include "ProceduralMeshComponent.h"
 using namespace Tide;
 
+void FPeerModel::Clear()
+{
+    for (auto* Cmp:{Shell,Head,Leg[0],Leg[1],Field,Badge,Hand[0],Hand[1],Hand[2],Hand[3]})
+        if (IsValid(Cmp)) Cmp->DestroyComponent();
+    *this=FPeerModel{};
+}
+
+// Remove only the runtime pieces created for this client, leaving the station intact.
+void FDuel::ClearView()
+{
+    for (auto& M:Models) M.Clear();
+    for (auto* V:WeaponBody) if (IsValid(V)) V->DestroyComponent();
+    if (IsValid(FX)) FX->DestroyComponent();
+    for (int I=0;I<Sites;++I)
+        for (auto* V:{Bases[I],Goods[I],Beacon[I],Signal[I]}) if (IsValid(V)) V->DestroyComponent();
+}
+
 void FDuel::Present(const FCue& Event)
 {
     Flashes.Add({Event,Last});
@@ -240,7 +257,8 @@ void FDuel::DrawSites(double Dt)
             Base.Ring({0,0,2.4},AxisX,AxisY,78,6,Hull);
             Base.Box({0,0,3},{39,10,1},Hull);
             Base.Box({0,0,3},{9,39,1},Hull);
-            R.Plant->Mesh(Base,false)->SetWorldLocation(S.Pos);
+            Bases[K]=R.Plant->Mesh(Base,false);
+            Bases[K]->SetWorldLocation(S.Pos);
             Light.Ring({0,0,3},AxisX,AxisY,84,5,Tint,48,.85);
             Light.Ring({0,0,3.8},AxisX,AxisY,55,2,Tint);
             for (int J:{-1,1})
@@ -329,10 +347,12 @@ void FDuel::DrawPlayer(int Slot,double Dt)
     const auto& Body=Remote[Slot];
     M.Kick=FMath::Max(0.,M.Kick-7*Dt);
     M.Hit=FMath::Max(0.,M.Hit-5*Dt);
+    if (M.Shell && M.Side!=Body.Team) M.Clear();
     if (!M.Shell && !Body.Alive()) return;
     if (!M.Shell)
     {
-        const C Red=RGB(0xff3926), Amber=RGB(0xff9538);
+        M.Side=Body.Team;
+        const C Red=RGB(M.Side==1?0x00a6ff:M.Side==2?0xff5118:0xff3926), Amber=RGB(0xff9538);
         auto Part=[&](FPrilivMesh& G,bool Light=false){ return R.Plant->Mesh(G,Light); };
         // Salvage suit with a split life vest, pressure tank and forward visor.
         FPrilivMesh Chest,Helm,Arm,Shield;
@@ -373,6 +393,32 @@ void FDuel::DrawPlayer(int Slot,double Dt)
             Shield.Ring({0,0,0},AxisX,AxisZ,107,2,Ice,32);
             Shield.Ring({0,0,81*S},AxisX,AxisY,50,5,Ice,32);
         }
+        if (M.Side)
+        {
+            FPrilivMesh Marking;
+            const C Tint=RGB(M.Side==1?0x54f7ff:0xff9731)*1.6f;
+            if (M.Side==1)
+            {
+                Marking.Ring({0,0,0},AxisY,AxisZ,14,5,Dark,20);
+                Marking.Ring({1,0,0},AxisY,AxisZ,14,3,Tint,20);
+                Marking.Box({2,0,0},{4,7,7},Tint);
+            }
+            else
+            {
+                for (int S:{-1,1})
+                {
+                    Marking.Bar({0,0,14},{0,S*15.,-12},7,7,Dark);
+                    Marking.Bar({2,0,14},{2,S*15.,-12},4,4,Tint);
+                }
+                Marking.Box({1,0,-12},{6,35,6},Dark);
+                Marking.Box({3,0,-12},{4,34,4},Tint);
+            }
+            M.Badge=Part(Marking,true);
+            M.Badge->SetCastShadow(false);
+            for (int S:{-1,1})
+                if (M.Side==1) Chest.Box({S*23.,0,27},{19,37,8},Ice);
+                else Chest.Bar({S*26.,-14,18},{S*26.,14,34},14,7,Gold);
+        }
         Arm.Box({33,0,0},{40,17,16},Dark);
         Arm.Box({59,0,0},{23,12,10},Hull);
         Arm.Box({68,0,0},{5,14,12},Amber);
@@ -392,6 +438,14 @@ void FDuel::DrawPlayer(int Slot,double Dt)
     const bool Enemy=Body.Alive();
     for (auto* Section:{M.Shell,M.Head,M.Leg[0],M.Leg[1]}) Section->SetVisibility(Enemy);
     M.Field->SetVisibility(Body.Safe());
+    if (M.Badge)
+    {
+        const auto Eye=R.GetActorLocation()+AxisZ*R.T.Eye;
+        const auto Point=Body.Pos+AxisZ*136.;
+        M.Badge->SetVisibility(Enemy && !Wall(Eye,Body.Pos));
+        M.Badge->SetWorldLocationAndRotation(Point,(Eye-Point).Rotation());
+        M.Badge->SetWorldScale3D(V3(FMath::Clamp(FVector::Dist(Eye,Point)/1190.,.84,3.8)));
+    }
     for (int I=0;I<4;++I) M.Hand[I]->SetVisibility(Enemy && Body.Weapon==I);
     if (Enemy)
     {

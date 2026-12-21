@@ -59,6 +59,8 @@ public:
     UPROPERTY() TObjectPtr<class APrilivArena> Plant;
     UPROPERTY() TArray<TObjectPtr<class UAudioComponent>> Voices;
     TSharedPtr<class FDuel> Duel;
+    TSharedPtr<class FHarbor> Menu;
+    bool InMenu() const;
     FFlowTuning T;
     FVector Pos,Speed,FloorN;
     FRotator Look;

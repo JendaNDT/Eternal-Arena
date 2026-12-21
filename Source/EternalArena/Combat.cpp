@@ -58,7 +58,7 @@ void FDuel::Spawn(int I)
     {
         auto D=Flow::At(Starts,*FString::Printf(TEXT("S%d"),J+1));
         FVector A=Flow::V(D,TEXT("center_cm"))+FVector(0,0,.4);
-        double Range=100.;
+        double Range=100., Clearance=100.;
         if (R.GetWorld()->OverlapBlockingTestByChannel(A,FQuat::Identity,ECC_Pawn,
             FCollisionShape::MakeCapsule(R.T.Radius,R.T.Half),FCollisionQueryParams(NAME_None,false,&R))) continue;
         FVector Eyes=FVector(0,0,R.T.Eye);
@@ -67,25 +67,30 @@ void FDuel::Spawn(int I)
         {
             auto& Enemy=State.P[K];
             if (K==I || !Enemy.Alive()) continue;
-            Range=FMath::Min(Range,FVector::Dist(A,Enemy.Pos)*.01);
+            double Separation=FVector::Dist(A,Enemy.Pos)*.01;
+            Clearance=FMath::Min(Clearance,Separation);
+            if (State.Allies(I,K)) continue;
+            Range=FMath::Min(Range,Separation);
             if (!Wall(Enemy.Pos+Eyes,A) || !Wall(Enemy.Pos+Eyes,A+Eyes)) Visible=true;
         }
-        if (Range<2) continue;
+        if (Clearance<2) continue;
         bool Threat=false;
-        for (auto& B:State.Bolts) if (B.Id)
+        for (auto& B:State.Bolts) if (B.Id && !State.Allies(I,B.Owner))
         {
             FVector From(B.Pos);
             if (FMath::PointDistToSegment(A,From,From+FVector(B.Velocity)*.5)<300) Threat=true;
         }
-        for (int K=0;K<Capacity;++K) if (K!=I && State.Traps[K].Until &&
+        for (int K=0;K<Capacity;++K) if (K!=I && !State.Allies(I,K) && State.Traps[K].Until &&
             FVector::Dist(A,FVector(State.Traps[K].Pos))<350.) Threat=true;
         double Rank=FMath::Min(Range,24.)-12*Visible-8*Threat-6*(Last-Used[J]<6)
             -4*(P.Life && FVector::Dist(A,Death[I])<800)+FMath::FRand()*.1;
         if (Range>=10 && !Visible && !Threat) Rank+=50;
+        if (State.Teams && P.Team==Rules.Starts[J]) Rank+=100;
         if (Rank>Best) { Best=Rank; Place=A; Yaw=Flow::N(D,TEXT("yaw_deg")); Index=J; }
     }
     if (Index<0) { P.Active=1; P.HP=0; P.Return=.15; return; }
     Used[Index]=Last;
+    if (State.Teams) UE_LOG(LogTemp,Display,TEXT("TDM spawn id=%u team=%d start=%d home=%d"),P.Number,P.Team,Index+1,Rules.Starts[Index]==P.Team);
     const uint8 Level=P.Bot;
     auto Stats=static_cast<FStats&>(P);
     Reservations[I].Source=-1;
@@ -181,7 +186,7 @@ void FDuel::Cue(int Kind,int I,FVector A,FVector B,int Target,int Amount)
 bool FDuel::Damage(int I,int Victim,int Amount,FVector From)
 {
     auto& P=State.P[Victim];
-    if (!P.Alive() || P.Safe() || Amount<=0) return false;
+    if (State.Allies(I,Victim) || !P.Alive() || P.Safe() || Amount<=0) return false;
     auto& Record=Reservations[Victim];
     if (I!=Victim) { Record.Source=I; Record.At=State.Frame; }
     const int Absorbed=FMath::Min(P.Armor,Amount/2);
@@ -201,6 +206,7 @@ bool FDuel::Damage(int I,int Victim,int Amount,FVector From)
         {
             ++P.Deaths;
             auto& Owner=State.P[Credit];
+            if (State.Teams && Owner.Team) State.Points[Owner.Team-1]+=Credit==Victim?-1:1;
             if (Credit==Victim) --P.Score;
             else { ++Owner.Score; ++Owner.Kills; }
             if (!Owner.Active && Reservations[Credit].Identity.IsValid())
@@ -239,7 +245,7 @@ void FDuel::Shoot(int I,int Kind)
             int Nearest=-1;
             for (int J=0;J<Capacity;++J)
             {
-                if (J==I) continue;
+                if (J==I || State.Allies(I,J)) continue;
                 const auto& T=Past.P[J];
                 const auto& Now=State.P[J];
                 if (!Ray && Now.Alive() && Entry(A,Dir,Now.Pos,0,R.T)<Reach) LiveHit=true;
@@ -267,7 +273,7 @@ void FDuel::Shoot(int I,int Kind)
         {
             auto& Target=State.P[J];
             FVector V=Target.Pos-A;
-            if (I==J || !Target.Alive() || V.Size()>600 || (V.GetSafeNormal()|Unit)<.8660254 || Wall(A,Target.Pos)) continue;
+            if (I==J || State.Allies(I,J) || !Target.Alive() || V.Size()>600 || (V.GetSafeNormal()|Unit)<.8660254 || Wall(A,Target.Pos)) continue;
             Hits.Add({I,J,18,A,Unit});
         }
     }
@@ -309,7 +315,7 @@ void FDuel::Projectiles()
             bool Block=Wall(A,End,10,&Cover);
             double Distance=Block?Cover.Distance:V.Size()*Time;
             int VictimId=-1;
-            for (int J=0;J<Capacity;++J) if (J!=I && State.P[J].Alive())
+            for (int J=0;J<Capacity;++J) if (J!=I && !State.Allies(I,J) && State.P[J].Alive())
             {
                 double EntryAt=Entry(A,Unit,State.P[J].Pos,10,R.T);
                 if (EntryAt<Distance) { Distance=EntryAt; VictimId=J; }

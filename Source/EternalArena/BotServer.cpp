@@ -76,12 +76,18 @@ void FBotTeam::Load(const FSite* Stands)
     }
 }
 
-void FDuel::ConfigureBots()
+void FDuel::ConfigureBots(const FSession* Options)
 {
     const TCHAR* Args=FCommandLine::Get();
     int N=0, Level=3;
-    if (Lab || !FParse::Value(Args,TEXT("Bots="),N) || !N) return;
-    FParse::Value(Args,TEXT("BotLevel="),Level);
+    if (Lab) return;
+    if (Options) { N=Options->Bots; Level=Options->Level; }
+    else
+    {
+        FParse::Value(Args,TEXT("Bots="),N);
+        FParse::Value(Args,TEXT("BotLevel="),Level);
+    }
+    if (!N) return;
     if (N<1 || N>=Seats || Level<1 || Level>5)
     {
         UE_LOG(LogTemp,Error,TEXT("Use -Bots=1..7 and -BotLevel=1..5"));
@@ -108,6 +114,7 @@ void FDuel::SeatBots()
     {
         auto& P=State.P[I];
         if (P.Bot) continue;
+        P.Team=SideFor(true);
         P.Bot=Bots->Level;
         P.Number=++Number;
         Peers[I].Confirmed=true;
@@ -145,7 +152,7 @@ void FDuel::BotIntent(int I,FIntent& C)
     for (int J=0;J<Seats;++J)
     {
         const auto& OtherBody=State.P[J];
-        if (J==I || !OtherBody.Alive() || OtherBody.Safe()) continue;
+        if (J==I || State.Allies(I,J) || !OtherBody.Alive() || OtherBody.Safe()) continue;
         const double Distance=FVector::Dist(S.Eye,OtherBody.Pos)*(J==B.Last.Id?.72:1.);
         if (Distance<Best && Visible(OtherBody.Pos))
         {
@@ -215,7 +222,7 @@ void FDuel::BotIntent(int I,FIntent& C)
     {
         ++B.Attacks;
         if (C.Keys&Alternate) ++B.AltShots;
-        if (Bots->Trace && (S.Visible.Id<0 || S.Tick<B.Alert))
+        if (Bots->Trace && (S.Visible.Id<0 || State.Allies(I,S.Visible.Id) || S.Tick<B.Alert))
             UE_LOG(LogTemp,Error,TEXT("BOT unseen attack"));
     }
     if (Bots->Trace && Previous!=B.Recoveries)
@@ -230,6 +237,11 @@ void FDuel::TraceBots()
     FString Board;
     for (auto& V:State.P) if (V.Active)
         Board+=FString::Printf(TEXT(" %u,%d,%d,%d,%d"),V.Number,int(V.Bot),V.Score,V.Kills,V.Deaths);
+    if (State.Teams)
+    {
+        Board+=FString::Printf(TEXT(" | %d %d"),State.Points[0],State.Points[1]);
+        for (auto& V:State.P) if (V.Active) Board+=FString::Printf(TEXT(" %d"),int(V.Team));
+    }
     UE_LOG(LogTemp,Display,TEXT("BOT truth %u%s"),State.Frame,*Board);
     if (State.Frame%15) return;
     for (int I=Seats-Bots->Count;I<Seats;++I)

@@ -1,5 +1,8 @@
 {
     "frags": 25,
+    "team_frags": 35,
+    "tide_starts": [1, 2, 9, 10, 11, 12, 13],
+    "flare_starts": [3, 4, 5, 6, 7, 8, 14],
     "regulation_s": 600,
     "countdown_s": 8,
     "freeze_s": 3,

@@ -54,6 +54,8 @@ def run(args):
             options.remove("-FORCELOGFLUSH")
         if server:
             options+=['-DuelHost',f'-Bots={args.bots}',f'-BotLevel={args.level}','-BotTrace']
+            if args.teams:
+                options+=['-TeamPlay']
             if args.endurance:
                 options+=['-BotEndurance']
             if args.exercise:
@@ -67,7 +69,7 @@ def run(args):
                       '-ResX=960' if args.split else '-ResX=1920','-ResY=540' if args.split else '-ResY=1080']
         procs[name]=subprocess.Popen(game+options,cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW,
                                      stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
-        wait(name,'DUEL ready' if server else 'DUEL connected')
+        wait(name,'DUEL ready' if server else ('FFA declined full' if name=='full' else 'DUEL connected'))
         print('ready',name,flush=True)
 
     def finish(name,limit):
@@ -86,6 +88,10 @@ def run(args):
         began=time.monotonic()
         for i in range(1,args.clients):
             start(f'c{i}',i,720 if args.rejoin and i==1 else length)
+        if args.teams and args.clients+args.bots==8:
+            start('full',8,60)
+            finish('full',20)
+            assert 'DUEL connected' not in log('full')
         if args.rejoin:
             finish('c1',60)
             wait('server','DUEL leave slot=1')
@@ -123,7 +129,7 @@ def arguments():
     parser.add_argument('--level',type=int,choices=range(1,6),default=3)
     parser.add_argument('--seconds',type=int,default=60)
     parser.add_argument('--read',type=Path)
-    for k in ('rejoin','impaired','render','split','endurance','complete','exercise'):
+    for k in ('rejoin','impaired','render','split','endurance','complete','exercise','teams'):
         parser.add_argument('--'+k,action='store_true')
     a=parser.parse_args()
     if not __debug__ or a.clients+a.bots>8 or a.seconds<15 or (a.clients<2 and a.rejoin):
@@ -196,9 +202,31 @@ def verify(folder,args):
         print('RTT samples, mean ms',len(ping),round(average,2))
         assert average>=80 if args.impaired else average<60
     assert 'BOT unseen attack' not in server
+    if args.teams:
+        complete=re.search(r'TDM final a=(-?\d+) b=(-?\d+) winners=(\d+) cancelled=0',server)
+        if args.bots+args.clients==8:
+            assert 'FFA reject full' in server
+        teamspawns=re.findall(r'TDM spawn id=(\d+) team=([12]) start=(\d+) home=(\d+)',server)
+        assert teamspawns and all(v[3]=='1' for v in teamspawns[:args.bots+1])
+        print('TDM spawns',len(teamspawns),'fallback',sum(x[3]=='0' for x in teamspawns))
+        for board in truth.values():
+            people,teams=board.split(' | ')
+            values=list(map(int,teams.split()))
+            a,b=values[:2]
+            sides=values[2:]
+            assert set(sides)=={1,2} and abs(sides.count(1)-sides.count(2))<=1,(people,sides)
+        if args.complete:
+            assert complete
+            print('TDM final',complete.groups())
     for logfile in sorted(folder.glob('*.log')):
         if logfile.name=='server.log':continue
         txt=logfile.read_text(encoding='utf-8',errors='replace')
+        if logfile.stem=='full':
+            assert args.teams and 'FFA declined full' in txt
+            continue
+        if args.teams and args.complete and not (args.rejoin and logfile.stem=='c1'):
+            final=re.search(r'TDM result a=(-?\d+) b=(-?\d+) winners=(\d+)',txt)
+            assert final and final.groups()==complete.groups(),logfile
         assert 'BOT probe done' in txt
         full=compared=0
         checked=set()
@@ -206,7 +234,8 @@ def verify(folder,args):
             if frame not in truth or frame in checked: continue
             checked.add(frame)
             assert truth[frame]==board,(logfile.name,frame,board,truth[frame])
-            players=[list(map(int,p.split(','))) for p in board.split()]
+            players=[list(map(int,p.split(','))) for p in board.split(' | ')[0].split()]
+            assert (' | ' in board)==args.teams
             assert sum(p[1]==args.level for p in players)==args.bots
             if len(players)==args.bots+args.clients:full+=1
             compared+=1
@@ -230,6 +259,8 @@ def verify(folder,args):
             assert re.search(r'BOT pickup .* site=H[1-4] task=3',server)
             assert re.search(r'BOT pickup .* site=W3 ',server)
             assert all(rs[-1][15]>0 and rs[-1][16]>0 for rs in steps.values())
+        elif args.teams:
+            assert max(map(int,complete.groups()[:2]))>=35
         else:
             assert max(map(int,re.findall(r'FFA final id=\d+ score=(-?\d+) ',server)))>=25
     assert not bad,bad

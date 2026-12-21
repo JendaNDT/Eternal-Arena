@@ -38,7 +38,9 @@ struct FBoard
     double Motion[17];
     uint32 Ready[Sites], Ack, SupplySeq, Baseline;
     uint16 Generation[Sites], Winners, Finalists;
-    uint8 LastSite, Phase, Cancelled, Spare;
+    uint8 LastSite, Phase, Cancelled, Teams;
+    int32 Points[2];
+    uint32 Sides;
     int32 Remaining,Goal,Stage,Age;
 };
 struct FShot
@@ -121,9 +123,12 @@ void FDuel::Encode(int I,bool Inspect)
     };
     FBoard B{};
     B.H=H; B.H.Type=Roster;
+    B.Teams=State.Teams;
+    for (int K=0;K<2;++K) B.Points[K]=State.Points[K];
     for (int J=0;J<Capacity;++J)
     {
         const auto& P=State.P[J];
+        B.Sides|=uint32(P.Team)<<(2*J);
         B.Rows[J]={P.Number,P.Life,P.Score,P.Kills,P.Deaths,FVec::Pack(P.Pos),FVec::Pack(P.Speed),FVec::Pack(P.Spawn),
             int16(FMath::RoundToInt(FRotator::NormalizeAxis(P.Yaw)*100)),int16(FMath::RoundToInt(P.Pitch*100)),
             uint16(FMath::Clamp(FMath::RoundToInt(State.Ping[J]*10),0,50000)),uint8(P.HP),uint8(P.Armor),
@@ -184,6 +189,12 @@ void FDuel::Decode(const uint8* Data,int Size)
     if (Size<int(sizeof(H)) || Size>MaxBytes) return;
     FMemory::Memcpy(&H,Data,sizeof(H));
     if (H.Tag!=Protocol || H.Nonce!=Out.Nonce || !H.Session || H.Slot>=Seats) return;
+    if (Embedded && ConnectedSession && H.Session!=ConnectedSession)
+    {
+        Refused=true;
+        Status=TEXT("Původní hra skončila. Zvol nové připojení.");
+        return;
+    }
     if (H.Type==Full && !Out.Ticket && Size==sizeof(H))
     {
         if (!Refused) UE_LOG(LogTemp,Display,TEXT("FFA declined full"));
@@ -198,12 +209,17 @@ void FDuel::Decode(const uint8* Data,int Size)
         if (H.Tick<=LastRoster || Size!=sizeof(FBoard)) return;
         FBoard B;
         FMemory::Memcpy(&B,Data,sizeof(B));
+        if (B.Teams>1 || B.Cancelled>1 || (Ever && B.Teams!=int(State.Teams)) ||
+            (!B.Teams && (B.Sides || B.Points[0] || B.Points[1]))) return;
+        for (auto N:B.Points) if (N < -1000000 || N > 1000000) return;
         if (B.Phase>Results || B.LastSite>=Sites || B.Remaining<0 || B.Remaining>360000 ||
             B.Goal<=0 || B.Goal>10000 || B.Stage<0 || B.Stage>1000) return;
         FState S=State;
         S.Session=H.Session; S.Tick=H.Tick; S.Frame=H.Frame; S.Round=H.Round; S.Slot=H.Slot;
         S.Ticket=H.Ticket; S.Stage=B.Stage; S.Age=B.Age; S.Phase=EPhase(B.Phase);
         S.Finalists=B.Finalists;
+        S.Teams=B.Teams!=0;
+        for (int K=0;K<2;++K) S.Points[K]=B.Points[K];
         S.Remaining=B.Remaining; S.Goal=B.Goal; S.Winners=B.Winners; S.Cancelled=B.Cancelled!=0;
         for (int J=0;J<Capacity;++J)
         {
@@ -216,6 +232,8 @@ void FDuel::Decode(const uint8* Data,int Size)
             P.HP=V.HP; P.Armor=V.Armor; P.Ammo=V.Ammo; P.Comb=V.Comb; P.Spindle=V.Spindle;
             P.Weapon=V.Weapon; P.Owned=V.Owned;
             P.Active=V.Flags&1; P.Ground=(V.Flags>>1)&1; P.Waiting=(V.Flags>>2)&1; P.Shield=(V.Flags&8)?1:0;
+            P.Team=(B.Sides>>(2*J))&3;
+            if (P.Team>2 || (S.Teams && P.Active && !P.Team)) return;
             P.Bot=V.Flags>>4;
             if (P.Bot>5 || (P.Bot && J==H.Slot) || !Valid(P)) return;
         }

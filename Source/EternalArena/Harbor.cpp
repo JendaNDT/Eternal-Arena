@@ -1,0 +1,312 @@
+#include "Harbor.h"
+#include "Practice.h"
+#include "PrilivArena.h"
+#include "GameFramework/PlayerController.h"
+#include "IPAddress.h"
+#include "SocketSubsystem.h"
+#include "Camera/CameraComponent.h"
+
+using namespace Tide;
+
+FHarbor::FHarbor(ARunner& In) : R(In)
+{
+    Settings.Load();
+    ChoosePage(EPage::Home);
+#if !UE_BUILD_SHIPPING
+    const auto* Args=FCommandLine::Get();
+    if (FParse::Param(Args,TEXT("unattended")) && FParse::Param(Args,TEXT("MenuCheck")))
+    {
+        Guest=FParse::Param(Args,TEXT("MenuGuest"));
+        Paired=FParse::Param(Args,TEXT("MenuPair"));
+        Test=Guest?40:1;
+        FParse::Value(Args,TEXT("DuelShots="),Shots);
+        FParse::Value(Args,TEXT("DuelPort="),Port);
+        Due=.7;
+    }
+#endif
+}
+
+void FHarbor::Close()
+{
+    if (R.Duel) R.Duel->ClearView();
+    R.Duel.Reset();
+    Host.Reset();
+    Shared.Reset();
+    Room.Reset();
+    R.Detail=R.Help=false;
+}
+
+void FHarbor::ChoosePage(EPage To)
+{
+    Page=To;
+    Targets.Reset();
+    Hover=-1;
+    UsingMouse=false;
+    Note.Reset();
+    Details=false;
+    R.Detail=R.Help=false;
+    Focus=To==EPage::Leave?Back:Start;
+    auto* PC=Cast<APlayerController>(R.GetController());
+    if (PC)
+    {
+        PC->FlushPressedKeys();
+        PC->bShowMouseCursor=Showing();
+        if (Showing()) PC->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false).SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock));
+        else PC->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
+    }
+    if (To==EPage::Home)
+    {
+        Close();
+        R.Select(0);
+        R.TrailsOn=false;
+        R.Plant->ShowTrails(false);
+        R.Pos=FVector(-4410,3830,1090);
+        R.SetActorLocation(R.Pos);
+        R.Look=FRotator(-14,-36,0);
+        if (PC) PC->SetControlRotation(R.Look);
+    }
+    UE_LOG(LogTemp,Display,TEXT("MENU page=%d"),int(To));
+}
+
+void FHarbor::ConfigureNetwork()
+{
+    // Discover local addresses only after the player selects LAN. Never bind a wildcard.
+    if (!Local.IsEmpty()) return;
+    TArray<TSharedPtr<FInternetAddr>> Addresses;
+    ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM)->GetLocalAdapterAddresses(Addresses);
+    for (auto& Addr:Addresses)
+    {
+        uint32 Ip=0;
+        if (Addr && PrivateAddress(Addr->ToString(false),Ip)) { Local=Addr->ToString(false); break; }
+    }
+}
+
+TArray<int> FHarbor::Rows() const
+{
+    if (Page==EPage::Leave) return {Back,Home,Exit};
+    TArray<int> List{Route,Mode};
+    if (Tab!=2)
+    {
+        List.Add(Count);
+        if (Bots) List.Add(Level);
+    }
+    if (Tab==1 || (Tab==2 && !LocalJoin)) List.Add(LocalIp);
+    if (Tab==2 && !LocalJoin) {List.Add(Address); List.Add(Pass);}
+    List.Append({Start,Training,Exit,Map});
+    return List;
+}
+
+FString* FHarbor::Field()
+{
+    if (Focus==LocalIp) return &Local;
+    if (Focus==Address) return &Remote;
+    if (Focus==Pass) return &Room;
+    return nullptr;
+}
+
+void FHarbor::Digit(int D)
+{
+    if (auto* S=Field())
+    {
+        if (Replace) S->Reset();
+        Replace=false;
+        Note.Reset();
+        if (S->Len()<(Focus==Pass?12:15)) S->AppendChar(TCHAR('0'+D));
+    }
+}
+
+void FHarbor::Begin()
+{
+    const bool Joining=Tab==2;
+    FSession S;
+    S.Port=Port;
+    S.Identity=Identity;
+    S.Network=Tab==1 || (Joining && !LocalJoin);
+    S.Local=Local;
+    S.Destination=Joining?Remote:Local;
+    S.Teams=Teams;
+    S.Bots=Bots; S.Level=Skill;
+    if (S.Network)
+    {
+        uint32 A=0,B=0;
+        if (!PrivateAddress(Local,A))
+        { Note=TEXT("Zadej soukromou IPv4 tohoto počítače."); Focus=LocalIp; Replace=true; return; }
+        if (!PrivateAddress(S.Destination,B) || (A>>8)!=(B>>8) || (Joining && A==B))
+        { Note=TEXT("Hostitel musí mít jinou IP ve stejné síti /24."); Focus=Address; Replace=true; return; }
+        if (Joining && (Room.Len()!=12 || Room[0]=='0' || !Room.IsNumeric()))
+        { Note=TEXT("Zadej 12 číslic od hostitele."); Focus=Pass; Replace=true; return; }
+        if (!Joining)
+        {
+            uint64 V=FGuid::NewGuid().A;
+            V=(V<<32)|FGuid::NewGuid().B;
+            S.Code=FString::Printf(TEXT("%llu"),100000000000ull+V%900000000000ull);
+        }
+        else S.Code=Room;
+    }
+    if (!Joining)
+    {
+        S.Host=true;
+        Host=MakeShared<FDuel>(R,&S);
+        if (!Host->Open)
+        { Host.Reset(); Note=TEXT("Port je obsazený nebo adresa není dostupná."); return; }
+        S.Host=false;
+    }
+    R.Select(0);
+    R.Duel=MakeShared<FDuel>(R,&S);
+    if (!R.Duel->Open)
+    {
+        ChoosePage(EPage::Home);
+        Note=TEXT("Připojení se nezdařilo. Ověř místní IPv4.");
+        return;
+    }
+    if (Tab==1) Shared=Local+TEXT("    /    ")+S.Code;
+    ChoosePage(EPage::Game);
+    UE_LOG(LogTemp,Display,TEXT("MENU play host=%d teams=%d bots=%d level=%d lan=%d"),Host.IsValid(),Teams,Bots,Skill,S.Network);
+}
+
+void FHarbor::Choose(int Row,int Value)
+{
+    Focus=Row;
+    Note.Reset();
+    Replace=true;
+    R.Tone(20);
+    switch (Row)
+    {
+        case Route:
+            Tab=Value;
+            if (Tab==1) Bots=FMath::Min(Bots,6);
+            if (Tab==1 || (Tab==2 && !LocalJoin)) ConfigureNetwork();
+            break;
+        case Mode:
+            if (Tab!=2) Teams=Value==0;
+            else { LocalJoin=Value!=0; if (!LocalJoin) ConfigureNetwork(); }
+            break;
+        case Count: Bots=FMath::Clamp(Bots+Value,0,Tab?6:7); break;
+        case Level: Skill=FMath::Clamp(Skill+Value,1,5); break;
+        case Start: Begin(); break;
+        case Map: Details=!Details; break;
+        case Training:
+            R.TrailsOn=true; R.Plant->ShowTrails(true);
+            R.Select(0); ChoosePage(EPage::Game); break;
+        case Back: ChoosePage(EPage::Game); break;
+        case Home: ChoosePage(EPage::Home); break;
+        case Exit: FPlatformMisc::RequestExit(false); break;
+    }
+}
+
+void FHarbor::Handle(FKey Key)
+{
+    UsingMouse=false;
+    if (Key==EKeys::Escape)
+    {
+        if (R.Help) { R.Help=false; return; }
+        if (Page==EPage::Game) ChoosePage(EPage::Leave);
+        else if (Page==EPage::Leave) ChoosePage(EPage::Game);
+        else { Note.Reset(); Details=false; Focus=Start; }
+        return;
+    }
+    if (!Showing()) return;
+    const bool Select=Key==EKeys::Enter || Key==EKeys::SpaceBar;
+    if (Field() && (Key==EKeys::BackSpace || Key==EKeys::Delete))
+    {
+        if (Replace || Key==EKeys::Delete) Field()->Reset();
+        else if (!Field()->IsEmpty()) Field()->LeftChopInline(1);
+        Replace=false;
+        Note.Reset();
+        return;
+    }
+    if (Field() && Focus!=Pass && (Key==EKeys::Period || Key==EKeys::Decimal || Key==EKeys::Comma))
+    {
+        if (Field()->Len()<15) Field()->AppendChar('.');
+        Replace=false; return;
+    }
+    if (Key==EKeys::Up || Key==EKeys::Down || Key==EKeys::Tab || (Field() && Select))
+    {
+        auto List=Rows();
+        int I=List.IndexOfByKey(Focus);
+        Focus=List[(I+(Key==EKeys::Up?-1:1)+List.Num())%List.Num()];
+        Replace=true;
+        return;
+    }
+    int Dir=Key==EKeys::Left?-1:1;
+    if (!Select && Key!=EKeys::Right && Key!=EKeys::Left) return;
+    if (Focus==Route) Choose(Route,(Tab+3+Dir)%3);
+    else if (Focus==Mode) Choose(Mode,Tab==2?!LocalJoin:Teams);
+    else if (Focus==Count || Focus==Level) Choose(Focus,Dir);
+    else if (Select) Choose(Focus,0);
+}
+
+void FHarbor::Aim(float X,float Y)
+{
+    UsingMouse=true;
+    Hover=-1;
+    for (int I=0;I<Targets.Num();++I)
+    {
+        auto& A=Targets[I];
+        if (X>=A.X && X<A.X+A.W && Y>=A.Y && Y<A.Y+A.H) Hover=I;
+    }
+}
+
+void FHarbor::Click(float X,float Y)
+{
+    Aim(X,Y);
+    if (Targets.IsValidIndex(Hover))
+    {
+        const auto V=Targets[Hover];
+        Choose(V.Row,V.Value);
+    }
+}
+
+bool FHarbor::Tick(float Dt)
+{
+    Time+=Dt;
+    auto* PC=CastChecked<APlayerController>(R.GetController());
+    if (Page==EPage::Home && !PC->bShowMouseCursor) ChoosePage(EPage::Home);
+    auto Was=Page;
+#if !UE_BUILD_SHIPPING
+    if (Test) Trial();
+#endif
+    if (PC->WasInputKeyJustPressed(EKeys::Escape)) Handle(EKeys::Escape);
+    else if (Showing() && Was==Page)
+    {
+        float X=0,Y=0;
+        bool Located=PC->GetMousePosition(X,Y);
+#if !UE_BUILD_SHIPPING
+        if (Test && Simulated.X>=0)
+        {
+            Located=true;
+            X=Simulated.X*Scale+OffsetX; Y=Simulated.Y*Scale+OffsetY;
+        }
+#endif
+        if (Located)
+        {
+            FVector2D V((X-OffsetX)/Scale,(Y-OffsetY)/Scale);
+            if (!V.Equals(Pointer,.1)) { Pointer=V; Aim(V.X,V.Y); }
+            if (PC->WasInputKeyJustPressed(EKeys::LeftMouseButton)) Click(V.X,V.Y);
+        }
+        if (Was==Page)
+            for (auto K:{EKeys::Up,EKeys::Down,EKeys::Left,EKeys::Right,EKeys::Tab,EKeys::Enter,
+                         EKeys::SpaceBar,EKeys::BackSpace,EKeys::Delete,EKeys::Period,EKeys::Decimal,EKeys::Comma})
+                if (PC->WasInputKeyJustPressed(K)) { Handle(K); break; }
+    }
+    if (Was!=Page) return true;
+    if (Host)
+    {
+        // The shared movement integrator uses the runner as scratch storage.
+        // Silent server steps must never leak a trigger, camera or HUD message.
+        TGuardValue<TSharedPtr<FDuel>> Role(R.Duel,Host);
+        TGuardValue<double> Feedback(R.Feedback,0.);
+        TGuardValue<FString> Message(R.Message,FString());
+        const FVector View=R.GetActorLocation();
+        Host->Tick(Dt);
+        R.SetActorLocation(View);
+    }
+    if (Page==EPage::Home)
+    {
+        R.Look.Yaw=-36+3*FMath::Sin(Time*.12);
+        PC->SetControlRotation(R.Look);
+        R.AudioFrame(Dt);
+        return true;
+    }
+    return Page==EPage::Leave && !R.Duel;
+}

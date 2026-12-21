@@ -1,5 +1,6 @@
 #include "Practice.h"
 #include "Duel.h"
+#include "Harbor.h"
 #include "PrilivArena.h"
 #include "FlowData.h"
 #include "Camera/CameraComponent.h"
@@ -72,6 +73,9 @@ void ARunner::BeginPlay()
     if (GetWorld()->WorldType==EWorldType::Game && (FParse::Param(FCommandLine::Get(),TEXT("DuelHost"))
         || FParse::Param(FCommandLine::Get(),TEXT("DuelJoin"))))
         Duel=MakeShared<FDuel>(*this);
+    else if (GetWorld()->WorldType==EWorldType::Game && !Checking && !CheckInputs && !Bench && !ViewShot &&
+        !FParse::Param(FCommandLine::Get(),TEXT("Training")))
+        Menu=MakeShared<FHarbor>(*this);
     UE_LOG(LogTemp,Display,TEXT("PRILIV PLAY map=%s pawn=%s feet=%s camera=%.1f FOV=%.1f"),*GetWorld()->GetMapName(),*GetName(),*Feet().ToString(),T.Half+T.Eye,Eyes->FieldOfView);
 }
 
@@ -96,9 +100,10 @@ void ARunner::Select(int32 Index)
     if (Controller) Controller->SetControlRotation(Look);
 }
 
-void ARunner::ResetRun(){ if (Plant) Select(IndexNow); }
-void ARunner::JumpDown(){ if (Duel) { Duel->Jump=true; return; } Queue=Clock; Waiting=false; }
-void ARunner::FireDown(){ if (Duel) { Duel->Alt=true; return; } Fire=true; Waiting=false; }
+bool ARunner::InMenu() const { return Menu && Menu->Showing(); }
+void ARunner::ResetRun(){ if (Plant && !InMenu()) Select(IndexNow); }
+void ARunner::JumpDown(){ if (InMenu()) return; if (Duel) { Duel->Jump=true; return; } Queue=Clock; Waiting=false; }
+void ARunner::FireDown(){ if (InMenu()) return; if (Duel) { Duel->Alt=true; return; } Fire=true; Waiting=false; }
 bool ARunner::Ready() const { return Grounded && -Look.Pitch>=T.MinDown && Clock>=NextFire && HP>T.Cost && Ammo>=T.Charge; }
 FVector ARunner::Feet() const { return Pos-FVector(0,0,T.Half+.4); }
 
@@ -264,7 +269,7 @@ void ARunner::Controls(float Dt)
 {
     auto* PC=Cast<APlayerController>(Controller);
     if (!PC) return;
-    if (PC->WasInputKeyJustPressed(EKeys::Escape))
+    if (!Menu && PC->WasInputKeyJustPressed(EKeys::Escape))
     {
         if (Help) Help=false;
         else if (GetWorld()->WorldType==EWorldType::Game) PC->ConsoleCommand(TEXT("quit"));
@@ -285,6 +290,7 @@ void ARunner::Tick(float Dt)
     if (!Plant || !Controller) return;
     ++Frames;
     Feedback-=Dt;
+    if (Menu && Menu->Tick(Dt)) return;
     if (Duel) { Duel->Tick(Dt); return; }
     if (Checking) { RunChecks(); return; }
     if (ViewShot || Bench) { CaptureFrame(); return; }
