@@ -126,8 +126,8 @@ void AFlowHUD::DrawHUD()
     Box(145,42,1,25,Muted);
     Text(FString::Printf(TEXT("%02d"),R->IndexNow+1),161,44,19,Aqua);
     Text(Names[R->IndexNow],192,44,19,White);
-    Box(W-333,28,301,43,Panel);
-    Text(TEXT("1–9   start      R   znovu      F1   ovládání"),W-182,39,19,White,.5);
+    Box(W-373,28,341,43,Panel);
+    Text(TEXT("1–9   start      R   znovu      F1 / H   ovládání"),W-202,39,19,White,.5);
     Box(32,H-117,265,87,Panel);
     const double Velocity=R->Speed.Size2D()/100.;
     Text(FString::Printf(TEXT("%.1f"),Velocity).Replace(TEXT("."),TEXT(",")),48,H-110,48,White);
@@ -176,16 +176,17 @@ void AFlowHUD::DrawHUD()
         Box(CX-355,CY-230,710,460,Panel); Box(CX-355,CY-230,710,4,Aqua);
         Text(TEXT("ETERNAL ARENA    /    TRÉNINK"),CX-321,CY-201,29,White);
         const TCHAR* Keys[]={TEXT("W A S D   +   myš"),TEXT("Mezerník"),TEXT("Pravé tlačítko"),TEXT("R   /   Tab"),
-            TEXT("1   2   3   4   5"),TEXT("6   7   8   9"),TEXT("L   /   +   −"),TEXT("F1   /   Esc")};
+            TEXT("1   2   3   4   5"),TEXT("6   7   8   9"),TEXT("L   /   +   −"),TEXT("F1 nebo H   /   Esc")};
         const TCHAR* Values[]={TEXT("Běh a rozhlížení. Ve vzduchu zatáčej."),TEXT("Skok. Drž pro odraz hned po dopadu."),
             TEXT("Píst. Na zemi zamiř alespoň 55° dolů."),TEXT("Vrátit na start   /   zobrazit měření"),
             TEXT("Běh, skok, R1 pomalu, rychle, řetězení"),TEXT("Píst od W1, odraz, jímka, ochoz"),
-            TEXT("Trasy na zemi   /   citlivost myši"),TEXT("Zavřít nápovědu   /   ukončit hru")};
+            TEXT("Trasy na zemi   /   citlivost myši"),TEXT("Nápověda   /   ukončit hraní")};
         for(int I=0;I<8;I++)
         {
             Text(Keys[I],CX-321,CY-141+I*36,22,Aqua);
             Text(Values[I],CX-105,CY-141+I*36,22,White);
         }
-        Text(TEXT("Zkus 7 a pravé tlačítko. Potom leť na ochoz z rozběhu od W1."),CX-321,CY+170,20,Orange);
+        Text(TEXT("Starty 1–9 fungují bez Shiftu i na numerickém bloku s Num Lock."),CX-321,CY+156,19,Muted);
+        Text(TEXT("Zkus 7 a pravé tlačítko. Potom leť na ochoz z rozběhu od W1."),CX-321,CY+187,20,Orange);
     }
 }

@@ -3,7 +3,6 @@
 #include "FlowData.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
-#include "Components/InputComponent.h"
 #include "EngineUtils.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -70,14 +69,6 @@ void ARunner::BeginPlay()
     FParse::Value(FCommandLine::Get(),TEXT("ArenaBench="),Bench);
     Select(0);
     UE_LOG(LogTemp,Display,TEXT("PRILIV PLAY map=%s pawn=%s feet=%s camera=%.1f FOV=%.1f"),*GetWorld()->GetMapName(),*GetName(),*Feet().ToString(),T.Half+T.Eye,Eyes->FieldOfView);
-}
-
-void ARunner::SetupPlayerInputComponent(UInputComponent* Input)
-{
-    Super::SetupPlayerInputComponent(Input);
-    Input->BindKey(EKeys::SpaceBar,IE_Pressed,this,&ARunner::JumpDown);
-    Input->BindKey(EKeys::RightMouseButton,IE_Pressed,this,&ARunner::FireDown);
-    Input->BindKey(EKeys::R,IE_Pressed,this,&ARunner::ResetRun);
 }
 
 void ARunner::Select(int32 Index)
@@ -268,26 +259,10 @@ void ARunner::Controls(float Dt)
 {
     auto* PC=Cast<APlayerController>(Controller);
     if (!PC) return;
-    static const FKey Keys[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,
-                              EKeys::Six,EKeys::Seven,EKeys::Eight,EKeys::Nine};
-    for (int32 I=0; I<9; I++) if (PC->WasInputKeyJustPressed(Keys[I])) { Select(I); return; }
-    if (PC->WasInputKeyJustPressed(EKeys::L))
-    {
-        TrailsOn=!TrailsOn; Plant->ShowTrails(TrailsOn);
-        Feedback=1.; Message=TrailsOn?TEXT("Trasy zapnuté"):TEXT("Trasy vypnuté");
-    }
-    if (PC->WasInputKeyJustPressed(EKeys::Tab)) Detail=!Detail;
-    if (PC->WasInputKeyJustPressed(EKeys::F1)) Help=!Help;
     if (PC->WasInputKeyJustPressed(EKeys::Escape))
     {
         if (Help) Help=false;
         else if (GetWorld()->WorldType==EWorldType::Game) PC->ConsoleCommand(TEXT("quit"));
-    }
-    if (PC->WasInputKeyJustPressed(EKeys::Equals) || PC->WasInputKeyJustPressed(EKeys::Hyphen))
-    {
-        Sensitivity=FMath::Clamp(Sensitivity+(PC->WasInputKeyJustPressed(EKeys::Equals)?.004:-.004),.008,.16);
-        Message=FString::Printf(TEXT("Citlivost    %.3f"),Sensitivity);
-        Feedback=1.2;
     }
     double MX,MY;
     PC->GetInputMouseDelta(MX,MY);

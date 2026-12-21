@@ -34,6 +34,12 @@ Mechanika předstisku a tolerance hrany má mezní kontroly v časech 99/100/101
 
 Při zkoušce čistého klonu se po stisku F1 zároveň s nápovědou aktivovalo drátové zobrazení vývojové sestavy. Projekt ruší tuto výchozí vazbu. Testovací skript nyní kontroluje i změnu režimu vykreslování na Wireframe.
 
+### Klávesnice během Play
+
+V editoru dokázala zkratka asistenta zachytit F1 před řadičem hráče. [Obsluha kláves](../Source/EternalArena/PracticeKeys.cpp) proto zpracuje samotnou F1 a horní řadu startů v aktivním herním okně před touto zkratkou. Po ukončení Play se odpojí. Na Windows čte čísla v horní řadě podle kódu klávesy, takže české + znamená start 1. H přepíná stejnou nápovědu jako F1.
+
+[EditorPlay](../Source/EternalArena/EditorTrial.cpp) kontroluje 40 případů. Vstupy posílá přes Slate do okna Play včetně stisku a uvolnění během jediného snímku. Projde všech devět českých znaků, numerický blok se zapnutým Num Lock a číslice 1–9. Ověří také F1 včetně opakování, H, Tab, L, změnu citlivosti a R. Události mají klávesové kódy Windows a odpovídající znaky. Test nepřepíná jazyk systému. Samostatná sestava navíc kontroluje klávesy přes řadič hráče včetně zavření nápovědy klávesou Esc.
+
 ### Skutečná frekvence snímků
 
 Samostatné běhy s DirectX 12, 1920 × 1080, 100 % rozlišení, vykreslování mimo obrazovku. Dvě sekundy zahřátí, poté 12 s běhu po trase R3–W3–R4 a zpět na každý limit. Měří se čas mezi herními snímky včetně čekání na limit.

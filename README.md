@@ -18,8 +18,11 @@ Pohybový prototyp arénové FPS pro Windows v Unreal Engine 5.9. Oběhni zapuš
 | 6 / 7 | Píst od W1 / přímo z pruhu |
 | 8 / 9 | Jímka od B1 / oba výjezdy na ochoz |
 | R / Tab / L | Návrat na start / měření / šipky |
-| − a + v horní řadě | Citlivost myši během hry |
-| F1 / Esc | Nápověda / její zavření nebo ukončení hry |
+| − a + na numerickém bloku nebo − a = | Snížení a zvýšení citlivosti myši |
+| F1 nebo H | Otevření a zavření nápovědy |
+| Esc | Ukončení Play v editoru. V samostatné hře nejprve zavře otevřenou nápovědu, jinak ukončí hru. |
+
+Po spuštění Play klikni do herního obrazu, pokud klávesnice ovládá editor. Na české klávesnici vybíráš starty **1–9 bez Shiftu** na klávesách `+ ě š č ř ž ý á í`. Na numerickém bloku zapni **Num Lock**. Horní české + tak zvolí start 1. K nastavení citlivosti použij + a − na numerickém bloku. Shift + F1 uvolní kurzor v editoru.
 
 ## Sestavení z čistého klonu
 
@@ -49,7 +52,7 @@ $out = Join-Path (Get-Location) 'Artifacts'
 - [Jak se mapa skládá a jak ji aktualizovat](Docs/Import.md)
 - [Výsledky, reprodukce a meze měření](Docs/Tests.md)
 - [Geometrie, body a trasy](Design/Priliv.json) a [parametry pohybu](Design/Movement.json)
-- [Pohyb a ovládání](Source/EternalArena/Practice.cpp), [výtvarná vrstva](Source/EternalArena/Station.cpp), [HUD a zvuk](Source/EternalArena/Instruments.cpp)
+- [Pohyb](Source/EternalArena/Practice.cpp), [klávesy](Source/EternalArena/PracticeKeys.cpp), [výtvarná vrstva](Source/EternalArena/Station.cpp), [HUD a zvuk](Source/EternalArena/Instruments.cpp)
 
 Mapa už obsahuje data. Pro běžné hraní ani první sestavení není třeba Python. Hra generuje vlastní geometrii a zvuky. Používá vestavěný plugin Procedural Mesh Component a písmo enginu. Žádné externí herní balíky.
 

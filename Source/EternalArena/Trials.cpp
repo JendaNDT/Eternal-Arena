@@ -247,7 +247,35 @@ void ARunner::InputChecks()
             Key(MoveKeys[I],false);
         }
     }
-    if (Frames==82)
+    if (Frames>=81 && Frames<108)
+    {
+        static const FKey Numpad[]={EKeys::NumPadOne,EKeys::NumPadTwo,EKeys::NumPadThree,
+            EKeys::NumPadFour,EKeys::NumPadFive,EKeys::NumPadSix,EKeys::NumPadSeven,EKeys::NumPadEight,EKeys::NumPadNine};
+        const int32 Slot=(Frames-81)/3;
+        if (Frames%3==0) Key(Numpad[Slot],true);
+        if (Frames%3==2)
+        {
+            Check(IndexNow==Slot,TEXT("NumPad"));
+            Key(Numpad[Slot],false);
+        }
+    }
+    if (Frames>=108 && Frames<141)
+    {
+        static const FKey Buttons[]={EKeys::H,EKeys::H,EKeys::Escape,EKeys::Tab,EKeys::L,EKeys::L,
+            EKeys::Add,EKeys::Subtract,EKeys::Equals,EKeys::Hyphen,EKeys::R};
+        const int32 Slot=(Frames-108)/3;
+        if (Frames%3==0) Key(Buttons[Slot],true);
+        if (Frames%3==2)
+        {
+            if (Slot<3) Check(Help==(Slot==1),TEXT("H/Escape"));
+            else if (Slot==3) Check(!Detail,TEXT("Tab off"));
+            else if (Slot<6) Check(TrailsOn==(Slot==5),TEXT("Trails"));
+            else if (Slot<10) Check(FMath::IsNearlyEqual(Sensitivity,Slot%2==0?.052:.048,1.e-6),TEXT("Sensitivity"));
+            else Check(HP==100 && Ammo==8 && IndexNow==8 && Clock<.3,TEXT("Replenish"));
+            Key(Buttons[Slot],false);
+        }
+    }
+    if (Frames==143)
     {
         UE_LOG(LogTemp,Display,TEXT("EA_INPUT_COMPLETE errors=%d activeSound=%d"),InputErrors,
             int32(!Voices.IsEmpty() && IsValid(Voices[0]) && Voices[0]->IsPlaying()));

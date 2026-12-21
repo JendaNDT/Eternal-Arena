@@ -35,11 +35,13 @@ class ARunner final : public APawn
 public:
     ARunner();
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void Tick(float DeltaSeconds) override;
     virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
     FVector Feet() const;
     void Select(int32 Index);
     void ResetRun();
+    void Shortcut(FKey Key);
     void JumpDown();
     void FireDown();
     void Step(double Dt, FVector Wish, bool Hold);
@@ -67,6 +69,7 @@ public:
     bool Grounded=true, Fire=false, Waiting=false, Help=false, Detail=false, Checking=false;
     FString Message;
 private:
+    TSharedPtr<class IInputProcessor> ViewportKeys;
     bool Sweep(const FVector& A,const FVector& B,FHitResult& Hit) const;
     bool Support(FVector& Base, FVector& Normal, double Lift, double Drop) const;
     void LaunchNow(bool Boost);
