@@ -40,16 +40,17 @@ def launch(args):
                 raise RuntimeError(f'{name} timeout or failure in {folder}')
             time.sleep(.075)
 
-    def start(name,seat=0,until=7350,port=None):
+    def start(name,seat=0,until=7350,port=None,gate=False,parallel=False):
         server=name=='server'
         port=port or host[1]
         if not server and args.impaired:
             link=Route(host)
+            link.offline=gate
             links.append(link)
             port=link.sock.getsockname()[1]
             link.start()
         opts=['-unattended','-NoMessaging','-nop4','-nosplash','-NoSaveConfig','-NoLiveCoding',
-              '-TideTest','-TideDriver',f'-abslog={folder/name}.log','-FORCELOGFLUSH',
+              '-TideTest','-TideDriver',f'-abslog={folder/name}.log',
               f'-DuelPort={port}','-ExecCmds=t.MaxFPS '+('120' if server else '60')]
         if server:
             opts+=['-DuelHost','-TideCycle']
@@ -63,9 +64,12 @@ def launch(args):
                 opts.append('-Mismatch' if name=='wrong' else '-Previous')
         if name in ('c0','late1','return') and args.render:
             opts+=['-windowed','-RenderOffscreen','-ForceRes','-NoScreenMessages',
-                   '-SoundStats','-ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1.0',
                    '-ResX=960' if args.small else '-ResX=1920',
                    '-ResY=540' if args.small else '-ResY=1080']
+            if getattr(args,'silent',False):
+                opts.append('-NoSound')
+            else:
+                opts+=['-SoundStats','-ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1.0']
             if name=='c0':
                 opts.append(f'-TideShots={folder}')
             if getattr(args,'quiet',False):opts+=['-Gentle','-WarningLevel=0']
@@ -86,6 +90,12 @@ def launch(args):
             if name=='c0': opts+=['-SoundCheck']
         procs[name]=subprocess.Popen([*program,*opts],cwd=ROOT,
             creationflags=subprocess.CREATE_NO_WINDOW,stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
+        if gate:
+            # Warm the executable, not the connection. No packets reach the
+            # server until the target phase, even on a slow first launch.
+            return link
+        if parallel:
+            return
         marker={'old':'TIDE incompatible','wrong':'TIDE incompatible','ninth':'FFA declined full','server':'DUEL ready'}.get(name,'DUEL connected')
         wait(name,lambda s:marker in s)
         print('ready',name,flush=True)
@@ -110,15 +120,29 @@ def launch(args):
         assert 'DUEL join' not in tail('server')
         start('c0')
         for i in range(1,args.clients):
-            start(f'c{i}',i,3477 if args.pause and i==1 else 7350)
+            start(f'c{i}',i,3477 if args.pause and i==1 else 7350,parallel=args.clients>2)
+        if args.clients>2:
+            for i in range(1,args.clients):
+                wait(f'c{i}',lambda s:'DUEL connected' in s or 'TIDE snap ' in s)
         if args.clients==8:
             start('ninth',8)
             finish('ninth',15)
         if args.late:
-            for i,n in enumerate([580,3310,3670,4600,6670]):
+            steps=[580,3310,3670,4600,6670]
+            ends=[n+(274 if i==1 and args.render else 196) for i,n in enumerate(steps)]
+            delayed={}
+            if args.impaired:
+                for i,n in enumerate(steps):
+                    delayed[i]=start(f'late{i}',i+2,ends[i],gate=True)
+            for i,n in enumerate(steps):
                 after(n)
-                start('late'+str(i),i+2,n+(274 if i==1 and args.render else 196))
-                finish('late'+str(i),20)
+                if args.impaired:
+                    delayed[i].offline=False
+                    wait(f'late{i}',lambda s:'DUEL connected' in s)
+                    print('ready',f'late{i}',flush=True)
+                else:
+                    start(f'late{i}',i+2,ends[i])
+                finish(f'late{i}',20)
         if args.pause:
             finish('c1',100)
             wait('server',lambda s:'FFA phase=5 ' in s)
@@ -265,7 +289,11 @@ def verify(folder,args):
             if name=='c0':
                 assert re.search(r'TIDE alarm .*type=25',data) and data.count('TIDE pulse ')==1,name
             if args.render and name in ('c0','late1','return'):
-                assert re.search(r'SOUND bus .*peak=0\.[0-9]*[1-9].*clipped=0',data),name
+                if getattr(args,'silent',False):
+                    assert '-nosound' in data.lower() and 'SOUND stereo start' not in data,name
+                    assert 'SOUND bus ' not in data and not re.search(r'TIDE alarm .*audio=1',data),name
+                else:
+                    assert re.search(r'SOUND bus .*peak=0\.[0-9]*[1-9].*clipped=0',data),name
                 if getattr(args,'quiet',False): assert 'warning=0 steady=1' in data
         previous=-1
         for r in rows:
@@ -273,7 +301,12 @@ def verify(folder,args):
             previous=r[0]
         if name=='c0':
             if args.render:
-                assert 'TIDE water noCollision=1' in data and re.search(r'TIDE alarm .*audio=1',data)
+                assert 'TIDE water noCollision=1' in data
+                if getattr(args,'silent',False):
+                    assert 'SOUND options ' in data and re.search(r'TIDE alarm .*audio=0 type=25',data)
+                    assert data.count('TIDE pulse ')==1
+                else:
+                    assert re.search(r'TIDE alarm .*audio=1',data)
                 for pic in ('Alarm','Rise','Deep','R1','R2','W3','Pit','Fall','Low'):
                     assert (folder/(pic+'.png')).stat().st_size>10000,pic
             def values(a,b,k):
@@ -301,9 +334,12 @@ def arguments():
     parser.add_argument('--clients',type=int,choices=[2,4,8],default=2)
     for k in ['teams','late','pause','render','small','impaired','checks','quiet']:
         parser.add_argument('--'+k,action='store_true')
+    parser.add_argument('--silent',action='store_true',help='Render without an audio device, verify silent alarm edges')
     parser.add_argument('--profile',action='store_true',help='Uncapped offscreen Win64 frames during the real 120 s trial')
     parser.add_argument('--legacy',action='store_true',help='0.7 C appearance in a profiled run')
     a=parser.parse_args()
+    if a.silent and (not a.render or a.sight_host or a.checks):
+        parser.error('Silent capture requires --render without a sound fixture')
     if a.sight_host and (not a.render or a.teams or a.clients!=2 or a.checks or a.pause or a.late):
         parser.error('Sight requires two rendered-test FFA participants and --render')
     if (a.profile and (not a.render or a.checks)) or (a.legacy and not a.profile):

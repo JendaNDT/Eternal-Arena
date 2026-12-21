@@ -48,10 +48,9 @@ def run(args):
             port=link.sock.getsockname()[1]
             link.start()
         options=['-unattended','-NoMessaging','-nop4','-nosplash','-nosound','-NoLiveCoding',
-                 '-NoScreenMessages','-NoSaveConfig','-FORCELOGFLUSH',f'-abslog={folder/name}.log',
+                 '-NoScreenMessages','-NoSaveConfig',f'-abslog={folder/name}.log',
                  f'-DuelPort={port}','-ExecCmds=t.MaxFPS '+('120' if server else '60')]
-        if args.exercise:
-            options.remove("-FORCELOGFLUSH")
+        # Let UE buffer the per-step trace. finish() waits for the full file on exit.
         if server:
             options+=['-DuelHost',f'-Bots={args.bots}',f'-BotLevel={args.level}','-BotTrace']
             if args.cycle:

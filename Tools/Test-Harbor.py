@@ -27,7 +27,7 @@ def verify(exe,small=False,pair=False):
     def launch(k,*opts):
         p=subprocess.Popen([str(exe.resolve(strict=True)),'-unattended','-NoMessaging','-nop4',
             '-NoSaveConfig','-NoScreenMessages','-NoSound','-NoLiveCoding','-ForceRes','-windowed',
-            '-RenderOffscreen','-FORCELOGFLUSH',f'-abslog={folder/k}.log',f'-DuelPort={port}',
+            '-RenderOffscreen',f'-UserDir={folder/k}',f'-abslog={folder/k}.log',f'-DuelPort={port}',
             '-ResX=960' if small else '-ResX=1920','-ResY=540' if small else '-ResY=1080',
             '-ExecCmds=t.MaxFPS 60',*opts],cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW,
             stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)

@@ -80,6 +80,10 @@ def run(args):
                    '-unattended', '-NoLiveCoding', '-nosplash', '-nop4', '-NoScreenMessages',
                    '-NoSound', '-FORCELOGFLUSH', '-NoMessaging', f'-abslog={folder / name}.log',
                    '-ExecCmds=t.MaxFPS ' + ('120' if server else '60')]
+        # Flushing every engine log line can delay the Win64 rejoin past
+        # W2's 20 s restoration. Keep the generation check on the real server.
+        if args.render and not args.solo and not args.normal:
+            options.remove('-FORCELOGFLUSH')
         if args.audio and not server:
             options.remove('-NoSound')
             options+=['-SoundCheck','-ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1.0']
