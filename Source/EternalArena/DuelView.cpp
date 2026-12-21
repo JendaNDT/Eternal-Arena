@@ -4,7 +4,7 @@
 #include "PrilivArena.h"
 #include "CrewSuit.h"
 #include "Materials/MaterialInstanceDynamic.h"
-#include "ProceduralMeshComponent.h"
+#include "PrilivView.h"
 using namespace Tide;
 
 void FPeerModel::Clear()
@@ -74,10 +74,10 @@ void FDuel::ToolsView(double Dt,FVector Eye,double Bob)
     for(int I=0;I<4;++I)
     {
         bool Visible=Local.Alive() && I==W;
-        WeaponBody[I]->SetVisibility(Visible);
-        Slide[I]->SetVisibility(Visible);
+        PrilivView::Show(WeaponBody[I],Visible);
+        PrilivView::Show(Slide[I],Visible);
     }
-    for(auto* Cuff:Sleeves)if(Cuff)Cuff->SetVisibility(Local.Alive());
+    for(auto* Cuff:Sleeves)if(Cuff) PrilivView::Show(Cuff,Local.Alive());
     if(!Local.Alive())return;
     if(Arms.Life!=Local.Life || !Arms.Ready)
     {
@@ -537,9 +537,9 @@ void FDuel::DrawSites(double Dt)
             if (Lab) UE_LOG(LogTemp,Display,TEXT("DUEL warning site=%s left=%u"),*S.Id,Ready-State.Frame);
 #endif
         }
-        Beacon[K]->SetVisibility(Available);
-        Goods[K]->SetVisibility(Available && FVector::DistSquared2D(Local.Pos,S.Pos)>95*95);
-        Signal[K]->SetVisibility(Near && Soon);
+        PrilivView::Show(Beacon[K],Available);
+        PrilivView::Show(Goods[K],Available && FVector::DistSquared2D(Local.Pos,S.Pos)>95*95);
+        PrilivView::Show(Signal[K],Near && Soon);
         if (Soon)
         {
             double T=FMath::Clamp((double(Ready)-State.Frame)/60.,0.,1.);

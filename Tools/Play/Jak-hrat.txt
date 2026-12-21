@@ -1,6 +1,8 @@
 ETERNAL ARENA   /   PŘÍLIV 0.7 I
 
 EternalArena.exe otevře nabídku. Tise.cmd ji otevře bez zvuku.
+Výchozí je Direct3D 11. DX12-Tise.cmd spustí stejnou hru přes Direct3D 12
+bez zvuku pro srovnání na jiných grafických kartách.
 Na tomto PC → Týmový souboj → Cyklus → Spustit zápas.
 Kruh označuje Vlnu, trojúhelník Žár. Po 55 sekundách dá výstraha
 5 sekund na únik z jímky. Sleduj šipky R1 a R2. Kliknutím na

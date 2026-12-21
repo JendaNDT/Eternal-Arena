@@ -2,7 +2,7 @@
 #include "Practice.h"
 #include "PrilivArena.h"
 #include "CrewSuit.h"
-#include "ProceduralMeshComponent.h"
+#include "PrilivView.h"
 #include "Materials/MaterialInstanceDynamic.h"
 using namespace Tide;
 
@@ -89,10 +89,10 @@ void FDuel::CrewView(int Slot,double Dt)
     FRig& Rig=M.Rig;
     if(!P.Active || P.Waiting || (!Alive && (P.Life!=Rig.Life || Rig.Fall>=1.)))
     {
-        for(auto* Part:M.Segments) if(Part) Part->SetVisibility(false);
-        for(auto* Part:M.Hand)Part->SetVisibility(false);
-        if(M.Badge)M.Badge->SetVisibility(false);
-        M.Field->SetVisibility(false);
+        for(auto* Part:M.Segments) if(Part) PrilivView::Show(Part,false);
+        for(auto* Part:M.Hand) PrilivView::Show(Part,false);
+        if(M.Badge) PrilivView::Show(M.Badge,false);
+        PrilivView::Show(M.Field,false);
         Rig.Ready=false;
         return;
     }
@@ -115,18 +115,18 @@ void FDuel::CrewView(int Slot,double Dt)
     for(int K=0;K<Tool;++K)
     {
         auto* Part=M.Segments[K];
-        Part->SetVisibility(true);
+        PrilivView::Show(Part,true);
         Part->SetWorldTransform(Rig.Joint[K]);
     }
-    for(int W=0;W<4;++W)M.Hand[W]->SetVisibility(Alive && W==P.Weapon);
+    for(int W=0;W<4;++W)PrilivView::Show(M.Hand[W],Alive && W==P.Weapon);
     if(Alive) M.Hand[P.Weapon]->SetWorldTransform(Rig.Joint[Tool]);
-    M.Field->SetVisibility(P.Safe());
+    PrilivView::Show(M.Field,P.Safe());
     if(P.Safe())M.Field->SetWorldLocationAndRotation(P.Pos,FRotator(0,P.Yaw+(R.Steady?0.:Rig.Clock*65.),0));
     if(M.Badge)
     {
         const V3 Eye=R.GetActorLocation()+AxisZ*R.T.Eye;
         const V3 Point=P.Pos+AxisZ*124.;
-        M.Badge->SetVisibility(Alive && Local.Alive() && BadgeVisible(Eye,P.Pos,Point));
+        PrilivView::Show(M.Badge,Alive && Local.Alive() && BadgeVisible(Eye,P.Pos,Point));
         M.Badge->SetWorldLocationAndRotation(Point,(Eye-Point).Rotation());
         M.Badge->SetWorldScale3D(V3(FMath::Clamp(V3::Dist(Eye,Point)/1250.,.75,3.2)));
     }
