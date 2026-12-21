@@ -43,6 +43,19 @@ def parse(path):
             require(len(hits)==1, (period,label))
             row[label] = dict((k,float(v)) for k,v in re.findall(r'(\w+)=([\d.]+)',hits[0]))
             require(row[label]['mean']>0,label+' chybí měřidlo')
+        tail = re.findall(rf'REVIEW tail period={period} (.+)', view)
+        # Pre-fix logs only contain a maximum. Never infer counts from that maximum.
+        if tail or 'REVIEW tail period=' in view:
+            require(len(tail)==1, ('tail', period))
+            counts = dict((k,float(v)) for k,v in re.findall(r'(\w+)=([\d.]+)',tail[0]))
+            row['tail'] = counts
+            f = row['frame']
+            require(f['p99'] <= counts['p999'] <= f['worst'], counts)
+            require(f['samples'] >= counts['over12_5'] >= counts['over25'] >= counts['over50'] >= 0, counts)
+            for key,limit in [('over12_5',12.5),('over25',25),('over50',50)]:
+                require(counts[key].is_integer() and
+                        (f['worst'] >= limit if counts[key] else f['worst'] <= limit), (key, counts))
+            print('tail',period,counts)
         row['fps'] = round(1000*row['frame']['samples']/row['frame']['total'],2)
         row['worst_step'] = int(re.search(rf'REVIEW worst period={period} step=(\d+)',view)[1])
         sv = re.search(rf'REVIEW server period={period} (.+)',server)

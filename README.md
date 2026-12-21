@@ -1,5 +1,7 @@
 # Eternal Arena • Příliv 0.7 I
 
+**Oprava plynulosti** · [Příčiny záseků, měření a kontrola sestavy](Docs/Priliv-plynulost.md) · [Data](Docs/Prijemka/Plynulost.json)
+
 **Kandidát k převzetí** · [Výsledky, výkon a opakování](Docs/Priliv-prevzeti.md) · [Knihovna dílů](Docs/Priliv-knihovna.md) · [Zkouška s hráči](Docs/Prijemka/README.md)
 
 Pro hru bez zvuku spusť **Windows\\Tise.cmd**. Pro běžný zvuk použij **Windows\\EternalArena.exe**. Není potřeba otvírat editor. Vyber **Na tomto PC → Týmový souboj → Cyklus → Spustit zápas**. V nabídce nově poznáš tiché spuštění a po rozkliknutí karty Příliv uvidíš průběh vody. Po 55 sekundách aktivního kola začíná pětisekundová výstraha. V jímce sleduj bíložluté šipky na rampy R1 a R2. Trojúhelník označuje Žár, kruh s bodem Vlnu.
