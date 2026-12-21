@@ -133,7 +133,6 @@ void FDuel::ConfigureBots(const FSession* Options)
         MaxBots=Seats;
         ExerciseDice.Initialize(Seed);
         ReferenceRank=FParse::Param(Args,TEXT("ReferenceRank"));
-        if (ReferenceRank) Rules.ProtectionRadius=300.;
         UE_LOG(LogTemp,Display,TEXT("BALANCE isolated seed=%d reference=%d"),Seed,int(ReferenceRank));
     }
 #endif

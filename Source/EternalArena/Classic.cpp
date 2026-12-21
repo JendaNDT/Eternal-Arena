@@ -182,6 +182,11 @@ void FDuel::ResetArena(bool Staging)
 {
     ++State.Round;
     State.ActiveSteps=0;
+#if !UE_BUILD_SHIPPING
+    // Compare one active round. The warmup must consume the same random draws
+    // and life IDs in both arms, otherwise the starting lineup itself changes.
+    if (Staging && PairedExercise && ReferenceRank) Rules.ProtectionRadius=300.;
+#endif
     Ledger.Reset(); History.Reset();
     State.Points[0]=State.Points[1]=0;
     State.Winners=State.Finalists=0; State.Cancelled=false;
