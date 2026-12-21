@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Příliv – 3D model zaplavování</title>
+<meta name="claude:search" content="Interaktivní 3D model herní arény Příliv pro arena střílečku. Modelem lze otáčet, přepínat pohledy a spouštět příliv, při kterém voda zaplaví spodní jímku a předměty pod hladinou zhasnou. Tmavá průmyslová hala pobřežní elektrárny s jímkou, ochozem, mostem a turbínou. Level design, greybox, blockout.">
+<style>
+html,body{margin:0;height:100%;background:#0E1116;color:#E8EDF2;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#top{position:fixed;left:12px;top:12px;right:12px;pointer-events:none}
+#top h1{margin:0;font-size:18px;letter-spacing:.08em;text-transform:uppercase}
+#state{margin-top:4px;font-size:14px;font-weight:600}
+#hint{margin-top:2px;font-size:13px;color:#9FB0C0}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:linear-gradient(transparent,rgba(14,17,22,.9) 40%)}
+button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #47627F;background:#18202A;color:#E8EDF2;font:600 14px system-ui,sans-serif}
+button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+#toggle{background:var(--acc);border-color:var(--acc);color:#0E1116}
+#err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:#9FB0C0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body style="--acc:#5CC8E8">
+<canvas id="c" aria-label="3D model arény Příliv" role="img"></canvas>
+<div id="top">
+  <h1>Příliv</h1>
+  <div id="state"></div>
+  <div id="hint">Táhni pro otáčení, dvěma prsty přibližuj. Předměty pod hladinou zhasnou.</div>
+</div>
+<div id="bar">
+  <button id="toggle" type="button"></button>
+  <button data-view="all" type="button">Celek</button>
+  <button data-view="top" type="button">Shora</button>
+  <button data-view="rim" type="button">Z ochozu</button>
+  <button data-view="bridge" type="button">Z mostu</button>
+</div>
+<div id="err">3D zobrazení se v tomto prohlížeči nepodařilo spustit.</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// Geometrie převzatá z Design/Priliv.json. Metry: x na východ, y dat = z scény (na jih), výška = y scény.
+const MAP = {"arena": {"size": [72, 56], "ceiling": 16, "shell": 0.4, "kill_below": -3, "pit_xyxy": [18, 12, 54, 44], "rim_z": 4, "bridge_xyxy": [42, 20, 50, 36], "bridge_z": 8, "deck_thickness": 0.4}, "ramps": {"R1": {"low": [18, 19, 0], "high": [6, 19, 4], "width": 6, "shape": "wedge"}, "R2": {"low": [54, 37, 0], "high": [66, 37, 4], "width": 6, "shape": "wedge"}, "R3": {"low": [46, 12, 4], "high": [46, 20, 8], "width": 6, "shape": "slab"}, "R4": {"low": [46, 44, 4], "high": [46, 36, 8], "width": 6, "shape": "slab"}}, "blocks_xyxyz": {"K1": [10, 0, 16, 6, 4], "K2": [24, 6, 30, 12, 4], "K3": [50, 0, 56, 6, 4], "K4": [62, 9, 66, 16, 4], "K5": [66, 21, 72, 25, 4], "K6": [56, 30, 60, 34, 4], "K7": [56, 50, 62, 56, 4], "K8": [34, 44, 40, 50, 4], "K9": [14, 50, 20, 56, 4], "K10": [6, 39, 12, 44, 4], "K11": [0, 29, 6, 33, 4], "K12": [10, 22, 14, 26, 4], "T": [30, 22, 42, 34, 0], "K13": [20, 24, 24, 30, 0], "K14": [50, 21, 54, 25, 0], "K15": [42, 23, 45, 25, 8], "K16": [47, 31, 50, 33, 8]}, "pickups": {"W1": [61, 28, 4, "piston"], "W2": [10, 9, 4, "piston"], "W3": [46.5, 28, 8, "spindle"], "W4": [10, 47, 4, "comb"], "W5": [36, 16, 0, "comb"], "B1": [26, 28, 0, "plate50"], "B2": [51, 48, 4, "plate25"], "B3": [7, 13, 4, "plate25"], "H1": [27, 47, 4, "health25"], "H2": [41, 4, 4, "health25"], "H3": [63, 18, 4, "health25"], "H4": [23, 36, 0, "health25"], "M1": [31, 53, 4, "ammo"], "M2": [28, 3, 4, "ammo"], "M3": [37, 37, 0, "ammo"], "M4": [9, 35, 4, "ammo"]}};
+const A = MAP.arena, [W, D] = A.size, RIM = A.rim_z, TOP = A.ceiling, PIT = A.pit_xyxy;
+const FLOOD = 3, DEEP = 1.2;             // navržená hladina přílivu a hloubka, od které voda zraňuje
+const STATES = {
+  ebb:  { name: 'Odliv', acc: 0x5CC8E8, css: '#5CC8E8', next: 'Spustit příliv', level: 0 },
+  tide: { name: 'Příliv', acc: 0xF2A33A, css: '#F2A33A', next: 'Spustit odliv', level: FLOOD }
+};
+let state = 'ebb', level = 0;
+const canvas = document.getElementById('c');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
+catch (e) { document.getElementById('err').style.display = 'flex'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07090C);
+const camera = new THREE.PerspectiveCamera(55, 1, 0.3, 400);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 2; controls.maxDistance = 170;
+
+const mat = (c, o = 1) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, metalness: 0.15, transparent: o < 1, opacity: o });
+const accentMat = new THREE.MeshBasicMaterial({ color: STATES.ebb.acc });
+const edgeMat = new THREE.LineBasicMaterial({ color: 0x7C93AD, transparent: true, opacity: 0.45 });
+const world = new THREE.Group(); scene.add(world);
+
+function box(x0, x1, y0, y1, z0, z1, material, edges = true) {
+  const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
+  const m = new THREE.Mesh(g, material);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  world.add(m);
+  if (edges) { const l = new THREE.LineSegments(new THREE.EdgesGeometry(g), edgeMat); l.position.copy(m.position); world.add(l); }
+  return m;
+}
+const withEdges = (m, g) => { world.add(m); const l = new THREE.LineSegments(new THREE.EdgesGeometry(g), edgeMat); l.position.copy(m.position); l.rotation.copy(m.rotation); world.add(l); };
+
+// --- hala: vnitřní strany stěn, na jihu sklo s mořem
+function wallTexture(sea) {
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256;
+  const x = cv.getContext('2d');
+  x.fillStyle = '#141A22'; x.fillRect(0, 0, 1024, 256);
+  if (sea) {
+    const g = x.createLinearGradient(0, 0, 0, 192); g.addColorStop(0, '#0B1622'); g.addColorStop(0.55, '#1C3A52'); g.addColorStop(0.56, '#0F2B40'); g.addColorStop(1, '#0A1E2E');
+    x.fillStyle = g; x.fillRect(0, 0, 1024, 192);
+    x.fillStyle = '#1B2430'; for (let i = 0; i < 1024; i += 64) x.fillRect(i - 3, 0, 6, 192);
+  } else {
+    x.strokeStyle = '#222C38'; x.lineWidth = 2;
+    for (let i = 0; i < 1024; i += 48) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 256); x.stroke(); }
+    x.fillStyle = '#1B2430'; x.fillRect(0, 60, 1024, 6);
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const wallMat = new THREE.MeshBasicMaterial({ map: wallTexture(false), side: THREE.BackSide });
+const seaMat = new THREE.MeshBasicMaterial({ map: wallTexture(true), side: THREE.BackSide });
+const ceilMat = new THREE.MeshBasicMaterial({ color: 0x10151C, side: THREE.BackSide });
+const none = new THREE.MeshBasicMaterial({ visible: false });
+const hall = new THREE.Mesh(new THREE.BoxGeometry(W, TOP, D), [wallMat, wallMat, ceilMat, none, seaMat, wallMat]);
+hall.position.set(W / 2, TOP / 2, D / 2); world.add(hall);
+
+// --- dno jímky, ochoz (pásy kolem jímky s výřezy pro klínové rampy)
+box(0, W, -0.4, 0, 0, D, mat(0x151C25), false);
+const sub = (r, h) => { const [x, y, u, v] = r; let [a, b, c, d] = h; a = Math.max(x, a); b = Math.max(y, b); c = Math.min(u, c); d = Math.min(v, d);
+  if (a >= c || b >= d) return [r]; return [[x, y, u, b], [x, d, u, v], [x, b, a, d], [c, b, u, d]].filter(q => q[0] < q[2] && q[1] < q[3]); };
+const rampRect = r => { const [x, y] = r.low, [u, v] = r.high, ax = x !== u, dx = ax ? 0 : r.width / 2, dy = ax ? r.width / 2 : 0;
+  return [Math.min(x, u) - dx, Math.min(y, v) - dy, Math.max(x, u) + dx, Math.max(y, v) + dy]; };
+let bands = [[0, 0, W, PIT[1]], [0, PIT[3], W, D], [0, PIT[1], PIT[0], PIT[3]], [PIT[2], PIT[1], W, PIT[3]]];
+const ramps = Object.values(MAP.ramps);
+for (const r of ramps) if (r.shape === 'wedge') bands = bands.flatMap(b => sub(b, rampRect(r)));
+const mRim = mat(0x2C3B4D);
+for (const [x, y, u, v] of bands) box(x, u, 0, RIM, y, v, mRim);
+
+// --- rampy: klín (plný) nebo deska (tenká)
+const mRamp = mat(0x3A4D63);
+for (const r of ramps) {
+  const [x, y, z] = r.low, [u, v, w] = r.high, ax = x !== u, len = Math.abs(ax ? u - x : v - y), rise = w - z;
+  if (r.shape === 'wedge') {
+    const g = new THREE.BoxGeometry(len, rise, r.width), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0 && p.getX(i) < 0) p.setY(i, -rise / 2);
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mRamp); m.position.set((x + u) / 2, z + rise / 2, (y + v) / 2);
+    m.rotation.y = ax ? (u > x ? 0 : Math.PI) : (v > y ? -Math.PI / 2 : Math.PI / 2);
+    withEdges(m, g);
+  } else {
+    const g = new THREE.BoxGeometry(ax ? Math.hypot(len, rise) : r.width, A.deck_thickness, ax ? r.width : Math.hypot(len, rise));
+    const m = new THREE.Mesh(g, mRamp); m.position.set((x + u) / 2, (z + w) / 2 - A.deck_thickness / 2, (y + v) / 2);
+    const ang = Math.atan2(rise, len);
+    if (ax) m.rotation.z = u > x ? ang : -ang; else m.rotation.x = v > y ? -ang : ang;
+    withEdges(m, g);
+  }
+}
+// --- most
+const B = A.bridge_xyxy;
+box(B[0], B[2], A.bridge_z - A.deck_thickness, A.bridge_z, B[1], B[3], mRamp);
+// --- kryty a turbína: sloupy od své základny až ke stropu
+const mCover = mat(0x6F8DB0, 0.32), mTurbine = mat(0xB98A45, 0.6);
+mCover.depthWrite = false; mTurbine.depthWrite = false;
+for (const [name, [x0, y0, x1, y1, z0]] of Object.entries(MAP.blocks_xyxyz)) box(x0, x1, z0, TOP, y0, y1, name === 'T' ? mTurbine : mCover);
+// --- světelné pásy kolem jímky a pod stropem
+const e = 0.2;
+box(PIT[0], PIT[2], RIM, RIM + 0.06, PIT[1] - e, PIT[1], accentMat, false); box(PIT[0], PIT[2], RIM, RIM + 0.06, PIT[3], PIT[3] + e, accentMat, false);
+box(PIT[0] - e, PIT[0], RIM, RIM + 0.06, PIT[1], PIT[3], accentMat, false); box(PIT[2], PIT[2] + e, RIM, RIM + 0.06, PIT[1], PIT[3], accentMat, false);
+box(4, W - 4, TOP - 0.1, TOP, 4, 4.4, accentMat, false); box(4, W - 4, TOP - 0.1, TOP, D - 4.4, D - 4, accentMat, false);
+
+// --- voda: jímka a oba klínové výjezdy, výška se mění
+const waterMat = new THREE.MeshBasicMaterial({ color: 0x2E86C1, transparent: true, opacity: 0.55, depthWrite: false });
+const waterRects = [PIT, ...ramps.filter(r => r.shape === 'wedge').map(rampRect)];
+const waters = waterRects.map(([x, y, u, v]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(u - x, 1, v - y), waterMat); m.position.set((x + u) / 2, 0, (y + v) / 2); world.add(m); return m; });
+const surfMat = new THREE.MeshBasicMaterial({ color: 0x9FD8F5, transparent: true, opacity: 0.35 });
+const surf = new THREE.Mesh(new THREE.BoxGeometry(PIT[2] - PIT[0], 0.03, PIT[3] - PIT[1]), surfMat); surf.position.set((PIT[0] + PIT[2]) / 2, 0, (PIT[1] + PIT[3]) / 2); world.add(surf);
+
+// --- předměty
+const COLORS = { piston: 0xF2A33A, spindle: 0xB58BFF, comb: 0x6FCF7C, plate50: 0x5CC8E8, plate25: 0x5CC8E8, health25: 0xFFFFFF, ammo: 0x9FB0C0 };
+const picks = Object.values(MAP.pickups).map(([x, y, z, type]) => {
+  const big = ['piston', 'spindle', 'comb', 'plate50'].includes(type);
+  const m = new THREE.Mesh(new THREE.OctahedronGeometry(big ? 0.8 : 0.5), new THREE.MeshBasicMaterial({ color: COLORS[type] }));
+  m.position.set(x, z + 1.3, y); m.userData = { z, color: COLORS[type] }; world.add(m); return m;
+});
+
+// --- světla
+scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+scene.add(new THREE.HemisphereLight(0xbfd4ea, 0x1a2028, 0.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.position.set(-18, 40, 26); scene.add(sun);
+const accentLights = [[10, 10], [W - 10, 10], [10, D - 10], [W - 10, D - 10]].map(([x, z]) => { const l = new THREE.PointLight(STATES.ebb.acc, 0.45, 0, 0); l.position.set(x, 13, z); scene.add(l); return l; });
+
+// --- stav a hladina
+const toggle = document.getElementById('toggle'), label = document.getElementById('state');
+function showLevel() {
+  const vis = level > 0.02;
+  waters.forEach(m => { m.visible = vis; m.scale.y = Math.max(level, 0.02); m.position.y = level / 2; });
+  surf.visible = vis; surf.position.y = level;
+  picks.forEach(m => { const under = level > m.userData.z + 0.05; m.material.color.setHex(under ? 0x39424D : m.userData.color); });
+  const S = STATES[state], moving = Math.abs(level - S.level) > 0.02;
+  const phase = moving ? (state === 'tide' ? 'Stoupání' : 'Klesání') : S.name;
+  const note = level > DEEP ? ' · voda zraňuje' : level > 0.02 ? ' · voda zpomaluje' : ' · jímka je suchá';
+  label.textContent = `${phase} · hladina ${level.toFixed(1).replace('.', ',')} m${note}`;
+}
+function applyState() {
+  const S = STATES[state];
+  accentMat.color.setHex(S.acc); accentLights.forEach(l => l.color.setHex(S.acc));
+  document.body.style.setProperty('--acc', S.css); label.style.color = S.css; toggle.textContent = S.next; showLevel();
+}
+toggle.addEventListener('click', () => { state = state === 'ebb' ? 'tide' : 'ebb'; applyState(); });
+
+const VIEWS = {
+  all: { p: [-4, 38, 70], t: [36, 2, 27] },
+  top: { p: [36, 100, 28.5], t: [36, 0, 28] },
+  rim: { p: [20, 5.62, 8], t: [36, 0, 30] },
+  bridge: { p: [46, 9.62, 28], t: [24, 0, 29] }
+};
+function setView(k) {
+  const v = VIEWS[k]; camera.position.set(...v.p); controls.target.set(...v.t); controls.update();
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === k));
+}
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 70 : 55; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+applyState(); setView('all');
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  const target = STATES[state].level;
+  if (level !== target) {
+    // ve hře trvá stoupání 10 s, tady je zrychlené na 3 s
+    level = still.matches ? target : (target > level ? Math.min(target, level + dt) : Math.max(target, level - dt));
+    showLevel();
+  }
+  if (!still.matches) picks.forEach(m => { m.rotation.y += dt * 1.2; });
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__priliv = { setView, toggle: () => toggle.click() };
+</script>
+</body>
+</html>

@@ -30,7 +30,7 @@ Rychlá sci-fi arena střílečka po LAN pro 2 až 8 hráčů. Hraje se i sólo 
 | 0.4 Protokol pro víc hráčů | Stav pro 2 až 8 hráčů, zápas každý proti každému s limitem času a fragů, tabulka výsledků | Čtyři klienti na jednom počítači projdou scénáře přímo i se ztrátami a stav osmi hráčů se vejde do limitu paketu |
 | 0.5 Boti | Bot jako zdroj vstupů na serveru, navigace, boj, sbírání, pět obtížností | Zápas člověka se třemi boty běží deset minut bez zaseknutého bota |
 | 0.6 Týmy a menu | Team Deathmatch, barvy týmů, týmové starty. Menu pro volbu módu, mapy, počtu a obtížnosti botů | Týmový zápas lidí a botů se založí z menu bez spouštěčů |
-| 0.7 Proměnlivé arény | Stav arény odvozený z čísla kroku. Zaplavování jímky v Přílivu a nová mapa [Odstředivka](Odstredivka.md) | Předpověď pohybu se při změně stavu nerozejde a boti se po změně neztratí |
+| 0.7 Proměnlivé arény | Stav arény odvozený z čísla kroku. [Zaplavování jímky v Přílivu](Priliv-zaplavovani.md) a nová mapa [Odstředivka](Odstredivka.md) | Předpověď pohybu se při změně stavu nerozejde a boti se po změně neztratí |
 | 0.8 Vlajky | Capture the Flag, základny, role botů, souměrná mapa | Boti útočí, brání a vracejí vlajku |
 | 0.9 Schopnosti a power-upy | Čtyři postavy po jedné schopnosti, tři power-upy | Každá schopnost funguje po síti a boti ji používají |
 | 0.10 Progrese a nastavení | Zkušenosti, odemykání vzhledu, statistiky, nastavení ovládání a obrazu | Postup přežije restart hry |
@@ -66,7 +66,7 @@ Každá aréna má dva až tři stavy a v pevném intervalu mezi nimi přepíná
 |---|---|---|---|
 | Zatmění | Solární relé | Zhasnou světla, zůstane nouzové osvětlení a svítící předměty | Jen obraz |
 | [Odstředivka](Odstredivka.md) | Rotační prstenec stanice | Běžná a nízká tíže | Jedno číslo v pohybu |
-| Příliv | Pobřežní elektrárna, stávající mapa | Moře zaplavuje jímku, spodní patro je nedostupné nebo zraňuje | Jedna vodorovná plocha |
+| [Příliv](Priliv-zaplavovani.md) | Pobřežní elektrárna, stávající mapa | Moře zaplavuje jímku, spodní patro je nedostupné nebo zraňuje | Jedna vodorovná plocha |
 | Reaktor | Jádro elektrárny | Stěny kolem středu se na 20 s spustí a odkryjí nejsilnější předmět, před zavřením projde zraňující puls | Pohyblivé kolize |
 | Překladiště | Nákladní dok | Jeřáby přesouvají kontejnery mezi třemi rozestaveními | Pohyblivé kolize |
 | Propust | Souměrná mapa pro vlajky | Vrata otevírají střídavě horní a dolní cestu mezi základnami | Pohyblivé kolize |
