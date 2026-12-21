@@ -1,13 +1,15 @@
-ETERNAL ARENA   /   PŘÍLIV 0.7 J
+ETERNAL ARENA   /   PŘÍLIV 0.7 K
 
 EternalArena.exe otevře nabídku. Tise.cmd ji otevře bez zvuku.
 Výchozí je Direct3D 11. DX12-Tise.cmd spustí stejnou hru přes Direct3D 12
 bez zvuku pro srovnání na jiných grafických kartách.
-Na tomto PC → Týmový souboj → Cyklus → Spustit zápas.
+Rychlá hra nebo Enter spustí Týmy 2 na 2 se třemi boty na úrovni 2.
+F1 nebo H otevře stručnou nápovědu Jak hrát. Vlastní zápas umožní
+zvolit režim, obtížnost, příliv i místní síť. Pro sólo zvol Trénink.
 Kruh označuje Vlnu, trojúhelník Žár. Po 55 sekundách dá výstraha
 5 sekund na únik z jímky. Sleduj šipky R1 a R2. Kliknutím na
 kartu Příliv otevřeš přehled vody. Esc otevře nabídku v zápase.
-Pro LAN použijte shodnou verzi 0.7 J na všech počítačích.
+Pro LAN použijte shodnou verzi 0.7 K na všech počítačích.
 
 Postavy.cmd   •  36 s v enginu bez zvuku. Esc ukončí ukázku.
  0– 9 s   Vlna, Žár, červená výstroj pro hru každý proti každému.
@@ -24,7 +26,7 @@ Zbrane.cmd    •  35 s v enginu, Esc pro předčasné ukončení.
 21–35 s  Stojany, odběr B1, střih na poslední sekundu, obnova a ponor.
 V zápase volí zbraně 1–4, kolečko nebo Q. Levé tlačítko drž, pravé stiskni.
 Začínáš se Sponou. W1 a W2 nesou Píst, W3 na mostě Vřeteno, W4 a W5 Hřeben.
-Pro hru v LAN použij na všech počítačích verzi 0.7 J. Prohlídky běží místně, bez připojení.
+Pro hru v LAN použij na všech počítačích verzi 0.7 K. Prohlídky běží místně, bez připojení.
 Windows  •  Týmový souboj a každý proti všem pro 2–8 hráčů
 
 Poslech.cmd předvede zvuk v aréně během 35 sekund. Nech okno hry
@@ -32,16 +34,23 @@ v popředí. Poslouchej kovové kroky nad hlavou, střelbu za turbínou
 po otočení, dvojtón v 11. sekundě a poslední impuls před stoupáním.
 Následuje ponor, dva výjezdy a odtok. Esc prohlídku ukončí.
 
-V hlavní nabídce nebo po Esc vyber Výstrahy a uprav je přes − / +
-nebo šipky. Ticho vypne také varovné praskání proudu. Šetrný obraz
-omezí záblesky i pohyb a nechá výstražná světla svítit bez blikání.
-Obě volby se ukládají. Hru spustíš přes EternalArena.exe.
+Nastavení otevřeš i během zápasu přes Esc. Šipky nahoru a dolů
+vybírají řádek, doleva a doprava mění hodnoty. Na prvním řádku
+přepínáš karty. Myší můžeš táhnout i za posuvníky. Použít uloží
+změny, Zpět zahodí rozepsané volby na všech kartách.
+• Obraz. Režim okna a rozlišení potvrď do 15 s, jinak se vrátí.
+  Při potížích otevři Bezpecny-obraz.cmd pro tiché spuštění v okně.
+• Zvuk. Výstrahy zahrnují sirénu i proud. Šetrný obraz omezí pohyb
+  a záblesky a ponechá stálá výstražná světla.
+• Myš a HUD. Citlivost, obrácení osy, zorné pole, náhled mířidla a FPS.
+• Klávesy. Klikni na akci a stiskni novou klávesu. Esc přiřazení zruší.
+  Pro výměnu dvou kláves nejprve použij třetí volnou. H, L, R a čísla
+  zůstávají pevné. Níže jsou uvedeny výchozí klávesy.
 
 Prohlidka.cmd spustí 48 sekund pohledů z enginu bez souboje. Esc ji ukončí.
 Hladina v prohlídce se pro srovnání mění zrychleně.
 
-Spusť EternalArena.exe. Výchozí volbou Spustit zápas začneš se třemi
-boty na úrovni 3. Zvol režim, počet 0–7 a obtížnost 1–5. Bez botů
+Ve Vlastním zápase začínáš se třemi boty na úrovni 3. Zvol režim, počet 0–7 a obtížnost 1–5. Bez botů
 se můžeš rozcvičit, dokud nepřijde druhý hráč. Trénink má 9 startů.
 V nabídce funguje myš nebo šipky, Tab a Enter. Esc zavře nápovědu
 nebo otevře nabídku odchodu. Síťová hra běží dál. Když hostitel
@@ -64,7 +73,7 @@ s 35 body nebo lepším skóre po 10 minutách. Při shodě rozhodne
 vedení v prodloužení do 90 s, pak může skončit zápas remízou.
 
 Připojení v nabídce
-Hostitel vybere Založit LAN, ověří místní IPv4 a nastaví až 6 botů.
+Hostitel vybere Vlastní zápas → Založit LAN, ověří místní IPv4 a nastaví až 6 botů.
 Po založení ukáže Esc adresu a kód. Ostatní vyberou Připojit se,
 Domácí LAN, zadají svou IPv4, IPv4 hostitele a 12 číslic. Používejte
 stejnou verzi v důvěryhodné soukromé síti se shodnými prvními třemi
@@ -142,7 +151,7 @@ Hra po LAN přes volitelný spouštěč
 Na každém PC potřebuješ stejnou celou složku Windows. Spusť LAN.cmd.
 První hráč vybere 1 a zadá místní IPv4. Enter ponechá hru bez botů.
 Může také přidat 1–6 botů a zvolit jejich úroveň. Ostatním sdělí
-adresu a kód. Používejte stejnou verzi 0.7 J, dohromady nejvýš 8 hráčů.
+adresu a kód. Používejte stejnou verzi 0.7 K, dohromady nejvýš 8 hráčů.
 Každý další vybere 2 a zadá vlastní IPv4, IPv4 hostitele a dvanáctimístný kód.
 Používej jen důvěryhodnou privátní síť se shodnými prvními třemi čísly
 adres a už povoleným UDP 28742. Přenos je nešifrovaný. Spouštěče

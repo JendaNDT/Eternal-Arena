@@ -8,16 +8,16 @@
 
 using namespace Tide;
 
-namespace
+#include "Camera/CameraComponent.h"
+
+void ARunner::AdoptPrefs(const FPlayerPrefs& Value,bool Graphics)
 {
-FString OptionFile(){return FPaths::ProjectSavedDir()/TEXT("Priliv-audio.ini");}
-bool OptionsEnabled()
-{
-    auto* Args=FCommandLine::Get();
-    FString Root;
-    return !FParse::Param(Args,TEXT("unattended")) ||
-        (FParse::Param(Args,TEXT("OptionTrial")) && FParse::Value(Args,TEXT("UserDir="),Root));
-}
+    Prefs=Value;
+    Sensitivity=.004*Prefs.Mouse;
+    WarningLevel=Prefs.Warnings;
+    Steady=Prefs.QuietView!=0;
+    Eyes->SetFieldOfView(Prefs.Angle);
+    if(Graphics && GetWorld()->WorldType==EWorldType::Game)Prefs.ApplyGraphics();
 }
 
 void ARunner::LoadOptions()
@@ -28,11 +28,14 @@ void ARunner::LoadOptions()
     Listen=(ShowCrew || ShowArsenal || FParse::Param(Args,TEXT("SoundWalk"))) && !FParse::Param(Args,TEXT("DuelHost"))
         && !FParse::Param(Args,TEXT("DuelJoin")) && GetWorld()->WorldType==EWorldType::Game;
     FString Data;
-    if(OptionsEnabled() && FFileHelper::LoadFileToString(Data,*OptionFile()))
+    if(FPlayerPrefs::Enabled() && (FFileHelper::LoadFileToString(Data,*FPlayerPrefs::File()) ||
+       FFileHelper::LoadFileToString(Data,*(FPaths::ProjectSavedDir()/TEXT("Priliv-audio.ini")))))
     {
-        int32 Level=8,Mode=0;
-        if(FParse::Value(*Data,TEXT("Warning="),Level)) WarningLevel=FMath::Clamp(Level,0,10);
-        if(FParse::Value(*Data,TEXT("Gentle="),Mode)) Steady=Mode==1;
+        FPlayerPrefs ProfileData;
+        ProfileData.Decode(Data);
+        const bool Display=!FPlayerPrefs::DisplayOverride() && !Listen && !FParse::Param(Args,TEXT("DuelHost"));
+        AdoptPrefs(ProfileData,Display);
+        if(Display && ProfileData.Window)FPlayerPrefs::Resize(FPlayerPrefs::Resolution(ProfileData.Size),ProfileData.Window);
     }
 #if !UE_BUILD_SHIPPING
     if(FParse::Param(Args,TEXT("unattended")))
@@ -46,15 +49,13 @@ void ARunner::LoadOptions()
 #endif
     UE_LOG(LogTemp,Display,TEXT("SOUND options warning=%d steady=%d walk=%d"),WarningLevel,Steady,Listen);
 }
-void ARunner::SaveOptions()
+bool ARunner::SaveOptions()
 {
-    if(!OptionsEnabled())return;
-    const auto Data=FString::Printf(TEXT("[Priliv]\nWarning=%d\nGentle=%d\n"),WarningLevel,Steady);
-    if(!FFileHelper::SaveStringToFile(Data,*OptionFile()))
-    {
-        UE_LOG(LogTemp,Warning,TEXT("SOUND settings unavailable"));
-    }
-    else { UE_LOG(LogTemp,Display,TEXT("SOUND saved warning=%d steady=%d"),WarningLevel,Steady); }
+    Prefs.Mouse=FMath::Clamp(FMath::RoundToInt(Sensitivity/.004),2,40);
+    Prefs.Warnings=WarningLevel; Prefs.QuietView=Steady;
+    if(!Prefs.Save()){UE_LOG(LogTemp,Warning,TEXT("SOUND settings unavailable"));return false;}
+    UE_LOG(LogTemp,Display,TEXT("SOUND saved warning=%d steady=%d"),WarningLevel,Steady);
+    return true;
 }
 
 // A short local presentation on the real map. No transport, scores, AI or input

@@ -18,7 +18,7 @@ FHarbor::FHarbor(ARunner& In) : R(In)
     {
         Guest=FParse::Param(Args,TEXT("MenuGuest"));
         Paired=FParse::Param(Args,TEXT("MenuPair"));
-        Test=Guest?40:1;
+        Test=Guest?85:80;
         FString Root;
         if(FParse::Param(Args,TEXT("OptionTrial")) && FParse::Value(Args,TEXT("UserDir="),Root))
             Test=FParse::Param(Args,TEXT("ReadOptions"))?70:50;
@@ -56,7 +56,9 @@ void FHarbor::ChoosePage(EPage To)
     Note.Reset();
     Details=false;
     R.Detail=R.Help=false;
-    Focus=To==EPage::Leave?Back:Start;
+    Drag=Capture=-1;
+    Focus=To==EPage::Leave?Back:To==EPage::Home?Quick:To==EPage::Options?Section:
+        To==EPage::Video || To==EPage::Confirm?Return:Start;
     auto* PC=Cast<APlayerController>(R.GetController());
     if (PC)
     {
@@ -95,7 +97,17 @@ void FHarbor::ConfigureNetwork()
 
 TArray<int> FHarbor::Rows() const
 {
-    if (Page==EPage::Leave) return {Back,Home,Exit,Volume,Gentle};
+    if(Page==EPage::Home)return {Quick,Custom,Connect,Training,OptionsRow,Exit,Map,Guide};
+    if(Page==EPage::HelpPage)return {Return,Training,Quick};
+    if(Page==EPage::Leave)return {Back,Home,Exit,OptionsRow};
+    if(Page==EPage::Confirm || Page==EPage::Video)return {Return,Approve};
+    if(Page==EPage::Options)
+    {
+        TArray<int> Fields{Section};
+        for(int I=0;I<Length();++I)Fields.Add(Setting+First()+I);
+        Fields.Append({Apply,Default,Discard});
+        return Fields;
+    }
     TArray<int> List{Route,Mode};
     if (Tab!=2)
     {
@@ -105,7 +117,7 @@ TArray<int> FHarbor::Rows() const
     if (Tab==1 || (Tab==2 && !LocalJoin)) List.Add(LocalIp);
     if (Tab==2 && !LocalJoin) {List.Add(Address); List.Add(Pass);}
     if (Tab!=2) List.Add(WaterMode);
-    List.Append({Start,Training,Exit,Map,Volume,Gentle});
+    List.Append({Start,Training,Return,Map});
     return List;
 }
 
@@ -185,8 +197,34 @@ void FHarbor::Choose(int Row,int Value)
     Note.Reset();
     Replace=true;
     R.Tone(20);
+    if(Page==EPage::Options){ Edit(Row,Value);return; }
+    if(Page==EPage::Video){ if(Row==Approve)SaveDraft();else RevertVideo();return; }
+    if(Page==EPage::Confirm)
+    {
+        if(Row==Approve)
+        {
+            if(Pending==Exit) FPlatformMisc::RequestExit(false);
+            else ChoosePage(EPage::Home);
+        }
+        else { ChoosePage(Previous);Focus=Pending; }
+        return;
+    }
     switch (Row)
     {
+        case Guide: GuideKey();break;
+        case Quick:
+        {
+            TGuardValue<int> KeepTab(Tab,0),KeepBots(Bots,3),KeepSkill(Skill,2);
+            TGuardValue<bool> KeepTeams(Teams,true),KeepWater(Cycling,true);
+            Begin(); break;
+        }
+        case Custom: Tab=0; ChoosePage(EPage::Setup);break;
+        case Connect: Tab=2; if(!LocalJoin)ConfigureNetwork(); ChoosePage(EPage::Setup);break;
+        case OptionsRow:
+            Draft=R.Prefs;
+            Previous=Page;
+            Category=0; ChoosePage(EPage::Options);break;
+        case Return: if(Page==EPage::HelpPage)GuideKey();else{ChoosePage(EPage::Home);Focus=Custom;}break;
         case Route:
             Tab=Value;
             if (Tab==1) Bots=FMath::Min(Bots,6);
@@ -199,21 +237,22 @@ void FHarbor::Choose(int Row,int Value)
         case WaterMode: Cycling=Value==1; break;
         case Count: Bots=FMath::Clamp(Bots+Value,0,Tab?6:7); break;
         case Level: Skill=FMath::Clamp(Skill+Value,1,5); break;
-        case Volume:
-            R.WarningLevel=FMath::Clamp(R.WarningLevel+Value,0,10);
-            R.SaveOptions();
-            if(Page==EPage::Home && R.WarningLevel) R.Tone(26);
-            break;
-        case Gentle:R.Steady=!R.Steady; R.SaveOptions();break;
         case Start: Begin(); break;
         case Map: Details=!Details; break;
         case Training:
             R.TrailsOn=true; R.Plant->ShowTrails(true); R.Plant->TrainingMarks(true);
             R.Select(0); ChoosePage(EPage::Game); break;
         case Back: ChoosePage(EPage::Game); break;
-        case Home: ChoosePage(EPage::Home); break;
-        case Exit: FPlatformMisc::RequestExit(false); break;
+        case Home: case Exit:
+            if(Row==Home && !Host){ChoosePage(EPage::Home);break;}
+            Previous=Page; Pending=Row; ChoosePage(EPage::Confirm);break;
     }
+}
+
+void FHarbor::GuideKey()
+{
+    if(Page==EPage::Home){ChoosePage(EPage::HelpPage);Focus=Return;}
+    else if(Page==EPage::HelpPage){ChoosePage(EPage::Home);Focus=Guide;}
 }
 
 void FHarbor::Handle(FKey Key)
@@ -224,7 +263,15 @@ void FHarbor::Handle(FKey Key)
         if (R.Help) { R.Help=false; return; }
         if (Page==EPage::Game) ChoosePage(EPage::Leave);
         else if (Page==EPage::Leave) ChoosePage(EPage::Game);
-        else { Note.Reset(); Details=false; Focus=Start; Replace=false; }
+        else if(Page==EPage::Options)
+        {
+            if(Capture>=0){ Capture=-1;Note.Reset(); }
+            else Choose(Discard,0);
+        }
+        else if(Page==EPage::Video || Page==EPage::Confirm) Choose(Return,0);
+        else if(Details){Details=false;Focus=Map;}
+        else if(InSetup() || Page==EPage::HelpPage)Choose(Return,0);
+        else Choose(Exit,0);
         return;
     }
     if (!Showing()) return;
@@ -252,10 +299,12 @@ void FHarbor::Handle(FKey Key)
     }
     int Dir=Key==EKeys::Left?-1:1;
     if (!Select && Key!=EKeys::Right && Key!=EKeys::Left) return;
-    if (Focus==Route) Choose(Route,(Tab+3+Dir)%3);
+    if(Focus==Section)Choose(Section,(Category+4+Dir)%4);
+    else if(Focus>=Setting){if(Select || Category!=3)Choose(Focus,Dir);}
+    else if (Focus==Route) Choose(Route,(Tab+3+Dir)%3);
     else if (Focus==Mode) Choose(Mode,Tab==2?!LocalJoin:Teams);
     else if (Focus==WaterMode) Choose(WaterMode,!Cycling);
-    else if (Focus==Count || Focus==Level || Focus==Volume || Focus==Gentle) Choose(Focus,Dir);
+    else if (Focus==Count || Focus==Level) Choose(Focus,Dir);
     else if (Select) Choose(Focus,0);
 }
 
@@ -289,7 +338,13 @@ bool FHarbor::Tick(float Dt)
 #if !UE_BUILD_SHIPPING
     if (Test) Trial();
 #endif
-    if (PC->WasInputKeyJustPressed(EKeys::Escape)) Handle(EKeys::Escape);
+    if(Page==EPage::Video && FPlatformTime::Seconds()>=Deadline)RevertVideo();
+    else if(PC->WasInputKeyJustPressed(EKeys::Escape) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right))Handle(EKeys::Escape);
+    else if(Capture>=0)
+    {
+        for(auto K:FPlayerPrefs::Choices())
+            if(PC->WasInputKeyJustPressed(K)){Assign(K);break;}
+    }
     else if (Showing() && Was==Page)
     {
         float X=0,Y=0;
@@ -305,9 +360,17 @@ bool FHarbor::Tick(float Dt)
         {
             FVector2D V((X-OffsetX)/Scale,(Y-OffsetY)/Scale);
             if (!V.Equals(Pointer,.1)) { Pointer=V; Aim(V.X,V.Y); }
-            if (PC->WasInputKeyJustPressed(EKeys::LeftMouseButton)) Click(V.X,V.Y);
+            if(Drag>=0 && PC->IsInputKeyDown(EKeys::LeftMouseButton))Slide(V.X);
+            else Drag=-1;
+            if(PC->WasInputKeyJustPressed(EKeys::LeftMouseButton))Click(V.X,V.Y);
         }
-        if (Was==Page)
+        if(Was==Page)
+        {
+            const FKey From[]={EKeys::Gamepad_DPad_Up,EKeys::Gamepad_DPad_Down,EKeys::Gamepad_DPad_Left,EKeys::Gamepad_DPad_Right,EKeys::Gamepad_FaceButton_Bottom};
+            const FKey To[]={EKeys::Up,EKeys::Down,EKeys::Left,EKeys::Right,EKeys::Enter};
+            for(int I=0;I<5;++I)if(PC->WasInputKeyJustPressed(From[I])){Handle(To[I]);break;}
+        }
+        if (Was==Page && Capture<0)
             for (auto K:{EKeys::Up,EKeys::Down,EKeys::Left,EKeys::Right,EKeys::Tab,EKeys::Enter,
                          EKeys::SpaceBar,EKeys::BackSpace,EKeys::Delete,EKeys::Period,EKeys::Decimal,EKeys::Comma})
                 if (PC->WasInputKeyJustPressed(K)) { Handle(K); break; }
@@ -324,13 +387,13 @@ bool FHarbor::Tick(float Dt)
         Host->Tick(Dt);
         R.SetActorLocation(View);
     }
-    if (Page==EPage::Home)
+    if(Showing() && !R.Duel && Page!=EPage::Leave && (Page==EPage::Home || InSetup() || Previous==EPage::Home))
     {
         R.Look.Yaw=R.Steady?29:29+2*FMath::Sin(Time*.12);
         PC->SetControlRotation(R.Look);
         R.AudioFrame(Dt);
         return true;
     }
-    if(Page==EPage::Leave && !R.Duel) R.AudioFrame(Dt);
-    return Page==EPage::Leave && !R.Duel;
+    if(Showing() && !R.Duel)R.AudioFrame(Dt);
+    return Showing() && !R.Duel;
 }

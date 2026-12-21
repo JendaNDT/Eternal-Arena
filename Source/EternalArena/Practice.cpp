@@ -290,16 +290,17 @@ void ARunner::Controls(float Dt)
     double MX,MY;
     PC->GetInputMouseDelta(MX,MY);
     Look.Yaw=FRotator::NormalizeAxis(Look.Yaw+MX*Sensitivity);
-    Look.Pitch=FMath::Clamp(Look.Pitch+MY*Sensitivity,-90.,89.);
+    Look.Pitch=FMath::Clamp(Look.Pitch+MY*Sensitivity*(Prefs.Reverse?-1:1),-90.,89.);
     PC->SetControlRotation(Look);
-    FVector Wish(PC->IsInputKeyDown(EKeys::W)-PC->IsInputKeyDown(EKeys::S),
-                 PC->IsInputKeyDown(EKeys::D)-PC->IsInputKeyDown(EKeys::A),0);
-    Advance(Dt,FRotator(0,Look.Yaw,0).RotateVector(Wish),PC->IsInputKeyDown(EKeys::SpaceBar));
+    FVector Wish(PC->IsInputKeyDown(Prefs.Keys[0])-PC->IsInputKeyDown(Prefs.Keys[2]),
+                 PC->IsInputKeyDown(Prefs.Keys[3])-PC->IsInputKeyDown(Prefs.Keys[1]),0);
+    Advance(Dt,FRotator(0,Look.Yaw,0).RotateVector(Wish),PC->IsInputKeyDown(Prefs.Keys[4]));
 }
 
 void ARunner::Tick(float Dt)
 {
     Super::Tick(Dt);
+    SmoothFrame=SmoothFrame>0?FMath::Lerp(SmoothFrame,Dt,FMath::Clamp(Dt*5.f,0.f,1.f)):Dt;
     if (!Plant || !Controller) return;
     ++Frames;
     Feedback-=Dt;

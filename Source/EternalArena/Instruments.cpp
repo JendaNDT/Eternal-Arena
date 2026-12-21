@@ -1,4 +1,5 @@
 #include "Practice.h"
+#include "Sight.inl"
 #include "Duel.h"
 #include "Harbor.h"
 #include "HudStroke.h"
@@ -52,6 +53,13 @@ void AFlowHUD::DrawHUD()
         Canvas->DrawItem(Stroke);
     };
 
+    const auto& PKeys=R->Prefs;
+    auto NameOf=[&](int Id){return FPlayerPrefs::KeyName(PKeys.Keys[Id]);};
+    if(PKeys.Frames && R->SmoothFrame>0)
+    {
+        Box(W-162,H-34,142,27,Panel);
+        Text(FString::Printf(TEXT("%.0f FPS   %.1f ms"),1.f/R->SmoothFrame,1000.f*R->SmoothFrame),W-91,H-31,17,Aqua,.5);
+    }
     if (R->Duel)
     {
         const FDuel& D=*R->Duel;
@@ -377,17 +385,11 @@ void AFlowHUD::DrawHUD()
         Box(W-327,H-49,276*FMath::Clamp(1.-(P.Next-P.Clock)/1.35,0.,1.),4,Accent);
         if (D.ReceiptTime>0) Pill(D.Receipt,H-141,Aqua);
         else if (R->Feedback>0) Pill(R->Message,H-141,Aqua);
+        DrawSight(PKeys,CX,CY,Line,Box);
         for (int I:{-1,1})
         {
-            for (float L:{4.f,2.f})
-            {
-                auto Ink=L>2?Shade:White;
-                Line(CX+I*6,CY,CX+I*14,CY,L,Ink);
-                Line(CX,CY+I*6,CX,CY+I*14,L,Ink);
-            }
             if (D.Mark>0) for (int J:{-1,1}) Line(CX+I*10,CY+J*10,CX+I*20,CY+J*20,3,Orange);
         }
-        Box(CX-1,CY-1,2,2,White);
         if(D.LastMode==Tide::Boost && D.Mechanism>0)
             for(int J=0;J<2;++J)
                 for(int Side:{-1,1})Line(CX,CY+25+9*J,CX+Side*10,CY+31+9*J,3,Orange);
@@ -419,9 +421,9 @@ void AFlowHUD::DrawHUD()
                 Text(Key,X+36,Y+87+J*39,20,Orange);
                 Text(Hint,X+270,Y+87+J*39,20,White);
             };
-            Row(0,TEXT("WASD   /   myš"),TEXT("Pohyb a pohled    •    + / − citlivost"));
-            Row(1,TEXT("Mezerník"),TEXT("Skok, držením navazuješ další"));
-            Row(2,TEXT("1–4   •   Q   •   kolečko"),TEXT("Volba sebrané zbraně    •    levé / pravé"));
+            Row(0,*(PKeys.MoveKeys()+TEXT("   /   myš")),TEXT("Pohyb a pohled    •    + / − citlivost"));
+            Row(1,*NameOf(4),TEXT("Skok, držením navazuješ další"));
+            Row(2,*(TEXT("1–4   /   ")+NameOf(7)+TEXT("   /   kolo")),*(TEXT("Zbraně     •     ")+NameOf(5)+TEXT(" / ")+NameOf(6)));
             Row(3,TEXT("1   Spona"),TEXT("Automat / odrazný kotouč"));
             Row(4,TEXT("2   Píst      W1 / W2"),TEXT("Výbuch / vlna nebo odraz při míření dolů"));
             Row(5,TEXT("3   Hřeben      W4 / W5"),TEXT("Devět paprsků / tři střely"));
@@ -459,20 +461,16 @@ void AFlowHUD::DrawHUD()
     Text(FString::Printf(TEXT("Zdraví   %d"),R->HP),W-183,H-99,17,Muted);
     Text(R->Ready()?TEXT("Pravé tlačítko   /   odraz"):R->Ammo<2?TEXT("R   /   obnovit nálože"):!R->Grounded?TEXT("Ve vzduchu"):TEXT("Zamiř dolů alespoň 55°"),W-263,H-73,17,R->Ready()?Aqua:Muted);
     for(int I=0;I<4;I++) Box(W-263+54*I,H-47,49,4,I<R->Ammo/2?Orange:Muted*.2f);
+    DrawSight(PKeys,CX,CY,Line,Box);
     for(int J:{-1,1})
     {
-        for(int I=0;I<2;I++)
-        {
-            Line(CX+J*5,CY,CX+J*12,CY,I?1.8:4,I?White:Shade);
-            Line(CX,CY+J*5,CX,CY+J*12,I?1.8:4,I?White:Shade);
-        }
         if(R->Ready()) for(int I=0;I<2;I++)
             Line(CX+J*8,CY+18+I*6,CX,CY+23+I*6,2.4f,Orange);
     }
     if(R->Waiting || R->Feedback>0)
     {
         Box(CX-148,CY+40,296,34,Panel);
-        Text(R->Waiting?TEXT("Mezerník   /   skok za běhu"):R->Message,CX,CY+46,19,Orange,.5);
+        Text(R->Waiting?NameOf(4)+TEXT("   /   skok za běhu"):R->Message,CX,CY+46,19,Orange,.5);
     }
     if(R->Detail)
     {
@@ -486,13 +484,13 @@ void AFlowHUD::DrawHUD()
     if (R->Clock<4 && R->IndexNow==0 && !R->Help && !R->ViewShot)
     {
         Box(CX-281,H-77,562,40,Panel);
-        Text(TEXT("WASD    běh       Mezerník    skok       7    zkouška odrazu Pístem"),CX,H-68,20,White,.5);
+        Text(PKeys.MoveKeys()+TEXT("    běh       ")+NameOf(4)+TEXT("    skok       7    odraz Pístem"),CX,H-68,20,White,.5);
     }
     if (R->Help)
     {
         Box(CX-355,CY-230,710,460,Panel); Box(CX-355,CY-230,710,4,Aqua);
         Text(TEXT("ETERNAL ARENA    /    TRÉNINK"),CX-321,CY-201,29,White);
-        const TCHAR* Keys[]={TEXT("W A S D   +   myš"),TEXT("Mezerník"),TEXT("Pravé tlačítko"),TEXT("R   /   Tab"),
+        const FString Keys[]={PKeys.MoveKeys()+TEXT("   +   myš"),NameOf(4),NameOf(6),TEXT("R   /   Tab"),
             TEXT("1   2   3   4   5"),TEXT("6   7   8   9"),TEXT("L   /   +   −"),TEXT("F1 nebo H   /   Esc")};
         const TCHAR* Values[]={TEXT("Běh a rozhlížení. Ve vzduchu zatáčej."),TEXT("Skok. Drž pro odraz hned po dopadu."),
             TEXT("Píst. Na zemi zamiř alespoň 55° dolů."),TEXT("Vrátit na start   /   zobrazit měření"),
@@ -504,6 +502,6 @@ void AFlowHUD::DrawHUD()
             Text(Values[I],CX-105,CY-141+I*36,22,White);
         }
         Text(TEXT("Starty 1–9 fungují bez Shiftu i na numerickém bloku s Num Lock."),CX-321,CY+156,19,Muted);
-        Text(TEXT("Zkus 7 a pravé tlačítko. Potom leť na ochoz z rozběhu od W1."),CX-321,CY+187,20,Orange);
+        Text(TEXT("Zkus 7 a ")+NameOf(6)+TEXT(". Potom leť na ochoz z rozběhu od W1."),CX-321,CY+187,20,Orange);
     }
 }

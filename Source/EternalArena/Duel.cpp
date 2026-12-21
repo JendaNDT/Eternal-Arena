@@ -644,13 +644,13 @@ void FDuel::Controls(float Dt)
     }
     double X,Y;
     PC->GetInputMouseDelta(X,Y);
-    X*=R.Sensitivity; Y*=R.Sensitivity;
-    if (Press(EKeys::Q)||Press(EKeys::MouseScrollDown)) Cycle(1);
+    X*=R.Sensitivity; Y*=R.Sensitivity*(R.Prefs.Reverse?-1:1);
+    if (Press(R.Prefs.Keys[7])||Press(EKeys::MouseScrollDown)) Cycle(1);
     else if (Press(EKeys::MouseScrollUp)) Cycle(-1);
-    Buttons.Forward=HeldKey(EKeys::W)-HeldKey(EKeys::S);
-    Buttons.Right=HeldKey(EKeys::D)-HeldKey(EKeys::A);
-    Buttons.Keys=(HeldKey(EKeys::SpaceBar)?Held:0)|(HeldKey(EKeys::LeftMouseButton)?Trigger:0);
-    Primary|=Press(EKeys::LeftMouseButton);
+    Buttons.Forward=HeldKey(R.Prefs.Keys[0])-HeldKey(R.Prefs.Keys[2]);
+    Buttons.Right=HeldKey(R.Prefs.Keys[3])-HeldKey(R.Prefs.Keys[1]);
+    Buttons.Keys=(HeldKey(R.Prefs.Keys[4])?Held:0)|(HeldKey(R.Prefs.Keys[5])?Trigger:0);
+    Primary|=Press(R.Prefs.Keys[5]);
 #if PLATFORM_WINDOWS
     XINPUT_STATE Input{};
     Pad=WantPad && XInputGetState(0,&Input)==ERROR_SUCCESS;

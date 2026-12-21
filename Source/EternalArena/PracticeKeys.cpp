@@ -65,8 +65,7 @@ namespace
 void ARunner::SetupPlayerInputComponent(UInputComponent* Input)
 {
     Super::SetupPlayerInputComponent(Input);
-    Input->BindKey(EKeys::SpaceBar,IE_Pressed,this,&ARunner::JumpDown);
-    Input->BindKey(EKeys::RightMouseButton,IE_Pressed,this,&ARunner::FireDown);
+    for(FKey Key:FPlayerPrefs::Choices())Input->BindKey(Key,IE_Pressed,this,&ARunner::Shortcut);
     Input->BindKey(EKeys::R,IE_Pressed,this,&ARunner::ResetRun);
     for (FKey Key : {EKeys::Zero,EKeys::NumPadZero}) Input->BindKey(Key,IE_Pressed,this,&ARunner::Shortcut);
     for (FKey Key : Starts().Row) Input->BindKey(Key,IE_Pressed,this,&ARunner::Shortcut);
@@ -98,10 +97,13 @@ void ARunner::Shortcut(FKey Key)
     const auto& Keys=Starts();
     if (InMenu())
     {
+        if(Key==EKeys::F1 || Key==EKeys::H)Menu->GuideKey();
         if (Key==EKeys::Zero || Key==EKeys::NumPadZero) Menu->Digit(0);
         for (int I=0;I<9;++I) if (Key==Keys.Row[I] || Key==Keys.Pad[I]) Menu->Digit(I+1);
         return;
     }
+    if(Key==Prefs.Keys[FPlayerPrefs::Jump]){ JumpDown();return; }
+    if(Key==Prefs.Keys[FPlayerPrefs::Alt]){ FireDown();return; }
     for (int32 I=0; I<UE_ARRAY_COUNT(Keys.Row); ++I)
         if (Key==Keys.Row[I] || Key==Keys.Pad[I]) {
             if (!Duel) Select(I);
@@ -120,6 +122,7 @@ void ARunner::Shortcut(FKey Key)
     {
         const bool Increase=Key==EKeys::Equals || Key==EKeys::Add;
         Sensitivity=FMath::Clamp(Sensitivity+(Increase?.004:-.004),.008,.16);
+        SaveOptions();
         Message=FString::Printf(TEXT("Citlivost    %.3f"),Sensitivity);
         Feedback=1.2;
     }

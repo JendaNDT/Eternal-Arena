@@ -58,7 +58,7 @@ def verify(exe,small=False,pair=False):
         assert re.findall('MENU play host=1 teams=(.) bots=3 level=3 lan=0',text)==['1','0']
         assert 'FFA phase=3 ' in text and 'TDM spawn' in text
         assert text.count('MENU page=0')>=4
-        shots=['Home','Map','Address','Roster','Leave']
+        shots=['Front','Home','Map','Address','Roster','Leave']
         if pair:
             guest=finish('guest')
             assert 'MENU guest complete' in guest and 'DUEL connected slot=1 ' in guest

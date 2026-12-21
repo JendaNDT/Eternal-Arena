@@ -7,6 +7,8 @@
 #include "InputKeyEventArgs.h"
 #include "IPAddress.h"
 #include "UnrealClient.h"
+#include "HAL/IConsoleManager.h"
+#include "Camera/CameraComponent.h"
 
 #if !UE_BUILD_SHIPPING
 using namespace Tide;
@@ -181,6 +183,14 @@ void FHarbor::Trial()
     double DelaySeconds=.26;
     switch (Test)
     {
+        case 80: Expect(Page==EPage::Home && Focus==Quick); Shot(TEXT("Front.png"));break;
+        case 81: Mouse(260,414);Test=0;break;
+        case 85: Mouse(215,465);Test=39;break;
+        case 86: Expect(Page==EPage::Confirm && Host);Mouse(840,490);break;
+        case 87: Expect(Page==EPage::Home && !Host);Mouse(260,414);Test=20;break;
+        case 88: Expect(Page==EPage::Confirm && Host);Key(EKeys::Down);break;
+        case 89: Key(EKeys::Enter);Test=30;break;
+        case 90: Expect(Page==EPage::Home);Mouse(210,469);Test=46;break;
         case 1: Expect(PC->bShowMouseCursor && !Targets.IsEmpty()); Shot(TEXT("Home.png")); break;
         case 2: Mouse(1250,655); break;
         case 3: Expect(Details); Shot(TEXT("Map.png")); break;
@@ -201,8 +211,8 @@ void FHarbor::Trial()
         case 17: Key(EKeys::Tab); break;
         case 18: Key(EKeys::Escape); break;
         case 19: Expect(Page==EPage::Leave); Shot(TEXT("Leave.png")); break;
-        case 20: Mouse(650,479); break;
-        case 21: Expect(Page==EPage::Home && !Host && !R.Duel); Mouse(390,338); break;
+        case 20: Mouse(650,479);Test=85; break;
+        case 21: Expect(Page==EPage::Setup && !Host && !R.Duel); Mouse(390,338); break;
         case 22: Expect(!Teams); Key(EKeys::Down); break;
         case 23: Key(EKeys::Down); break;
         case 24: Key(EKeys::Down); break;
@@ -211,12 +221,14 @@ void FHarbor::Trial()
         case 27: Expect(Focus==Start); Key(EKeys::Enter); DelaySeconds=2; break;
         case 28: Expect(R.Duel && !R.Duel->State.Cycle && !R.Duel->State.Teams && R.Duel->Population()==4); Key(EKeys::Escape); break;
         case 29: Key(EKeys::Down); break;
-        case 30: Key(EKeys::Enter); break;
-        case 31: Expect(Page==EPage::Home && !Host); Mouse(140,711); break;
+        case 30: Key(EKeys::Enter);Test=87; break;
+        case 31: Expect(Page==EPage::Home && !Host); Mouse(140,540); break;
         case 32: Expect(Page==EPage::Game && !R.Duel && R.TrailsOn); Key(EKeys::Escape); break;
         case 33: Mouse(650,480); break;
         case 34: Expect(Page==EPage::Home && !R.Duel && !Host);
-            UE_LOG(LogTemp,Display,TEXT("MENU checks complete")); Mouse(413,719); break;
+            Mouse(197,647);break;
+        case 35: Expect(Page==EPage::Confirm && Pending==Exit);
+            UE_LOG(LogTemp,Display,TEXT("MENU checks complete"));Mouse(850,491);break;
         case 40: Mouse(490,227); break;
         case 41: Mouse(387,341); break;
         case 42: Expect(LocalJoin && Tab==2); Mouse(190,642); DelaySeconds=2.; break;
@@ -224,24 +236,114 @@ void FHarbor::Trial()
             Key(EKeys::Tab); break;
         case 44: Shot(TEXT("Guest.png")); DelaySeconds=6.; break;
         case 45: Expect(R.Duel && R.Duel->State.Phase==Play); Key(EKeys::Escape); break;
-        case 46: Mouse(650,479); break;
+        case 46: Mouse(650,479);Test=89; break;
         case 47: Expect(!R.Duel && !Host && LocalJoin && Tab==2); Key(EKeys::Enter); DelaySeconds=2.; break;
         case 48: Expect(R.Duel && R.Duel->Local.Active && R.Duel->Local.Number==5 &&
                         R.Duel->Local.Deaths>0 && R.Duel->State.Teams); DelaySeconds=10.; break;
         case 49: Expect(!Host); UE_LOG(LogTemp,Display,TEXT("MENU guest complete")); FPlatformMisc::RequestExit(false); break;
-        case 50: Expect(R.WarningLevel==8 && !R.Steady); Mouse(1265,320); break;
-        case 51: Expect(R.WarningLevel==7 && Focus==Volume);Key(EKeys::Right);break;
-        case 52: Expect(R.WarningLevel==8);Key(EKeys::Left);break;
-        case 53: case 54: case 55: case 56: case 57: case 58: case 59: case 60:
-            Key(EKeys::Left);break;
-        case 61: Expect(R.WarningLevel==0);Mouse(996,370);break;
-        case 62: Expect(R.Steady);Shot(TEXT("Quiet.png"));break;
-        case 63: FPlatformMisc::RequestExit(false);break;
-        case 70: Expect(R.WarningLevel==0 && R.Steady);Shot(TEXT("Restored.png"));break;
-        case 71: Mouse(1325,320);break;
-        case 72: Expect(R.WarningLevel==1);Key(EKeys::Down);break;
-        case 73: Expect(Focus==Gentle);Key(EKeys::Enter);break;
-        case 74: Expect(!R.Steady);UE_LOG(LogTemp,Display,TEXT("SOUND preferences passed"));
+        case 50: Expect(R.WarningLevel==8 && !R.Steady); Shot(TEXT("Start.png"));break;
+        case 51:
+        {
+            FPlayerPrefs Probe;
+            Probe.Decode(TEXT("Mouse=500\nFov=-100\nWarning=2\nBind0=A\nBind1=A\n"));
+            Expect(Probe.Mouse==12 && Probe.Angle==105 && Probe.Warnings==2 && Probe.Keys[0]==EKeys::W);
+            for(int I=0;I<19;++I)
+            {
+                for(int D=-1;D<=1;D+=2)for(int J=0;J<42;++J)
+                {
+                    Probe.Adjust(I,D);
+                    FPlayerPrefs Copy;
+                    Copy.Decode(Probe.Encode());
+                    Expect(Copy.Encode()==Probe.Encode() && !Copy.Value(I).IsEmpty());
+                }
+            }
+            UE_LOG(LogTemp,Display,TEXT("MENU round trips 1596"));
+            Key(EKeys::F1);Test=140;break;
+        }
+        case 141: Expect(Page==EPage::HelpPage);Shot(TEXT("Guide.png"));break;
+        case 142: Key(EKeys::H);break;
+        case 143: Expect(Page==EPage::Home);Mouse(260,590);Test=51;break;
+        case 52: Expect(Page==EPage::Options);Shot(TEXT("Screen.png"));break;
+        case 53: Mouse(1300,214);break;
+        case 54: Expect(Draft.Window==1);Mouse(1200,715);break;
+        case 55: Expect(Page==EPage::Video);Shot(TEXT("Confirm.png"));break;
+        case 56: Key(EKeys::Escape);break;
+        case 57: Expect(Page==EPage::Options && Draft.Window==0);Mouse(1098,321);Test=150;break;
+        case 151: Mouse(949,429);break;
+        case 152: Mouse(1102,483);break;
+        case 153: Mouse(1102,534);break;
+        case 154: Expect(Draft.Shadows==1 && Draft.AA==1 && Draft.Render==80 && Draft.Limit==4);
+            Mouse(250,282);Test=57;break;
+        case 58: Expect(Category==1);Mouse(846,375);break;
+        case 59: Expect(Draft.Warnings==0 && R.WarningLevel==8);Key(EKeys::Right);break;
+        case 60: Expect(Draft.Warnings==1);Key(EKeys::Left);break;
+        case 61: Mouse(990,430);break;
+        case 62: Expect(Draft.QuietView && !R.Steady);Shot(TEXT("Quiet.png"));break;
+        case 63: Mouse(250,340);break;
+        case 64: Expect(Category==2);Mouse(1303,214);break;
+        case 65: Mouse(1303,320);Test=160;break;
+        case 161: Mouse(1303,375);Test=65;break;
+        case 66: Mouse(1303,429);break;
+        case 67: Expect(Draft.Mouse==13 && Draft.Mark==1 && Draft.Tint==1);Shot(TEXT("Sight.png"));break;
+        case 68: Mouse(220,410);Test=100;break;
+        case 101: Mouse(1210,424);break;
+        case 102: Expect(Capture==4);Key(EKeys::W);break;
+        case 103: Expect(Capture==4 && !Note.IsEmpty());Shot(TEXT("Bind.png"));break;
+        case 104: Key(EKeys::F);break;
+        case 105: Expect(Capture==-1 && Draft.Keys[4]==EKeys::F);Mouse(1140,710);break;
+        case 106:
+        {
+            Expect(R.Steady && !R.WarningLevel && R.Prefs.Keys[4]==EKeys::F && R.Eyes->FieldOfView==110);
+            auto CheckVar=[&](const TCHAR* Id,int V)
+            {
+                auto* Var=IConsoleManager::Get().FindConsoleVariable(Id);
+                Expect(Var && Var->GetInt()==V);
+            };
+            CheckVar(TEXT("t.MaxFPS"),165); CheckVar(TEXT("r.ScreenPercentage"),80);
+            CheckVar(TEXT("r.AntiAliasingMethod"),1); CheckVar(TEXT("r.ShadowQuality"),3);
+            UE_LOG(LogTemp,Display,TEXT("MENU graphics applied"));
+            Key(EKeys::Escape);break;
+        }
+        case 107: Expect(Page==EPage::Home);Key(EKeys::Escape);break;
+        case 108: Expect(Page==EPage::Confirm);Key(EKeys::Escape);break;
+        case 109: Expect(Page==EPage::Home);UE_LOG(LogTemp,Display,TEXT("MENU profile written"));
+            FPlatformMisc::RequestExit(false);break;
+        case 70: Expect(R.WarningLevel==0 && R.Steady && R.Prefs.Keys[4]==EKeys::F &&
+                    R.Prefs.Mark==1 && R.Prefs.Tint==1 && R.Eyes->FieldOfView==110 && R.Prefs.Render==80 && FMath::IsNearlyEqual(R.Sensitivity,.052));Mouse(215,590);break;
+        case 71: Key(EKeys::Right);break;
+        case 72: Expect(Category==1);Shot(TEXT("Restored.png"));break;
+        case 73: Mouse(1302,375);break;
+        case 74: Key(EKeys::Down);break;
+        case 75: Key(EKeys::Enter);break;
+        case 76: Expect(!Draft.QuietView && Draft.Warnings==1);Mouse(1190,710);break;
+        case 77: Expect(!R.Steady && R.WarningLevel==1);UE_LOG(LogTemp,Display,TEXT("SOUND preferences passed"));
+            if(!FParse::Param(FCommandLine::Get(),TEXT("ExtendedMenu"))){FPlatformMisc::RequestExit(false);break;}
+            Key(EKeys::Escape);Test=110;break;
+        case 111: Mouse(199,335);DelaySeconds=2.;break;
+        case 112: Expect(R.Duel && Host && R.Duel->Population()==4 && R.Duel->State.Teams && R.Duel->State.Cycle); Key(EKeys::Escape);break;
+        case 113: Expect(Page==EPage::Leave);Mouse(730,625);break;
+        case 114: Expect(Page==EPage::Options && R.Duel);Mouse(940,714);break;
+        case 115: Expect(Draft.Keys[4]==EKeys::SpaceBar);Key(EKeys::Escape);break;
+        case 116: Expect(Page==EPage::Leave && R.Prefs.Keys[4]==EKeys::F);Key(EKeys::Escape);DelaySeconds=7.;break;
+        case 117: Expect(R.Duel && R.Duel->State.Phase==Play && Page==EPage::Game);Shot(TEXT("Play.png"));break;
+        case 118: Key(EKeys::Escape);break;
+        case 119: Mouse(715,478);break;
+        case 120: Expect(Page==EPage::Confirm);Mouse(881,495);break;
+        case 121: Expect(Page==EPage::Home && !Host);Mouse(210,535);break;
+        case 122: Expect(!R.Duel && Page==EPage::Game);Key(EKeys::F);DelaySeconds=.25;break;
+        case 123: Expect(!R.Grounded);Key(EKeys::Escape);break;
+        case 124: Mouse(680,622);break;
+        case 125: Mouse(1300,214);break;
+        case 126: Mouse(1200,715);DelaySeconds=15.4;break;
+        case 127: Expect(Page==EPage::Options && !Draft.Window && !Note.IsEmpty());Mouse(865,710);break;
+        case 128: Mouse(1170,715);break;
+        case 129: Expect(R.Prefs.Encode()==FPlayerPrefs{}.Encode());Mouse(1297,267);break;
+        case 130: Expect(Draft.Window==1 && Draft.Size==1);Mouse(1140,710);break;
+        case 131: Expect(Page==EPage::Video); Mouse(907,500);break;
+        case 132: Expect(Page==EPage::Options && R.Prefs.Size==1 && R.Prefs.Window==1);Mouse(880,717);break;
+        case 133: Mouse(1093,709);break;
+        case 134: Expect(Page==EPage::Video);Mouse(828,494);break;
+        case 135: Expect(R.Prefs.Encode()==FPlayerPrefs{}.Encode());UE_LOG(LogTemp,Display,TEXT("MENU extended passed"));
             FPlatformMisc::RequestExit(false);break;
         default: Expect(false); break;
     }

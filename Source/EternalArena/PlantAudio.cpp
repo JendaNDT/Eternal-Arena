@@ -163,7 +163,7 @@ struct FEvent
 struct FListener
 {
     FVector Eye=FVector::ZeroVector,Right=FVector::RightVector,Front=FVector::ForwardVector;
-    float Level=1,Depth=0,Send=0,Atmos=1;
+    float Master=1,Effects=1,Level=1,Depth=0,Send=0,Atmos=1;
     float Pan[Beds]={},Volume[Beds]={},LP[Beds]={};
     bool Paused=false;
     float Drain=0;
@@ -258,7 +258,7 @@ struct FEngineSound
             if(!V.Priority)continue;
             const FEvent& D=V.Data;
             if(Alert(D.Type) && (Mix.Level==0 || Mix.Paused)){V.Priority=0;continue;}
-            float Pan=0, Gain=D.Gain*GainFor(D.Type);
+            float Pan=0, Gain=D.Gain*GainFor(D.Type)*(Alert(D.Type)?1.f:Mix.Effects);
             float Lp=1.f;
             if(D.World)
             {
@@ -354,6 +354,7 @@ struct FEngineSound
             float Amp=FMath::Max(FMath::Abs(L),FMath::Abs(R))*1.37f;
             float Trim=1.37f;
             if(Amp>.64f) Trim*= (.64f+.255f*(Amp-.64f)/(Amp-.385f))/Amp;
+            Trim*=Mix.Master;
             Block[2*I]=int16(L*Trim*32760.f); Block[2*I+1]=int16(R*Trim*32760.f);
             Clock+=1./Rate;
         }
@@ -469,9 +470,11 @@ public:
         M.Right=R.Look.RotateVector(FVector::RightVector);
         M.Front=R.Look.Vector();
         M.Level=R.WarningLevel*.1f;
+        M.Master=R.Prefs.Master*.1f; M.Effects=R.Prefs.Effects*.1f;
         M.Depth=D?float(D->Immersion):0;
         M.Paused=D && D->State.Frozen();
         M.Atmos=Quiet?0.f:R.InMenu()?.39f:M.Paused?.43f:1.f;
+        M.Atmos*=R.Prefs.Surround*.1f;
         uint32 G=D?HashCombineFast(D->State.Session,D->State.Round):0;
         if(G!=Generation){Poll=0;Generation=G;}
         M.Generation=G;
@@ -522,7 +525,7 @@ public:
 
     void Emit(ARunner& R,int Type,FVector From,bool World,float Gain)
     {
-        if(Type<0 || Type>=Kinds || (Alert(Type) && !R.WarningLevel))return;
+        if(!R.Prefs.Master || Type<0 || Type>=Kinds || (Alert(Type) && !R.WarningLevel))return;
         if((Type==25 || Type==26 || Type==Late) && (Fallback || Stream->Bank[Type].IsEmpty()))
             Type=Spare;
         if(Alert(Type) && R.Voices.IsEmpty())
@@ -533,7 +536,7 @@ public:
             TArray<int16> Tone;
             for(float S:Stream->Bank[Spare])Tone.Add(int16(25000*S));
             W->QueueAudio((uint8*)Tone.GetData(),Tone.Num()*2);
-            if(auto* A=UGameplayStatics::SpawnSound2D(&R,W,R.WarningLevel*.1f))A->StopDelayed(.37f);
+            if(auto* A=UGameplayStatics::SpawnSound2D(&R,W,R.WarningLevel*R.Prefs.Master*.01f))A->StopDelayed(.37f);
             return;
         }
         if(World && FVector::DistSquared(R.GetActorLocation(),From)>FMath::Square(Foot(Type)?3600.:6600.))return;

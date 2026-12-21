@@ -1,5 +1,6 @@
 #pragma once
 #include "Duel.h"
+#include "PlayerPrefs.h"
 
 class AFlowHUD;
 class UCanvas;
@@ -15,16 +16,30 @@ public:
     void Paint(AFlowHUD& H,UCanvas& Canvas);
     void Digit(int D);
     void Close();
+    void GuideKey();
 private:
-    enum class EPage { Home, Game, Leave };
-    enum EChoice { Route, Mode, Count, Level, WaterMode, LocalIp, Address, Pass, Start, Training, Exit, Map, Back, Home, Volume, Gentle };
+    enum class EPage { Home, Game, Leave, Setup, Options, Confirm, Video, HelpPage };
+    enum EChoice { Route, Mode, Count, Level, WaterMode, LocalIp, Address, Pass, Start, Training, Exit, Map, Back, Home, Quick, Custom, Connect, OptionsRow, Return, Approve, Discard, Default, Apply, Guide, Section, Setting=50 };
     struct FTarget { int Row, Value; float X,Y,W,H; };
     ARunner& R;
     Tide::FRules Settings;
     FGuid Identity=FGuid::NewGuid();
     TSharedPtr<FDuel> Host;
     EPage Page=EPage::Home;
-    int Tab=0, Focus=Start, Bots=3, Skill=3, Port=28742;
+    EPage Previous=EPage::Home;
+    FPlayerPrefs Draft;
+    int Category=0, Capture=-1, Pending=0, Drag=-1, OldMode=0;
+    FIntPoint OldSize=FIntPoint::ZeroValue;
+    double Deadline=0;
+    bool InSetup() const { return Page==EPage::Setup; }
+    void Edit(int Row,int Value);
+    void SaveDraft();
+    void RevertVideo();
+    void Assign(FKey Key);
+    void Slide(float X);
+    int First() const { return Category==0?0:Category==1?7:Category==2?12:19; }
+    int Length() const { return Category==1?5:Category==3?8:7; }
+    int Tab=0, Focus=Quick, Bots=3, Skill=3, Port=28742;
     bool Teams=true, Cycling=true, LocalJoin=false, Details=false, Replace=false, UsingMouse=false;
     FString Local, Remote, Room, Shared, Note;
     TArray<FTarget> Targets;
