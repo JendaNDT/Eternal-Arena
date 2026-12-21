@@ -54,6 +54,34 @@ class BalanceTests(unittest.TestCase):
         self.assertEqual([1,0,0,0],data['3A'])
         self.assertEqual([0,0,0,0],data['1B'])
 
+    def test_chart(self):
+        from xml.etree import ElementTree as ET
+        batch = [dict(id='MF8W',batch=edition,pad=[[40,i,1,1,1] for i in range(14)])
+                 for edition in ('I','J')]
+        self.assertEqual('',SCRIPT['chart'](batch[:1]))
+        elem = ET.fromstring(SCRIPT['chart'](batch))
+        self.assertEqual(14,len(elem.findall('{*}circle')))
+        self.assertIn('91 z 560 návratů',''.join(elem.itertext()))
+
+    def test_ordinary_match_has_client(self):
+        lives = [dict(repeat=i>=4,level=int(i%4!=0)*3) for i in range(8)]
+        self.assertEqual({'clients':1,'bots':3},SCRIPT['participants'](lives,4,False))
+        with self.assertRaises(AssertionError):
+            SCRIPT['participants'](lives,4,True)
+
+    def test_pressure(self):
+        text = ('BAL hit 110 3 0 10 0 0\nBAL fire 154 3 0\nBAL fire 160 3 0\n'
+                'DRY pickup 130 4 W4\nBAL hit 180 4 0 10 0 1\nBAL fire 201 5 0\n')
+        rows = [dict(eligible=1,frame=101,age=80,quick=1,life=i) for i in (3,4)]
+        pressure = SCRIPT['pressure'](text,rows)
+        self.assertEqual(2,pressure['hit_first_by_3s'])
+        self.assertEqual(1,pressure['quick_no_shot'])
+        self.assertEqual(1,pressure['quick_trigger_54'])
+        self.assertEqual(1,pressure['quick_pickup_54'])
+        self.assertEqual(0,pressure['quick_no_trigger_or_item'])
+        safe = SCRIPT['pressure']('',[dict(eligible=1,frame=101,age=180,quick=0,life=8)])
+        self.assertEqual(0,json.loads(json.dumps(safe))['quick'])
+
     def test_denominator(self):
         rows = [dict(eligible=i,quick=q,los=l,quick_los=q*bool(l),quick_before_gun=q)
                 for i,q,l in [(0,0,2),(1,1,3),(1,0,0)]]

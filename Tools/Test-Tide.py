@@ -43,8 +43,11 @@ def launch(args):
     def start(name,seat=0,until=7350,port=None,gate=False,parallel=False):
         server=name=='server'
         port=port or host[1]
-        if not server and args.impaired:
-            link=Route(host)
+        # Allow both clients to consume step 7350 before their departure pauses
+        # the match. Do not delay a deliberate mid-round disconnect or any input.
+        drain = (name.startswith('c') or name=='return') and until==7350
+        if not server and (args.impaired or drain):
+            link=Route(host,impaired=args.impaired,drain=drain)
             link.offline=gate
             links.append(link)
             port=link.sock.getsockname()[1]
@@ -110,7 +113,9 @@ def launch(args):
         wait('server',reached,155)
 
     try:
-        start('server')
+        # A checks-only host can finish all 1,800 spawns between two polls.
+        # Its startup marker then precedes the last 64 KB. Check it in the full log.
+        start('server',parallel=args.checks)
         if args.checks:
             finish('server',30)
             return folder
@@ -155,6 +160,10 @@ def launch(args):
         finish('server',80)
         if links:
             assert all(link.failure is None and link.is_alive() for link in links)
+            final = [link for link in links if link.drain]
+            assert len(final)==args.clients and all(link.byes for link in final)
+            print('Terminal disconnects', [link.byes for link in final])
+        if args.impaired:
             total,lost,dup,late=(sum(getattr(link,k) for link in links)
                                  for k in ('total','lost','duplicates','delayed'))
             sizes=[max(link.maximum[i] for link in links) for i in range(5)]
@@ -186,6 +195,7 @@ def verify(folder,args):
 
     server=log('server')
     if args.checks:
+        assert 'DUEL ready' in server
         checks=re.search(r'TIDE checks=(\d+) errors=0\b',server)
         assert checks and int(checks[1])>=150000 and 'TIDE safe selections=1800' in server
         print(checks[0])

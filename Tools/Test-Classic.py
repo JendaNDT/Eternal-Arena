@@ -15,8 +15,11 @@ endpoint = runpy.run_path(str(ROOT / 'Tools/Test-Duel.py'))['endpoint']
 
 
 class Route(threading.Thread):
-    def __init__(self, server):
+    def __init__(self, server, *, impaired=True, drain=False):
         super().__init__(daemon=True)
+        self.impaired = impaired
+        self.drain = drain
+        self.byes = 0
         self.server = server
         self.sock = endpoint()
         self.end = threading.Event()
@@ -44,17 +47,25 @@ class Route(threading.Thread):
                     self.maximum[kind] = max(self.maximum[kind],len(data))
                     assert len(data) <= 1200
                     self.total += 1
-                    if self.total % 100 == 43:
+                    dest = peer if addr == self.server else self.server
+                    # Two final survey clients can receive their last step together
+                    # with the match pause. Defer only their FInputPacket.Bye (u32 #5).
+                    bye = self.drain and addr != self.server and len(data)==144 and data[16:20]==b'\1\0\0\0'
+                    if bye:
+                        self.byes += 1
+                    if not self.impaired and not bye:
+                        self.sock.sendto(data,dest)
+                    elif self.impaired and self.total % 100 == 43:
                         self.lost += 1
                     else:
                         now = time.monotonic()
-                        dest = peer if addr == self.server else self.server
-                        extra = .034 if self.total % 71 == 3 else 0.
+                        extra = .034 if self.impaired and self.total % 71 == 3 else 0.
                         self.delayed += int(extra > 0)
-                        heapq.heappush(queue, (now+.04+extra,now,dest,data))
-                        if self.total % 109 == 64:
+                        send_at = now + (.04 if self.impaired else 0.) + (.25 if bye else 0.)
+                        heapq.heappush(queue, (send_at+extra,now,dest,data))
+                        if self.impaired and self.total % 109 == 64:
                             self.duplicates += 1
-                            heapq.heappush(queue, (now+.11,now,dest,data))
+                            heapq.heappush(queue, (send_at+.07,now,dest,data))
                 while queue and time.monotonic() >= queue[0][0]:
                     _, sent, dest, data = heapq.heappop(queue)
                     self.sock.sendto(data,dest)

@@ -1,4 +1,8 @@
-# Eternal Arena • Příliv 0.7 I
+# Eternal Arena • Příliv 0.7 J
+
+**Vyvážení pro demo s jedinou mapou** · [Návraty, střelba a výsledky](Docs/Priliv-vyvazeni.md) · [Riziko na mapě](Docs/Prijemka/Vyvazeni.svg) · [Měření](Docs/Prijemka/Vyvazeni.json)
+
+Po návratu sleduj dva údaje pod časem zápasu. Máš nejvýš **0,9 sekundy a 6 metrů od startu**. První výstřel nebo úspěšný sběr ochranu ukončí dřív. Pokud před sebou vidíš soupeře, můžeš nejprve zaběhnout za roh. Server teď při výběru místa kontroluje také oba výběhy z každého startu.
 
 **Druhá oprava plynulosti** · [Kratší záseky a dvě grafická rozhraní](Docs/Priliv-stabilita.md) · [Data](Docs/Prijemka/Stabilita.json)
 
@@ -55,7 +59,7 @@ Z ochozu u Vřetena se rozhlédni po dně kolem turbíny. Pro víc příležitos
 
 ### Připojení bez skriptů
 
-1. Na každém PC spusť stejnou sestavu 0.7 I. Na prvním vyber **Založit LAN**, režim, Sucho nebo Cyklus, 0–6 botů a obtížnost. Zkontroluj místní IPv4 a potvrď. V rozehraném zápase otevři **Esc** a předej spoluhráčům adresu a 12místný kód. Chcete-li začít společně bez rozběhnutého kola, založte hru bez botů.
+1. Na každém PC spusť stejnou sestavu 0.7 J. Na prvním vyber **Založit LAN**, režim, Sucho nebo Cyklus, 0–6 botů a obtížnost. Zkontroluj místní IPv4 a potvrď. V rozehraném zápase otevři **Esc** a předej spoluhráčům adresu a 12místný kód. Chcete-li začít společně bez rozběhnutého kola, založte hru bez botů.
 2. Na dalším PC vyber **Připojit se → Domácí LAN**, zkontroluj vlastní IPv4 a zadej adresu hostitele a kód. Po výběru pole přepíšeš jeho hodnotu číslicemi. Delete vymaže pole. Backspace při zahájení přepisu smaže starou hodnotu, při zadávání odebere poslední číslici. Používej důvěryhodnou privátní síť se stejnými prvními třemi čísly IPv4 a průchozím UDP 28742. Přenos je nešifrovaný. Hra nemění firewall ani nastavení sítě.
 3. Na jednom PC spusť první hru přes **Na tomto PC**. V druhém okně vyber **Připojit se → Na tomto PC**. Celkem je osm míst včetně botů. V oknech můžeš přepínat přes Alt + Tab.
 
@@ -119,12 +123,12 @@ Všichni začínáte se **Sponou**, 100 zdraví a nulovým brněním. Ve hře ka
 | Tabulka / šipky / citlivost | Tab / L / numerické + a − | Použij klávesnici |
 | Zavřít nápovědu, otevřít nabídku nebo ukončit hru ze spouštěče | Esc | Zavři okno |
 
-Bedna M doplní munici do všech nesených zbraní. Brnění B pohltí polovinu poškození zaokrouhlenou dolů, dokud vystačí. Odraz Pístem stojí 8 zdraví a dvě nálože. Lékárny H1–H4 přidají až 25 zdraví. R ani čísla v souboji nepřemístí hráče. Zásah potvrzuje zvuk, křížek a číslo. Červený oblouk ukazuje směr příchozího poškození. Po smrti následuje nový život za dvě sekundy. Tyrkysová ochrana trvá nejvýše 0,9 s a skončí i výstřelem, sebráním předmětu nebo vzdálením o více než 3 m od startu.
+Bedna M doplní munici do všech nesených zbraní. Brnění B pohltí polovinu poškození zaokrouhlenou dolů, dokud vystačí. Odraz Pístem stojí 8 zdraví a dvě nálože. Lékárny H1–H4 přidají až 25 zdraví. R ani čísla v souboji nepřemístí hráče. Zásah potvrzuje zvuk, křížek a číslo. Červený oblouk ukazuje směr příchozího poškození. Po smrti následuje nový život za dvě sekundy. Tyrkysová ochrana trvá nejvýše 0,9 s a skončí i výstřelem, sebráním předmětu nebo vzdálením o více než 6 m od startu. Uprostřed nahoře vidíš zbývající čas i rezervu k hranici. Elektrický proud působí dál. Pohyb, zbraně a tvar arény zůstaly stejné.
 
 ### Volitelný spouštěč LAN.cmd pro hru každý proti všem
 
 1. Přenes celou složku Windows na všechny herní počítače. Na každém zjisti místní IPv4 aktivního adaptéru přes `ipconfig`. Spouštěč přijme soukromé adresy se stejnými prvními třemi čísly, například `192.168.1.20` a `192.168.1.21`.
-2. Na prvním PC spusť **LAN.cmd**, vyber **1** a zadej svou místní adresu. Enter zachová hru bez botů. Můžeš také přidat 1–6 botů a zvolit obtížnost. Počítej s nejvýše osmi místy včetně botů a používej všude verzi 0.7 I. Otevře se hra. Ostatním sděl adresu a vygenerovaný dvanáctimístný kód. Okno s kódem pak můžeš zavřít klávesou Enter.
+2. Na prvním PC spusť **LAN.cmd**, vyber **1** a zadej svou místní adresu. Enter zachová hru bez botů. Můžeš také přidat 1–6 botů a zvolit obtížnost. Počítej s nejvýše osmi místy včetně botů a používej všude verzi 0.7 J. Otevře se hra. Ostatním sděl adresu a vygenerovaný dvanáctimístný kód. Okno s kódem pak můžeš zavřít klávesou Enter.
 3. Na každém dalším PC spusť **LAN.cmd**, vyber **2**, zadej vlastní adresu, adresu prvního PC a kód. Všichni hrajete myší a klávesnicí. Pro návrat zopakuj tento krok, dokud hostitel hraje.
 4. Přenos používá UDP 28742. Kód omezuje náhodné připojení, přenos je nešifrovaný. Používej výhradně v důvěryhodné síti s již povoleným provozem. Spouštěč nemění firewall ani směrovač. Při blokovaném spojení zůstává dostupná místní dvojice. Dvě fyzická zařízení zatím nebyla ověřena.
 
