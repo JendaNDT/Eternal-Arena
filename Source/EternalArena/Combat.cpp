@@ -214,6 +214,8 @@ bool FDuel::Damage(int I,int Victim,int Amount,FVector From,bool Electric)
 #if !UE_BUILD_SHIPPING
             if (DryMetrics)
             {
+                UE_LOG(LogTemp,Display,TEXT("FLOW death %u %u %d %d %d %d %d %d"),State.Frame,P.Life,Credit,
+                    Victim,int(Electric),WaterDepth(P.Pos,State.ActiveSteps),int(P.Bot),Record.Source);
                 const auto Foot=State.P[Credit].Pos-FVector(0,0,R.T.Half+.4);
                 UE_LOG(LogTemp,Display,TEXT("DRY down %u %u %d %d %.1f %.1f %.1f"),
                     State.Frame,P.Life,Credit,Victim,Foot.X,Foot.Y,Foot.Z);

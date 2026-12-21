@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="884" viewBox="0 0 1360 884">
+<title>Únik z jímky • Příliv 0.7 C</title>
+<desc>Skutečné trasy botů na Přílivu a čas v hluboké vodě při vrcholu přílivu.</desc>
+<rect width="100%" height="100%" fill="#091a26"/>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#ffffff">
+<text x="52" y="49" text-anchor="start" font-weight="700" font-size="18" fill="#62eddd">ETERNAL ARENA     /     PŘÍLIV     +     0.7 C</text>
+<text x="49" y="105" text-anchor="start" font-weight="700" font-size="46" fill="#f1faf9">Kudy boti unikají před vodou</text>
+<text x="52" y="143" text-anchor="start" font-weight="400" font-size="21" fill="#acc6d0">Šest zápasů s cyklem  •  každý proti všem i týmy  •  1 řízený klient a 1, 3 nebo 7 botů  •  obtížnost 3 z 5</text>
+<g transform="translate(52 178) scale(10)">
+<rect width="72" height="56" rx="0.5" fill="#132f40" stroke="#466476" stroke-width=".15"/>
+<rect x="18" y="12" width="36" height="32" fill="#15485d" stroke="#558499" stroke-width=".15" />
+<rect x="10" y="0" width="6" height="6" fill="#0b202e" stroke="#416276" stroke-width=".15" />
+<rect x="24" y="6" width="6" height="6" fill="#0b202e" stroke="#416276" stroke-width=".15" />
+<rect x="50" y="0" width="6" height="6" fill="#0b202e" stroke="#416276" stroke-width=".15" />
+<rect x="62" y="9" width="4" height="7" fill="#0b202e" stroke="#416276" stroke-width=".15" />
+<rect x="66" y="21" width="6" height="4" fill="#0b202e" stroke="#416276" stroke-width=".15" />
+<rect x="56" y="30" width="4" height="4" fill="#0b202e" stroke="#416276" stroke-width=".15" />
+<rect x="56" y="50" width="6" height="6" fill="#0b202e" stroke="#416276" stroke-width=".15" />
+<rect x="34" y="44" width="6" height="6" fill="#0b202e" stroke="#416276" stroke-width=".15" />
+<rect x="14" y="50" width="6" height="6" fill="#0b202e" stroke="#416276" stroke-width=".15" />
+<rect x="6" y="39" width="6" height="5" fill="#0b202e" stroke="#416276" stroke-width=".15" />
+<rect x="0" y="29" width="6" height="4" fill="#0b202e" stroke="#416276" stroke-width=".15" />
+<rect x="10" y="22" width="4" height="4" fill="#0b202e" stroke="#416276" stroke-width=".15" />
+<rect x="30" y="22" width="12" height="12" fill="#0b202e" stroke="#416276" stroke-width=".15" />
+<rect x="20" y="24" width="4" height="6" fill="#0b202e" stroke="#416276" stroke-width=".15" />
+<rect x="50" y="21" width="4" height="4" fill="#0b202e" stroke="#416276" stroke-width=".15" />
+<rect x="42" y="20" width="8" height="16" fill="none" stroke="#acc6d0" stroke-width=".15" stroke-dasharray=".6 .45"/>
+<rect x="6" y="16.0" width="12" height="6.0" fill="#0e2937" stroke="#62eddd" stroke-width=".15" />
+<text x="12" y="14.75" text-anchor="middle" font-weight="700" font-size="2.4" fill="#62eddd">R1</text>
+<rect x="54" y="34.0" width="12" height="6.0" fill="#0e2937" stroke="#ffd072" stroke-width=".15" />
+<text x="61" y="32.75" text-anchor="middle" font-weight="700" font-size="2.4" fill="#ffd072">R2</text>
+<path d="M36 23.45 L37 25.75 L36 26.65 Z" fill="#386073" transform="rotate(0 36 28)"/>
+<path d="M36 23.45 L37 25.75 L36 26.65 Z" fill="#386073" transform="rotate(30 36 28)"/>
+<path d="M36 23.45 L37 25.75 L36 26.65 Z" fill="#386073" transform="rotate(60 36 28)"/>
+<path d="M36 23.45 L37 25.75 L36 26.65 Z" fill="#386073" transform="rotate(90 36 28)"/>
+<path d="M36 23.45 L37 25.75 L36 26.65 Z" fill="#386073" transform="rotate(120 36 28)"/>
+<path d="M36 23.45 L37 25.75 L36 26.65 Z" fill="#386073" transform="rotate(150 36 28)"/>
+<path d="M36 23.45 L37 25.75 L36 26.65 Z" fill="#386073" transform="rotate(180 36 28)"/>
+<path d="M36 23.45 L37 25.75 L36 26.65 Z" fill="#386073" transform="rotate(210 36 28)"/>
+<path d="M36 23.45 L37 25.75 L36 26.65 Z" fill="#386073" transform="rotate(240 36 28)"/>
+<path d="M36 23.45 L37 25.75 L36 26.65 Z" fill="#386073" transform="rotate(270 36 28)"/>
+<path d="M36 23.45 L37 25.75 L36 26.65 Z" fill="#386073" transform="rotate(300 36 28)"/>
+<path d="M36 23.45 L37 25.75 L36 26.65 Z" fill="#386073" transform="rotate(330 36 28)"/>
+<circle cx="36" cy="28" r="1.5" fill="#547788"/>
+<polyline points="25.56,42.34 25.61,41.34 25.72,39.34 25.82,37.35 25.93,35.35 25.98,33.35 25.99,31.35 26,29.35 26,27.35 26,25.35 26,23.35 25.77,21.51 24.22,20.66 22.29,20.15 20.35,19.63 18.42,19.11 16.52,19.03 14.62,19.02 12.73,19.02 10.83,19.01 8.93,19.01 7.03,19 6.15,19" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="57.34,37.09 59.24,37.07 61.14,37.05 63.03,37.04 64.93,37.02 65.82,37.01" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="34.44,14.02 33.22,14.06 31.24,14.01 29.3,14.33 27.52,15.22 25.73,16.12 23.94,17.02 22.15,17.9 20.22,18.42 18.28,18.92 16.39,18.97 14.49,18.98 12.59,18.98 10.69,18.99 8.8,18.99 6.9,19 6.14,19" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="36.43,15.8 35.52,16.04 33.67,16.67 31.76,17.25 29.85,17.83 27.93,18.41 26.01,18.95 24.01,18.97 22.01,18.98 20.01,18.99 18.02,19 16.13,19 14.23,19 12.33,19 10.43,19 8.54,19 6.64,19 6.13,19" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="22.54,35.65 22.9,34.73 23.74,32.91 24.57,31.1 25.41,29.28 25.98,27.4 25.99,25.4 26,23.4 25.77,21.56 24.22,20.7 22.29,20.17 20.36,19.65 18.43,19.12 16.53,19.03 14.64,19.02 12.74,19.02 10.84,19.01 8.94,19.01 7.05,19 6.16,19" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="6.22,20.68 6.15,19.54" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="6.59,21.76 6.17,20.48" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="6.2,16.29 6.24,16.15" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="34.38,38.26 35.31,38.21 37.24,38.31 39.23,38.17 41.23,38.05 43.23,38.02 45.23,38.01 47.23,38.01 49.23,38 51.19,37.68 53.14,37.21 55.05,37.01 56.94,37.01 58.84,37.01 60.74,37.01 62.63,37 64.53,37 65.92,37" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="65.76,38.76 65.53,37.83 65.84,37.36" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="20.68,15.38 20.17,16.71 18.77,18.08 17.41,19.29 15.55,19.34 13.65,19.28 11.76,19.21 9.86,19.15 7.97,19.09 6.07,19.03 6.07,19.03" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="7.1,16.22 6.89,16.72 6.13,18" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="64.48,38.32 64.79,38.03 65.89,37.35" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="16.61,18.98 14.74,18.85 12.84,18.88 10.94,18.91 9.05,18.94 7.15,18.97 6.14,18.98" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="18.58,40.6 19,38.41 20.13,36.75 22.04,36.23 23.63,35.37 24.28,33.51 24.88,31.6 25.47,29.69 25.96,27.76 25.97,25.76 25.99,23.76 25.91,21.82 24.61,20.77 22.68,20.25 20.75,19.74 18.82,19.22 16.91,19.03 15.01,19.02 13.11,19.02 11.22,19.02 9.32,19.01 7.42,19.01 6.16,19" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="63.85,39.82 63.99,39.11 64.74,37.4 65.88,37.02" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="65.76,36.75 65.61,37.63 65.82,37.7" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="25.36,28.89 25.76,27 26,25.05 25.99,23.06 25.65,21.31 23.99,20.59 22.06,20.07 20.12,19.56 18.19,19.07 16.29,19.03 14.4,19.03 12.5,19.02 10.6,19.02 8.7,19.01 6.81,19 6.17,19" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="7.15,19.07 6.16,19" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="25.6,19.34 24.25,19.38 22.25,19.22 20.26,19.06 18.26,19.01 16.36,19 14.46,19 12.57,19 10.67,19 8.77,19 6.87,19 6.12,19" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="6.19,20.44 6.26,21.03 6.18,21.21" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="25.95,28.36 25.48,28.83 25.5,27.42 25.68,25.43 25.87,23.44 25.87,21.57 24.53,20.65 22.59,20.16 20.65,19.67 18.71,19.18 16.8,19.04 14.9,19.03 13.01,19.03 11.11,19.02 9.21,19.01 7.31,19.01 6.18,19" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="34.63,42.04 35.97,41.39 37.72,40.41 39.46,39.43 41.2,38.45 43.08,37.93 45.08,37.95 47.08,37.97 49.08,37.99 51.05,37.71 52.99,37.24 54.91,37.01 56.8,37.01 58.7,37.01 60.6,37.01 62.49,37 64.39,37 65.91,37" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="6.7,16.27 6.16,16.87" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="50.48,12.04 49.49,12.87 50.03,14.23 50.27,15.9 49.68,17.01 49.06,18.1 48.45,19.19 48.11,20.35 48.2,21.6 48.28,22.84 48.37,24.09 48.45,25.34 48.77,26.54 49.19,27.72 49.61,28.89 50.09,30.04 50.7,31.13 51.32,32.22 51.93,33.31 52.54,34.4 53.15,35.49 53.76,36.58 54.76,36.98 55.94,36.99 57.13,36.99 58.31,36.99 59.5,36.99 60.69,36.99 62.12,36.99 64.01,37 65.91,37 65.91,37" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="7.05,16.28 7,16.41 6.1,18.1" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="41.47,41.41 43.36,40.9 45.19,40.1 47.02,39.3 48.86,38.5 50.74,37.85 52.68,37.35 54.6,37.03 56.49,37.02 58.39,37.02 60.29,37.02 62.18,37.01 64.08,37.01 65.85,37" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="17.81,19.71 15.98,19.86 14.12,19.97 12.23,19.77 10.34,19.56 8.46,19.36 6.57,19.15 6.07,19.1" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="65.75,38.98 64.96,39.42 65.36,38.72 65.89,38.05" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="21,15 20.47,15.78 19.31,17.32 18.07,18.88 16.44,19.41 14.54,19.34 12.65,19.27 10.75,19.2 8.86,19.13 6.96,19.06 6.08,19.03" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="22.88,35.75 23.3,34.85 24.04,32.99 24.77,31.12 25.5,29.26 25.98,27.35 25.99,25.35 26,23.35 25.77,21.51 24.22,20.66 22.29,20.14 20.36,19.63 18.42,19.11 16.52,19.03 14.63,19.02 12.73,19.02 10.83,19.01 8.93,19.01 7.04,19 6.15,19" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="8.8,17.34 9.45,18.05 9.34,18.71 7.8,18.82 6.16,18.93" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="65.59,39.79 65.68,39.15 65.81,38.85" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="6.21,21.04 6.91,21.61 6.68,20.99 6.12,20.23" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="65.5,34.19 65.77,35.25 65.82,35.37" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="11.29,19.07 9.43,19.1 7.57,19.19 6.18,19.08" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="53.31,37.17 54.83,37.02 56.72,37.02 58.62,37.02 60.52,37.01 62.42,37.01 64.31,37 65.83,37" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="21.79,18.08 20.88,18.25 19.01,18.77 17.1,19.01 15.2,19.01 13.31,19.01 11.41,19 9.51,19 7.61,19 6.1,19" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="21.91,17.96 21.01,18.17 19.15,18.74 17.24,19.02 15.34,19.02 13.45,19.01 11.55,19.01 9.65,19.01 7.75,19 6.11,19" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="32.19,17.45 32.96,16.72 31.95,16.66 29.98,16.91 28,17.18 26.02,17.45 24.04,17.72 22.06,18.02 20.12,18.49 18.17,18.94 16.28,18.97 14.38,18.97 12.48,18.98 10.58,18.98 8.69,18.99 6.79,19 6.16,19" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="6.22,16.91 6.55,16.35 6.65,16.64 6.18,17.45" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="50.24,12.01 49.4,12.83 49.56,13.8 49.56,15.31 49.26,16.84 48.8,18 48.34,19.16 48.11,20.36 48.2,21.61 48.28,22.86 48.37,24.1 48.46,25.35 48.77,26.55 49.19,27.73 49.61,28.91 50.1,30.05 50.71,31.14 51.32,32.23 51.93,33.32 52.55,34.41 53.16,35.5 53.77,36.59 54.76,36.99 55.95,37 57.13,37 58.32,37 59.51,37 60.69,37 61.88,37 63.69,37 65.59,37 65.84,37" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="58.78,39.81 58.94,39.58 60.47,37.82 62.18,36.37 63.57,36.37 65.43,36.73 65.93,36.83" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="6.98,21.81 6.45,20.53 6.14,20.1" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="65.47,34.37 65.49,34.5 65.86,35.66" stroke="#ffd072" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="6.3,21.73 6.18,21.22" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="6.34,16.25 6.17,16.45" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="6.45,17.3 6.48,17.47 6.16,18.19" stroke="#62eddd" fill="none" stroke-width="0.18" stroke-linejoin="round" stroke-linecap="round" opacity="0.38"/>
+<polyline points="21.1,43.99 21.07,43.27 21.1,41.2 21.22,38.94 21.74,36.94 22.73,36.16 23.25,35.04 23.71,33.87 24.16,32.71 24.62,31.54 25.07,30.38 25.53,29.21 25.89,28.03 25.92,26.78 25.94,25.53 25.96,24.28 25.98,23.03 25.76,21.93 24.66,21.42 23.48,21 22.31,20.57 21.13,20.14 19.96,19.71 18.78,19.29 17.59,19.08 16.41,19.08 15.22,19.07 14.03,19.06 12.85,19.05 11.66,19.04 10.48,19.04 9.29,19.03 7.67,19.02 6.15,19.01" stroke="#62eddd" fill="none" stroke-width="0.45" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<circle cx="21.1" cy="43.99" r=".65" fill="#62eddd" stroke="#091a26" stroke-width=".2"/>
+<polyline points="49.77,12.22 49.41,12.48 49.54,13.68 49.72,15.42 49.91,17.18 49.68,18.29 48.8,19.18 48.12,20.14 48.18,21.39 48.26,22.63 48.35,23.88 48.44,25.13 48.71,26.34 49.13,27.52 49.54,28.7 50,29.86 50.61,30.95 51.22,32.04 51.83,33.13 52.44,34.22 53.05,35.31 53.66,36.4 54.54,37.02 55.72,37.02 56.91,37.02 58.1,37.02 59.28,37.01 60.47,37.01 61.65,37.01 62.84,37.01 64.53,37 65.92,37" stroke="#ffd072" fill="none" stroke-width="0.45" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<circle cx="49.77" cy="12.22" r=".65" fill="#ffd072" stroke="#091a26" stroke-width=".2"/>
+<path d="M4.9,19 l2,-1.25 v2.5 Z" fill="#62eddd"/>
+<path d="M67.1,37 l-2,-1.25 v2.5 Z" fill="#ffd072"/>
+<text x="36" y="7.8" text-anchor="middle" font-weight="700" font-size="1.65" fill="#acc6d0">SEVER</text>
+<text x="36" y="53.0" text-anchor="middle" font-weight="700" font-size="1.8" fill="#acc6d0">PŘÍLIV    /    72 × 56 m</text>
+</g>
+<text x="825" y="205" text-anchor="start" font-weight="700" font-size="27" fill="#f1faf9">Výjezdy na obvod</text>
+<text x="825" y="257" text-anchor="start" font-weight="700" font-size="23" fill="#62eddd">R1   Západ</text>
+<text x="1309" y="257" text-anchor="end" font-weight="700" font-size="24" fill="#f1faf9">33 / 50</text>
+<text x="825" y="286" text-anchor="start" font-weight="400" font-size="17" fill="#acc6d0">Nejdelší výjezd   8,05 s    ·    MT8W    /    život 43</text>
+<text x="825" y="340" text-anchor="start" font-weight="700" font-size="23" fill="#ffd072">R2   Východ</text>
+<text x="1309" y="340" text-anchor="end" font-weight="700" font-size="24" fill="#f1faf9">17 / 50</text>
+<text x="825" y="369" text-anchor="start" font-weight="400" font-size="17" fill="#acc6d0">Nejdelší výjezd   7,50 s    ·    MT4W    /    život 40</text>
+<path d="M825 406 H1309" stroke="#496575"/>
+<text x="825" y="454" text-anchor="start" font-weight="700" font-size="27" fill="#f1faf9">Pobyt v hluboké vodě</text>
+<text x="825" y="485" text-anchor="start" font-weight="400" font-size="18" fill="#acc6d0">Součet sekund tří botů při plné hladině</text>
+<text x="825" y="531" text-anchor="start" font-weight="700" font-size="19" fill="#f1faf9">Každý proti všem</text>
+<text x="825" y="562" text-anchor="start" font-weight="700" font-size="17" fill="#acc6d0">B</text>
+<rect x="861" y="547" width="317" height="16" rx="3" fill="#203849"/>
+<rect x="861" y="547" width="163.61" height="16" rx="3" fill="#acc6d0"/>
+<text x="1309" y="562" text-anchor="end" font-weight="700" font-size="18" fill="#acc6d0">60,00 s</text>
+<text x="825" y="594" text-anchor="start" font-weight="700" font-size="17" fill="#62eddd">C</text>
+<rect x="861" y="579" width="317" height="16" rx="3" fill="#203849"/>
+<rect x="861" y="579" width="11.59" height="16" rx="3" fill="#62eddd"/>
+<text x="1309" y="594" text-anchor="end" font-weight="700" font-size="18" fill="#62eddd">4,25 s</text>
+<text x="825" y="650" text-anchor="start" font-weight="700" font-size="19" fill="#f1faf9">Týmový souboj</text>
+<text x="825" y="681" text-anchor="start" font-weight="700" font-size="17" fill="#acc6d0">B</text>
+<rect x="861" y="666" width="317" height="16" rx="3" fill="#203849"/>
+<rect x="861" y="666" width="317.00" height="16" rx="3" fill="#acc6d0"/>
+<text x="1309" y="681" text-anchor="end" font-weight="700" font-size="18" fill="#acc6d0">116,25 s</text>
+<text x="825" y="713" text-anchor="start" font-weight="700" font-size="17" fill="#62eddd">C</text>
+<rect x="861" y="698" width="317" height="16" rx="3" fill="#203849"/>
+<rect x="861" y="698" width="16.36" height="16" rx="3" fill="#62eddd"/>
+<text x="1309" y="713" text-anchor="end" font-weight="700" font-size="18" fill="#62eddd">6,00 s</text>
+<path d="M52 770 H1309" stroke="#496575"/>
+<text x="52" y="810" text-anchor="start" font-weight="400" font-size="18" fill="#f1faf9">Čáry sledují dokončené výjezdy. Bod označuje začátek zvýrazněné cesty, přerušovaný obrys most nad jímkou.</text>
+<text x="52" y="844" text-anchor="start" font-weight="400" font-size="18" fill="#acc6d0">Server zaznamenal polohy 4× za sekundu. Graf srovnává jedno desetiminutové kolo na verzi a režim, bez lidských hráčů.</text>
+</g></svg>

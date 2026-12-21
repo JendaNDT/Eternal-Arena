@@ -36,8 +36,8 @@ def openings(logs,dst):
             print(label,'client steps',len(inputs))
 
 
-def summarize(label, text, log):
-    assert 'BOTS PASS' in text and 'confined slots []' in text
+def summarize(label, text, log, *, exercise=False):
+    assert ('EXERCISE PASS' if exercise else 'BOTS PASS') in text and 'confined slots []' in text
     start,finish=[int(re.search(fr'FFA phase={phase} tick=\d+ frame=(\d+)',log)[1]) for phase in (3,7)]
     by_life={}
     for fields in rows(log,'enter'):
@@ -91,11 +91,12 @@ def summarize(label, text, log):
     if wire:
         net=dict(total=int(wire[1]),lost=int(wire[2]),dup=int(wire[3]),late=int(wire[4]),
                  delay_ms=float(wire[5]),max_bytes=list(map(int,wire[6].split(','))))
+    assert exercise or lengths
     players=int(label[1])
     m=dict(id=label,clients=4 if players==8 else 1,bots=4 if players==8 else players-1,
            skill=4 if players==2 else 3,ticks=finish-start,scores=scores,
            teams=list(map(int,team.groups())) if team else [],boards=sum(int(a) for a,b in boards),
-           full_boards=sum(int(b) for a,b in boards),rtt_n=len(lengths),rtt_ms=round(mean(lengths),2),
+           full_boards=sum(int(b) for a,b in boards),rtt_n=len(lengths),rtt_ms=round(mean(lengths),2) if lengths else None,
            wire=net,deck=deck,pickups=pickups)
     return m,list(by_life.values())
 

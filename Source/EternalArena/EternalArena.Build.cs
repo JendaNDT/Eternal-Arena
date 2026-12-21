@@ -4,6 +4,8 @@ public class EternalArena : ModuleRules
 {
     public EternalArena(ReadOnlyTargetRules Target) : base(Target)
     {
+        // Keep Windows input macros local to their translation unit (notably RGB).
+        bUseUnity = false;
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "InputCore", "SlateCore", "Json", "ProceduralMeshComponent" });
         PrivateDependencyModuleNames.AddRange(new[] { "Slate", "Sockets" });

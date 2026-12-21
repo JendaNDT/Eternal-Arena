@@ -1,0 +1,3579 @@
+{
+ "baseline": {
+  "F": {
+   "live": 6360,
+   "high": 2140,
+   "deep": 240,
+   "wall_s": 599.983
+  },
+  "T": {
+   "live": 6640,
+   "high": 2241,
+   "deep": 465,
+   "wall_s": 599.992
+  }
+ },
+ "games": [
+  {
+   "id": "MF2D",
+   "clients": 1,
+   "bots": 1,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    4,
+    7
+   ],
+   "teams": [],
+   "boards": 602,
+   "full_boards": 602,
+   "rtt_n": 300,
+   "rtt_ms": 11.09,
+   "wire": {},
+   "deck": {
+    "frames": 66,
+    "holds": 0,
+    "all": 66,
+    "all_pit": 0,
+    "all_access": 66
+   },
+   "pickups": {
+    "W5": 5,
+    "B1": 7,
+    "W2": 2,
+    "H4": 5,
+    "B3": 2,
+    "M2": 2,
+    "H2": 3,
+    "H3": 2,
+    "W1": 3,
+    "W3": 2,
+    "W4": 1,
+    "M3": 4,
+    "B2": 1
+   },
+   "regulation": {
+    "live": 2368,
+    "high": 784,
+    "deep": 578,
+    "wall_s": 599.992
+   },
+   "windows": [
+    2248,
+    2128
+   ],
+   "minimum_m": [
+    8.54,
+    14.76
+   ],
+   "water": {
+    "bot": {
+     "live": 2368,
+     "below_3m": 1749,
+     "basin": 1691,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 24,
+     "deaths": 4,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "W5": 5,
+     "B1": 7,
+     "H4": 5,
+     "back_B1": 2,
+     "back_W5": 2,
+     "back_H4": 1,
+     "M3": 4
+    },
+    "probe": {
+     "live": 2344,
+     "below_3m": 106,
+     "basin": 99,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 0,
+     "deaths": 7,
+     "self": 0,
+     "current": 0,
+     "current_self": 0
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 13,
+    "repeat": 11,
+    "n": 11,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 4,
+    "median_tick": 185.0,
+    "frags": 11,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "MF2W",
+   "clients": 1,
+   "bots": 1,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    1,
+    12
+   ],
+   "teams": [],
+   "boards": 602,
+   "full_boards": 602,
+   "rtt_n": 300,
+   "rtt_ms": 12.36,
+   "wire": {},
+   "deck": {
+    "frames": 164,
+    "holds": 0,
+    "all": 164,
+    "all_pit": 0,
+    "all_access": 164
+   },
+   "pickups": {
+    "W4": 1,
+    "H1": 1,
+    "H4": 4,
+    "B1": 7,
+    "M3": 6,
+    "W2": 2,
+    "M2": 4,
+    "H2": 7,
+    "W3": 5,
+    "H3": 9,
+    "W1": 1,
+    "W5": 3,
+    "B2": 2,
+    "B3": 3
+   },
+   "regulation": {
+    "live": 2384,
+    "high": 792,
+    "deep": 0,
+    "wall_s": 599.999
+   },
+   "windows": [
+    2312,
+    2240
+   ],
+   "minimum_m": [
+    8.2,
+    9.39
+   ],
+   "water": {
+    "bot": {
+     "live": 2384,
+     "below_3m": 673,
+     "basin": 633,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 81,
+     "deaths": 2,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "H4": 4,
+     "B1": 7,
+     "M3": 6,
+     "back_B1": 5,
+     "W5": 3,
+     "back_W5": 3,
+     "back_M3": 4,
+     "back_H4": 1
+    },
+    "probe": {
+     "live": 2296,
+     "below_3m": 148,
+     "basin": 133,
+     "deep": 85,
+     "wet": 97,
+     "bridge": 0,
+     "deaths": 13,
+     "self": 1,
+     "current": 3,
+     "current_self": 1
+    }
+   },
+   "escapes": {
+    "rim": 2,
+    "starts": 2,
+    "redirect": 0,
+    "abab": 0,
+    "R1": 1,
+    "R2": 1
+   },
+   "lives": {
+    "all": 17,
+    "repeat": 15,
+    "n": 15,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 2,
+    "median_tick": 251.5,
+    "frags": 14,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "MT2D",
+   "clients": 1,
+   "bots": 1,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    4,
+    12
+   ],
+   "teams": [
+    4,
+    12
+   ],
+   "boards": 602,
+   "full_boards": 602,
+   "rtt_n": 300,
+   "rtt_ms": 14.82,
+   "wire": {},
+   "deck": {
+    "frames": 156,
+    "holds": 0,
+    "all": 156,
+    "all_pit": 0,
+    "all_access": 156
+   },
+   "pickups": {
+    "W1": 4,
+    "B1": 14,
+    "W5": 7,
+    "H4": 18,
+    "M3": 8,
+    "H3": 5,
+    "M4": 1,
+    "H1": 1,
+    "W3": 5,
+    "W2": 3,
+    "H2": 2,
+    "B3": 1
+   },
+   "regulation": {
+    "live": 2368,
+    "high": 784,
+    "deep": 535,
+    "wall_s": 599.986
+   },
+   "windows": [
+    2248,
+    2128
+   ],
+   "minimum_m": [
+    7.95,
+    11.06
+   ],
+   "water": {
+    "bot": {
+     "live": 2368,
+     "below_3m": 1640,
+     "basin": 1561,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 59,
+     "deaths": 4,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 14,
+     "W5": 6,
+     "H4": 18,
+     "M3": 8,
+     "back_M3": 3,
+     "back_H4": 6,
+     "back_B1": 5,
+     "back_W5": 1
+    },
+    "probe": {
+     "live": 2304,
+     "below_3m": 487,
+     "basin": 416,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 0,
+     "deaths": 12,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "W5": 1,
+     "back_W5": 1
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 18,
+    "repeat": 16,
+    "n": 16,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 6,
+    "median_tick": 731.0,
+    "frags": 16,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "MT2W",
+   "clients": 1,
+   "bots": 1,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    2,
+    6
+   ],
+   "teams": [
+    2,
+    6
+   ],
+   "boards": 602,
+   "full_boards": 602,
+   "rtt_n": 300,
+   "rtt_ms": 12.58,
+   "wire": {},
+   "deck": {
+    "frames": 171,
+    "holds": 0,
+    "all": 171,
+    "all_pit": 0,
+    "all_access": 171
+   },
+   "pickups": {
+    "H2": 5,
+    "H3": 5,
+    "W3": 5,
+    "B1": 6,
+    "H4": 2,
+    "W5": 4,
+    "W1": 2,
+    "M2": 3,
+    "B2": 4,
+    "M1": 1,
+    "B3": 3,
+    "W4": 3,
+    "H1": 4,
+    "M3": 1,
+    "M4": 2,
+    "W2": 2
+   },
+   "regulation": {
+    "live": 2368,
+    "high": 784,
+    "deep": 0,
+    "wall_s": 599.988
+   },
+   "windows": [
+    2248,
+    2128
+   ],
+   "minimum_m": [
+    8.8,
+    14.06
+   ],
+   "water": {
+    "bot": {
+     "live": 2368,
+     "below_3m": 666,
+     "basin": 562,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 73,
+     "deaths": 4,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 6,
+     "H4": 2,
+     "W5": 4,
+     "back_B1": 5,
+     "back_W5": 3,
+     "M3": 1,
+     "back_M3": 1,
+     "back_H4": 1
+    },
+    "probe": {
+     "live": 2336,
+     "below_3m": 324,
+     "basin": 311,
+     "deep": 113,
+     "wet": 144,
+     "bridge": 0,
+     "deaths": 8,
+     "self": 2,
+     "current": 4,
+     "current_self": 2
+    }
+   },
+   "escapes": {
+    "rim": 6,
+    "starts": 7,
+    "redirect": 0,
+    "abab": 0,
+    "R1": 6,
+    "lip": 1
+   },
+   "lives": {
+    "all": 14,
+    "repeat": 12,
+    "n": 12,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 4,
+    "median_tick": 150.0,
+    "frags": 10,
+    "bridge": 1
+   }
+  },
+  {
+   "id": "MF4D",
+   "clients": 1,
+   "bots": 3,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    20,
+    37,
+    26,
+    35
+   ],
+   "teams": [],
+   "boards": 602,
+   "full_boards": 602,
+   "rtt_n": 300,
+   "rtt_ms": 13.4,
+   "wire": {},
+   "deck": {
+    "frames": 971,
+    "holds": 0,
+    "all": 971,
+    "all_pit": 0,
+    "all_access": 971
+   },
+   "pickups": {
+    "W1": 20,
+    "H3": 15,
+    "W4": 11,
+    "H2": 12,
+    "W2": 18,
+    "M4": 1,
+    "B3": 18,
+    "W3": 16,
+    "B1": 17,
+    "H1": 6,
+    "W5": 18,
+    "H4": 24,
+    "B2": 10,
+    "M3": 5
+   },
+   "regulation": {
+    "live": 6408,
+    "high": 2113,
+    "deep": 965,
+    "wall_s": 599.993
+   },
+   "windows": [
+    4043,
+    2089
+   ],
+   "minimum_m": [
+    7.28,
+    12.82
+   ],
+   "water": {
+    "bot": {
+     "live": 6408,
+     "below_3m": 2788,
+     "basin": 2519,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 385,
+     "deaths": 99,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 17,
+     "W5": 18,
+     "H4": 24,
+     "back_W5": 7,
+     "back_B1": 6,
+     "back_H4": 8,
+     "M3": 5,
+     "back_M3": 2
+    },
+    "probe": {
+     "live": 2248,
+     "below_3m": 427,
+     "basin": 407,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 0,
+     "deaths": 19,
+     "self": 0,
+     "current": 0,
+     "current_self": 0
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 122,
+    "repeat": 118,
+    "n": 117,
+    "quick": 1,
+    "los": 0,
+    "front": 0,
+    "guns": 67,
+    "median_tick": 223,
+    "frags": 118,
+    "bridge": 5
+   }
+  },
+  {
+   "id": "MF4W",
+   "clients": 1,
+   "bots": 3,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    34,
+    40,
+    29,
+    33
+   ],
+   "teams": [],
+   "boards": 602,
+   "full_boards": 602,
+   "rtt_n": 300,
+   "rtt_ms": 11.48,
+   "wire": {},
+   "deck": {
+    "frames": 1009,
+    "holds": 0,
+    "all": 1009,
+    "all_pit": 0,
+    "all_access": 1009
+   },
+   "pickups": {
+    "B1": 8,
+    "W5": 6,
+    "W1": 18,
+    "H3": 18,
+    "H2": 17,
+    "W4": 19,
+    "W2": 23,
+    "B3": 24,
+    "H4": 9,
+    "W3": 20,
+    "B2": 11,
+    "H1": 14,
+    "M2": 5,
+    "M4": 3,
+    "M3": 1,
+    "M1": 1
+   },
+   "regulation": {
+    "live": 6320,
+    "high": 2126,
+    "deep": 17,
+    "wall_s": 599.991
+   },
+   "windows": [
+    3720,
+    2019
+   ],
+   "minimum_m": [
+    8.38,
+    13.3
+   ],
+   "water": {
+    "bot": {
+     "live": 6320,
+     "below_3m": 1037,
+     "basin": 927,
+     "deep": 17,
+     "wet": 17,
+     "bridge": 448,
+     "near_H4": 8,
+     "hurt_H4": 1,
+     "evacuate_H4": 8,
+     "hurt_evacuate_H4": 1,
+     "deaths": 110,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 8,
+     "W5": 5,
+     "H4": 8,
+     "back_H4": 7,
+     "M3": 1,
+     "back_M3": 1,
+     "back_B1": 6,
+     "back_W5": 3
+    },
+    "probe": {
+     "live": 2144,
+     "below_3m": 931,
+     "basin": 849,
+     "deep": 293,
+     "wet": 379,
+     "bridge": 0,
+     "deaths": 32,
+     "self": 3,
+     "current": 9,
+     "current_self": 3,
+     "W5": 1,
+     "back_W5": 1,
+     "H4": 1,
+     "back_H4": 1
+    }
+   },
+   "escapes": {
+    "rim": 8,
+    "starts": 9,
+    "redirect": 0,
+    "abab": 0,
+    "R2": 4,
+    "R1": 4,
+    "frag": 1
+   },
+   "lives": {
+    "all": 146,
+    "repeat": 142,
+    "n": 142,
+    "quick": 6,
+    "los": 1,
+    "front": 1,
+    "guns": 78,
+    "median_tick": 205.0,
+    "frags": 139,
+    "bridge": 9
+   }
+  },
+  {
+   "id": "MT4D",
+   "clients": 1,
+   "bots": 3,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    13,
+    20,
+    28,
+    24
+   ],
+   "teams": [
+    41,
+    44
+   ],
+   "boards": 602,
+   "full_boards": 602,
+   "rtt_n": 300,
+   "rtt_ms": 11.8,
+   "wire": {},
+   "deck": {
+    "frames": 1086,
+    "holds": 0,
+    "all": 1086,
+    "all_pit": 0,
+    "all_access": 1086
+   },
+   "pickups": {
+    "W2": 18,
+    "B2": 9,
+    "B3": 18,
+    "W1": 19,
+    "W3": 20,
+    "B1": 18,
+    "W5": 19,
+    "H2": 7,
+    "W4": 9,
+    "M3": 10,
+    "H4": 22,
+    "H3": 11,
+    "M4": 2,
+    "M1": 1,
+    "M2": 1,
+    "H1": 2
+   },
+   "regulation": {
+    "live": 6592,
+    "high": 2195,
+    "deep": 1130,
+    "wall_s": 599.992
+   },
+   "windows": [
+    4730,
+    3230
+   ],
+   "minimum_m": [
+    7.84,
+    10.54
+   ],
+   "water": {
+    "bot": {
+     "live": 6592,
+     "below_3m": 3216,
+     "basin": 2926,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 393,
+     "deaths": 76,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 18,
+     "W5": 19,
+     "M3": 10,
+     "H4": 21,
+     "back_H4": 8,
+     "back_M3": 4,
+     "back_W5": 6,
+     "back_B1": 6
+    },
+    "probe": {
+     "live": 2328,
+     "below_3m": 488,
+     "basin": 473,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 0,
+     "deaths": 9,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "H4": 1
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 89,
+    "repeat": 85,
+    "n": 84,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 57,
+    "median_tick": 209,
+    "frags": 85,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "MT4W",
+   "clients": 1,
+   "bots": 3,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    3,
+    20,
+    17,
+    17
+   ],
+   "teams": [
+    20,
+    37
+   ],
+   "boards": 602,
+   "full_boards": 602,
+   "rtt_n": 300,
+   "rtt_ms": 14.85,
+   "wire": {},
+   "deck": {
+    "frames": 886,
+    "holds": 0,
+    "all": 886,
+    "all_pit": 0,
+    "all_access": 886
+   },
+   "pickups": {
+    "B2": 13,
+    "W2": 19,
+    "B3": 20,
+    "W3": 20,
+    "B1": 10,
+    "H2": 14,
+    "H4": 10,
+    "W5": 6,
+    "M3": 9,
+    "H3": 18,
+    "W1": 17,
+    "W4": 17,
+    "M2": 6,
+    "M1": 4,
+    "H1": 12,
+    "M4": 1
+   },
+   "regulation": {
+    "live": 6736,
+    "high": 2240,
+    "deep": 24,
+    "wall_s": 599.99
+   },
+   "windows": [
+    5343,
+    4178
+   ],
+   "minimum_m": [
+    8.17,
+    10.42
+   ],
+   "water": {
+    "bot": {
+     "live": 6736,
+     "below_3m": 1462,
+     "basin": 1307,
+     "deep": 29,
+     "wet": 32,
+     "bridge": 380,
+     "deaths": 58,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 10,
+     "H4": 10,
+     "W5": 6,
+     "M3": 9,
+     "back_B1": 8,
+     "back_W5": 5,
+     "back_M3": 7,
+     "back_H4": 8
+    },
+    "probe": {
+     "live": 2312,
+     "below_3m": 799,
+     "basin": 759,
+     "deep": 246,
+     "wet": 303,
+     "bridge": 0,
+     "deaths": 11,
+     "self": 6,
+     "current": 7,
+     "current_self": 6
+    }
+   },
+   "escapes": {
+    "rim": 7,
+    "starts": 12,
+    "redirect": 0,
+    "abab": 0,
+    "R2": 2,
+    "lip": 3,
+    "R1": 5,
+    "frag": 2
+   },
+   "lives": {
+    "all": 73,
+    "repeat": 69,
+    "n": 69,
+    "quick": 2,
+    "los": 3,
+    "front": 3,
+    "guns": 50,
+    "median_tick": 154.5,
+    "frags": 63,
+    "bridge": 3
+   }
+  },
+  {
+   "id": "MF8D",
+   "clients": 1,
+   "bots": 7,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    61,
+    57,
+    53,
+    61,
+    57,
+    46,
+    53,
+    65
+   ],
+   "teams": [],
+   "boards": 602,
+   "full_boards": 602,
+   "rtt_n": 300,
+   "rtt_ms": 11.03,
+   "wire": {},
+   "deck": {
+    "frames": 1552,
+    "holds": 0,
+    "all": 1552,
+    "all_pit": 0,
+    "all_access": 1552
+   },
+   "pickups": {
+    "W2": 27,
+    "W4": 27,
+    "B3": 26,
+    "B1": 18,
+    "W1": 25,
+    "B2": 23,
+    "H1": 21,
+    "W5": 14,
+    "H2": 17,
+    "H4": 23,
+    "W3": 24,
+    "H3": 24,
+    "M2": 1,
+    "M1": 1,
+    "M3": 1
+   },
+   "regulation": {
+    "live": 13594,
+    "high": 4512,
+    "deep": 1015,
+    "wall_s": 600.011
+   },
+   "windows": [
+    5185,
+    1484
+   ],
+   "minimum_m": [
+    6.96,
+    11.71
+   ],
+   "water": {
+    "bot": {
+     "live": 13594,
+     "below_3m": 3042,
+     "basin": 2725,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 709,
+     "deaths": 401,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 18,
+     "W5": 14,
+     "H4": 23,
+     "back_B1": 7,
+     "back_H4": 6,
+     "back_W5": 4,
+     "M3": 1
+    },
+    "probe": {
+     "live": 1984,
+     "below_3m": 928,
+     "basin": 880,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 0,
+     "deaths": 52,
+     "self": 0,
+     "current": 0,
+     "current_self": 0
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 459,
+    "repeat": 451,
+    "n": 450,
+    "quick": 44,
+    "los": 57,
+    "front": 54,
+    "guns": 108,
+    "median_tick": 309.0,
+    "frags": 453,
+    "bridge": 17
+   }
+  },
+  {
+   "id": "MF8W",
+   "clients": 1,
+   "bots": 7,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    56,
+    66,
+    58,
+    70,
+    56,
+    57,
+    62,
+    71
+   ],
+   "teams": [],
+   "boards": 602,
+   "full_boards": 602,
+   "rtt_n": 300,
+   "rtt_ms": 12.77,
+   "wire": {},
+   "deck": {
+    "frames": 1591,
+    "holds": 0,
+    "all": 1591,
+    "all_pit": 0,
+    "all_access": 1591
+   },
+   "pickups": {
+    "W4": 27,
+    "B2": 20,
+    "B1": 10,
+    "W1": 26,
+    "H3": 27,
+    "W5": 9,
+    "W2": 28,
+    "H1": 21,
+    "B3": 26,
+    "W3": 24,
+    "H4": 9,
+    "H2": 18,
+    "M3": 2,
+    "M4": 1,
+    "M2": 1,
+    "M1": 1
+   },
+   "regulation": {
+    "live": 13301,
+    "high": 4331,
+    "deep": 24,
+    "wall_s": 599.992
+   },
+   "windows": [
+    4464,
+    1064
+   ],
+   "minimum_m": [
+    8.06,
+    12.17
+   ],
+   "water": {
+    "bot": {
+     "live": 13301,
+     "below_3m": 1441,
+     "basin": 1269,
+     "deep": 36,
+     "wet": 55,
+     "bridge": 746,
+     "deaths": 439,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 10,
+     "W5": 9,
+     "H4": 7,
+     "back_B1": 7,
+     "back_W5": 7,
+     "back_H4": 5,
+     "M3": 2,
+     "back_M3": 2
+    },
+    "probe": {
+     "live": 1944,
+     "below_3m": 766,
+     "basin": 708,
+     "deep": 299,
+     "wet": 359,
+     "bridge": 0,
+     "deaths": 57,
+     "self": 0,
+     "current": 5,
+     "current_self": 0,
+     "H4": 2,
+     "back_H4": 1
+    }
+   },
+   "escapes": {
+    "rim": 11,
+    "starts": 23,
+    "redirect": 0,
+    "abab": 0,
+    "R2": 5,
+    "R1": 6,
+    "lip": 9,
+    "frag": 3
+   },
+   "lives": {
+    "all": 501,
+    "repeat": 493,
+    "n": 491,
+    "quick": 59,
+    "los": 88,
+    "front": 73,
+    "guns": 108,
+    "median_tick": 231.0,
+    "frags": 496,
+    "bridge": 23
+   }
+  },
+  {
+   "id": "MT8D",
+   "clients": 1,
+   "bots": 7,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    15,
+    24,
+    31,
+    39,
+    38,
+    28,
+    31,
+    39
+   ],
+   "teams": [
+    115,
+    130
+   ],
+   "boards": 602,
+   "full_boards": 602,
+   "rtt_n": 300,
+   "rtt_ms": 13.08,
+   "wire": {},
+   "deck": {
+    "frames": 2665,
+    "holds": 0,
+    "all": 2665,
+    "all_pit": 0,
+    "all_access": 2665
+   },
+   "pickups": {
+    "W2": 24,
+    "W4": 17,
+    "B2": 12,
+    "B3": 24,
+    "W3": 26,
+    "M4": 2,
+    "B1": 19,
+    "H4": 30,
+    "W1": 26,
+    "H3": 22,
+    "H1": 10,
+    "M2": 1,
+    "W5": 17,
+    "H2": 14,
+    "M3": 7
+   },
+   "regulation": {
+    "live": 14944,
+    "high": 4986,
+    "deep": 1938,
+    "wall_s": 600.007
+   },
+   "windows": [
+    9545,
+    5741
+   ],
+   "minimum_m": [
+    6.98,
+    8.82
+   ],
+   "water": {
+    "bot": {
+     "live": 14944,
+     "below_3m": 5524,
+     "basin": 4793,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 1098,
+     "deaths": 232,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 19,
+     "H4": 30,
+     "W5": 16,
+     "M3": 7,
+     "back_H4": 11,
+     "back_B1": 7,
+     "back_W5": 6,
+     "back_M3": 5
+    },
+    "probe": {
+     "live": 2296,
+     "below_3m": 611,
+     "basin": 557,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 0,
+     "deaths": 13,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "W5": 1,
+     "back_W5": 1
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 253,
+    "repeat": 245,
+    "n": 244,
+    "quick": 5,
+    "los": 1,
+    "front": 0,
+    "guns": 91,
+    "median_tick": 266,
+    "frags": 245,
+    "bridge": 12
+   }
+  },
+  {
+   "id": "MT8W",
+   "clients": 1,
+   "bots": 7,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    0,
+    26,
+    20,
+    25,
+    29,
+    21,
+    34,
+    25
+   ],
+   "teams": [
+    83,
+    97
+   ],
+   "boards": 602,
+   "full_boards": 602,
+   "rtt_n": 300,
+   "rtt_ms": 13.59,
+   "wire": {},
+   "deck": {
+    "frames": 3152,
+    "holds": 0,
+    "all": 3152,
+    "all_pit": 0,
+    "all_access": 3152
+   },
+   "pickups": {
+    "W4": 18,
+    "B3": 26,
+    "W2": 25,
+    "W1": 26,
+    "B1": 10,
+    "H4": 14,
+    "W3": 25,
+    "H3": 29,
+    "H1": 21,
+    "M3": 6,
+    "W5": 7,
+    "B2": 18,
+    "H2": 21,
+    "M2": 10,
+    "M1": 3,
+    "M4": 1
+   },
+   "regulation": {
+    "live": 15404,
+    "high": 5198,
+    "deep": 26,
+    "wall_s": 600.002
+   },
+   "windows": [
+    11197,
+    7619
+   ],
+   "minimum_m": [
+    6.51,
+    10.12
+   ],
+   "water": {
+    "bot": {
+     "live": 15404,
+     "below_3m": 2787,
+     "basin": 2308,
+     "deep": 48,
+     "wet": 72,
+     "bridge": 1202,
+     "near_H4": 7,
+     "hurt_H4": 0,
+     "evacuate_H4": 7,
+     "hurt_evacuate_H4": 0,
+     "deaths": 175,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 10,
+     "H4": 14,
+     "M3": 6,
+     "W5": 7,
+     "back_B1": 8,
+     "back_H4": 12,
+     "back_M3": 5,
+     "back_W5": 5
+    },
+    "probe": {
+     "live": 2360,
+     "below_3m": 97,
+     "basin": 92,
+     "deep": 13,
+     "wet": 42,
+     "bridge": 0,
+     "deaths": 5,
+     "self": 0,
+     "current": 2,
+     "current_self": 0
+    }
+   },
+   "escapes": {
+    "rim": 16,
+    "starts": 25,
+    "redirect": 0,
+    "abab": 0,
+    "R1": 11,
+    "lip": 3,
+    "R2": 5,
+    "frag": 6
+   },
+   "lives": {
+    "all": 187,
+    "repeat": 179,
+    "n": 178,
+    "quick": 5,
+    "los": 1,
+    "front": 0,
+    "guns": 84,
+    "median_tick": 455.5,
+    "frags": 180,
+    "bridge": 10
+   }
+  },
+  {
+   "id": "PF2D",
+   "clients": 2,
+   "bots": 0,
+   "skill": 0,
+   "ticks": 41400,
+   "scores": [
+    0,
+    0
+   ],
+   "teams": [],
+   "boards": 1384,
+   "full_boards": 1384,
+   "rtt_n": 690,
+   "rtt_ms": 12.73,
+   "wire": {},
+   "deck": {},
+   "pickups": {},
+   "water": {
+    "bot": {},
+    "probe": {
+     "live": 5520,
+     "below_3m": 0,
+     "basin": 0,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 0
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 2,
+    "repeat": 0,
+    "n": 0,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 0,
+    "median_tick": null,
+    "frags": 0,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "PF2W",
+   "clients": 2,
+   "bots": 0,
+   "skill": 0,
+   "ticks": 41400,
+   "scores": [
+    1,
+    1
+   ],
+   "teams": [],
+   "boards": 1384,
+   "full_boards": 1384,
+   "rtt_n": 690,
+   "rtt_ms": 11.59,
+   "wire": {},
+   "deck": {},
+   "pickups": {},
+   "water": {
+    "bot": {},
+    "probe": {
+     "live": 5504,
+     "below_3m": 23,
+     "basin": 23,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 0,
+     "deaths": 2,
+     "self": 0,
+     "current": 0,
+     "current_self": 0
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 4,
+    "repeat": 2,
+    "n": 2,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 0,
+    "median_tick": null,
+    "frags": 2,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "PT2D",
+   "clients": 2,
+   "bots": 0,
+   "skill": 0,
+   "ticks": 41400,
+   "scores": [
+    0,
+    0
+   ],
+   "teams": [
+    0,
+    0
+   ],
+   "boards": 1384,
+   "full_boards": 1384,
+   "rtt_n": 690,
+   "rtt_ms": 11.96,
+   "wire": {},
+   "deck": {},
+   "pickups": {},
+   "water": {
+    "bot": {},
+    "probe": {
+     "live": 5520,
+     "below_3m": 0,
+     "basin": 0,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 0
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 2,
+    "repeat": 0,
+    "n": 0,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 0,
+    "median_tick": null,
+    "frags": 0,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "PT2W",
+   "clients": 2,
+   "bots": 0,
+   "skill": 0,
+   "ticks": 41400,
+   "scores": [
+    0,
+    0
+   ],
+   "teams": [
+    0,
+    0
+   ],
+   "boards": 1384,
+   "full_boards": 1384,
+   "rtt_n": 690,
+   "rtt_ms": 13.52,
+   "wire": {},
+   "deck": {},
+   "pickups": {},
+   "water": {
+    "bot": {},
+    "probe": {
+     "live": 5520,
+     "below_3m": 0,
+     "basin": 0,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 0
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 2,
+    "repeat": 0,
+    "n": 0,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 0,
+    "median_tick": null,
+    "frags": 0,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "PF4D",
+   "clients": 4,
+   "bots": 0,
+   "skill": 0,
+   "ticks": 36000,
+   "scores": [
+    3,
+    2,
+    5,
+    2
+   ],
+   "teams": [],
+   "boards": 2404,
+   "full_boards": 2404,
+   "rtt_n": 1200,
+   "rtt_ms": 12.02,
+   "wire": {},
+   "deck": {},
+   "pickups": {
+    "W1": 1,
+    "B1": 1,
+    "H4": 1
+   },
+   "water": {
+    "bot": {},
+    "probe": {
+     "live": 9504,
+     "below_3m": 2483,
+     "basin": 2468,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 0,
+     "deaths": 12,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 1,
+     "H4": 1
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 16,
+    "repeat": 12,
+    "n": 12,
+    "quick": 1,
+    "los": 0,
+    "front": 0,
+    "guns": 1,
+    "median_tick": 349,
+    "frags": 12,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "PF4W",
+   "clients": 4,
+   "bots": 0,
+   "skill": 0,
+   "ticks": 36000,
+   "scores": [
+    1,
+    3,
+    0,
+    1
+   ],
+   "teams": [],
+   "boards": 2408,
+   "full_boards": 2408,
+   "rtt_n": 1200,
+   "rtt_ms": 12.62,
+   "wire": {},
+   "deck": {},
+   "pickups": {
+    "W1": 1,
+    "B1": 1
+   },
+   "water": {
+    "bot": {},
+    "probe": {
+     "live": 9528,
+     "below_3m": 341,
+     "basin": 305,
+     "deep": 35,
+     "wet": 53,
+     "bridge": 0,
+     "deaths": 9,
+     "self": 2,
+     "current": 2,
+     "current_self": 2,
+     "B1": 1
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 13,
+    "repeat": 9,
+    "n": 9,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 0,
+    "median_tick": null,
+    "frags": 7,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "PT4D",
+   "clients": 4,
+   "bots": 0,
+   "skill": 0,
+   "ticks": 36000,
+   "scores": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "teams": [
+    1,
+    0
+   ],
+   "boards": 2407,
+   "full_boards": 2407,
+   "rtt_n": 1200,
+   "rtt_ms": 12.96,
+   "wire": {},
+   "deck": {},
+   "pickups": {},
+   "water": {
+    "bot": {},
+    "probe": {
+     "live": 9592,
+     "below_3m": 14,
+     "basin": 9,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 0,
+     "deaths": 1,
+     "self": 0,
+     "current": 0,
+     "current_self": 0
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 5,
+    "repeat": 1,
+    "n": 1,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 0,
+    "median_tick": null,
+    "frags": 1,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "PT4W",
+   "clients": 4,
+   "bots": 0,
+   "skill": 0,
+   "ticks": 41400,
+   "scores": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "teams": [
+    0,
+    0
+   ],
+   "boards": 2768,
+   "full_boards": 2768,
+   "rtt_n": 1380,
+   "rtt_ms": 12.5,
+   "wire": {},
+   "deck": {},
+   "pickups": {},
+   "water": {
+    "bot": {},
+    "probe": {
+     "live": 11040,
+     "below_3m": 0,
+     "basin": 0,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 0
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 4,
+    "repeat": 0,
+    "n": 0,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 0,
+    "median_tick": null,
+    "frags": 0,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "PF8D",
+   "clients": 8,
+   "bots": 0,
+   "skill": 0,
+   "ticks": 11449,
+   "scores": [
+    25,
+    11,
+    21,
+    22,
+    12,
+    19,
+    20,
+    19
+   ],
+   "teams": [],
+   "boards": 1540,
+   "full_boards": 1513,
+   "rtt_n": 759,
+   "rtt_ms": 12.91,
+   "wire": {},
+   "deck": {},
+   "pickups": {
+    "B3": 1,
+    "W5": 2,
+    "B1": 2,
+    "W1": 1,
+    "B2": 1,
+    "H3": 4,
+    "W2": 2,
+    "H4": 2,
+    "H1": 1
+   },
+   "water": {
+    "bot": {},
+    "probe": {
+     "live": 4921,
+     "below_3m": 1405,
+     "basin": 1293,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 0,
+     "deaths": 149,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "W5": 2,
+     "B1": 2,
+     "H4": 2,
+     "back_W5": 1,
+     "back_H4": 1,
+     "back_B1": 1
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 155,
+    "repeat": 147,
+    "n": 147,
+    "quick": 10,
+    "los": 12,
+    "front": 11,
+    "guns": 5,
+    "median_tick": 102,
+    "frags": 149,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "PF8W",
+   "clients": 8,
+   "bots": 0,
+   "skill": 0,
+   "ticks": 12409,
+   "scores": [
+    20,
+    25,
+    19,
+    17,
+    21,
+    14,
+    15,
+    19
+   ],
+   "teams": [],
+   "boards": 1668,
+   "full_boards": 1641,
+   "rtt_n": 823,
+   "rtt_ms": 13.53,
+   "wire": {},
+   "deck": {},
+   "pickups": {
+    "W5": 3,
+    "B1": 3,
+    "W2": 4,
+    "H1": 1,
+    "W1": 2,
+    "B2": 4,
+    "H3": 2,
+    "W4": 1
+   },
+   "water": {
+    "bot": {},
+    "probe": {
+     "live": 5384,
+     "below_3m": 1487,
+     "basin": 1396,
+     "deep": 433,
+     "wet": 539,
+     "bridge": 0,
+     "deaths": 154,
+     "self": 2,
+     "current": 9,
+     "current_self": 2,
+     "W5": 3,
+     "B1": 3,
+     "back_B1": 2,
+     "back_W5": 2
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 159,
+    "repeat": 151,
+    "n": 149,
+    "quick": 8,
+    "los": 19,
+    "front": 16,
+    "guns": 9,
+    "median_tick": 168,
+    "frags": 152,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "PT8D",
+   "clients": 8,
+   "bots": 0,
+   "skill": 0,
+   "ticks": 41400,
+   "scores": [
+    2,
+    5,
+    4,
+    4,
+    3,
+    1,
+    1,
+    0
+   ],
+   "teams": [
+    10,
+    10
+   ],
+   "boards": 5532,
+   "full_boards": 5505,
+   "rtt_n": 2757,
+   "rtt_ms": 12.35,
+   "wire": {},
+   "deck": {},
+   "pickups": {
+    "W4": 1,
+    "W2": 1,
+    "H1": 1,
+    "B1": 3,
+    "W5": 1
+   },
+   "water": {
+    "bot": {},
+    "probe": {
+     "live": 21903,
+     "below_3m": 5679,
+     "basin": 5642,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 0,
+     "deaths": 20,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 3,
+     "back_B1": 2,
+     "W5": 1,
+     "back_W5": 1
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 28,
+    "repeat": 20,
+    "n": 20,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 2,
+    "median_tick": 5800.0,
+    "frags": 20,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "PT8W",
+   "clients": 8,
+   "bots": 0,
+   "skill": 0,
+   "ticks": 41400,
+   "scores": [
+    4,
+    2,
+    4,
+    3,
+    2,
+    3,
+    3,
+    5
+   ],
+   "teams": [
+    13,
+    13
+   ],
+   "boards": 5532,
+   "full_boards": 5505,
+   "rtt_n": 2759,
+   "rtt_ms": 12.84,
+   "wire": {},
+   "deck": {},
+   "pickups": {
+    "W1": 1,
+    "H2": 1,
+    "W2": 1,
+    "B1": 3,
+    "W4": 1,
+    "W5": 1,
+    "H1": 1,
+    "B3": 1
+   },
+   "water": {
+    "bot": {},
+    "probe": {
+     "live": 21775,
+     "below_3m": 1448,
+     "basin": 1358,
+     "deep": 279,
+     "wet": 389,
+     "bridge": 0,
+     "deaths": 36,
+     "self": 5,
+     "current": 7,
+     "current_self": 5,
+     "B1": 3,
+     "W5": 1,
+     "back_W5": 1,
+     "back_B1": 1
+    }
+   },
+   "escapes": {},
+   "lives": {
+    "all": 44,
+    "repeat": 36,
+    "n": 36,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 2,
+    "median_tick": 355.5,
+    "frags": 31,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "SF2D",
+   "clients": 0,
+   "bots": 2,
+   "skill": 3,
+   "ticks": 37678,
+   "scores": [
+    15,
+    16
+   ],
+   "teams": [],
+   "boards": 0,
+   "full_boards": 0,
+   "rtt_n": 0,
+   "rtt_ms": null,
+   "wire": {},
+   "deck": {
+    "frames": 455,
+    "holds": 0,
+    "all": 455,
+    "all_pit": 0,
+    "all_access": 455
+   },
+   "pickups": {
+    "B1": 20,
+    "W3": 12,
+    "W5": 19,
+    "H4": 28,
+    "W1": 12,
+    "M3": 14,
+    "W2": 8,
+    "B3": 8,
+    "H3": 9,
+    "H2": 3,
+    "W4": 3,
+    "B2": 3,
+    "M2": 1,
+    "H1": 1,
+    "M1": 1
+   },
+   "windows": [
+    4020,
+    3348
+   ],
+   "minimum_m": [
+    8.05,
+    11.16
+   ],
+   "water": {
+    "bot": {
+     "live": 4782,
+     "below_3m": 3264,
+     "basin": 3063,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 152,
+     "deaths": 31,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 20,
+     "W5": 19,
+     "H4": 28,
+     "M3": 14,
+     "back_H4": 10,
+     "back_B1": 8,
+     "back_W5": 7,
+     "back_M3": 4
+    },
+    "probe": {}
+   },
+   "escapes": {},
+   "lives": {
+    "all": 32,
+    "repeat": 30,
+    "n": 30,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 27,
+    "median_tick": 134,
+    "frags": 31,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "SF2W",
+   "clients": 0,
+   "bots": 2,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    16,
+    18
+   ],
+   "teams": [],
+   "boards": 0,
+   "full_boards": 0,
+   "rtt_n": 0,
+   "rtt_ms": null,
+   "wire": {},
+   "deck": {
+    "frames": 793,
+    "holds": 0,
+    "all": 793,
+    "all_pit": 0,
+    "all_access": 793
+   },
+   "pickups": {
+    "W4": 7,
+    "B2": 12,
+    "W3": 16,
+    "H1": 10,
+    "B1": 9,
+    "M3": 5,
+    "H4": 10,
+    "W1": 14,
+    "B3": 14,
+    "W2": 11,
+    "M2": 4,
+    "W5": 6,
+    "M1": 1,
+    "M4": 1,
+    "H3": 11,
+    "H2": 5
+   },
+   "windows": [
+    3671,
+    2922
+   ],
+   "minimum_m": [
+    7.33,
+    11.01
+   ],
+   "water": {
+    "bot": {
+     "live": 4528,
+     "below_3m": 1230,
+     "basin": 1106,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 316,
+     "deaths": 34,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 9,
+     "M3": 5,
+     "H4": 10,
+     "W5": 6,
+     "back_B1": 7,
+     "back_W5": 5,
+     "back_H4": 8,
+     "back_M3": 3
+    },
+    "probe": {}
+   },
+   "escapes": {
+    "rim": 8,
+    "starts": 11,
+    "redirect": 0,
+    "abab": 0,
+    "R1": 2,
+    "lip": 3,
+    "R2": 6
+   },
+   "lives": {
+    "all": 36,
+    "repeat": 34,
+    "n": 34,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 32,
+    "median_tick": 168.5,
+    "frags": 34,
+    "bridge": 2
+   }
+  },
+  {
+   "id": "ST2D",
+   "clients": 0,
+   "bots": 2,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    17,
+    21
+   ],
+   "teams": [
+    17,
+    21
+   ],
+   "boards": 0,
+   "full_boards": 0,
+   "rtt_n": 0,
+   "rtt_ms": null,
+   "wire": {},
+   "deck": {
+    "frames": 376,
+    "holds": 0,
+    "all": 376,
+    "all_pit": 0,
+    "all_access": 376
+   },
+   "pickups": {
+    "W1": 12,
+    "B1": 18,
+    "W5": 15,
+    "H3": 12,
+    "H2": 8,
+    "W3": 13,
+    "W4": 10,
+    "W2": 8,
+    "B3": 8,
+    "H4": 20,
+    "M3": 11,
+    "H1": 4,
+    "B2": 8,
+    "M2": 1,
+    "M4": 1
+   },
+   "windows": [
+    3581,
+    2751
+   ],
+   "minimum_m": [
+    8.09,
+    14.77
+   ],
+   "water": {
+    "bot": {
+     "live": 4496,
+     "below_3m": 2402,
+     "basin": 2203,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 147,
+     "deaths": 38,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 18,
+     "W5": 15,
+     "H4": 20,
+     "M3": 11,
+     "back_W5": 6,
+     "back_H4": 8,
+     "back_B1": 7,
+     "back_M3": 3
+    },
+    "probe": {}
+   },
+   "escapes": {},
+   "lives": {
+    "all": 40,
+    "repeat": 38,
+    "n": 37,
+    "quick": 1,
+    "los": 0,
+    "front": 0,
+    "guns": 34,
+    "median_tick": 243.0,
+    "frags": 38,
+    "bridge": 0
+   }
+  },
+  {
+   "id": "ST2W",
+   "clients": 0,
+   "bots": 2,
+   "skill": 3,
+   "ticks": 36322,
+   "scores": [
+    16,
+    17
+   ],
+   "teams": [
+    16,
+    17
+   ],
+   "boards": 0,
+   "full_boards": 0,
+   "rtt_n": 0,
+   "rtt_ms": null,
+   "wire": {},
+   "deck": {
+    "frames": 537,
+    "holds": 0,
+    "all": 537,
+    "all_pit": 0,
+    "all_access": 537
+   },
+   "pickups": {
+    "W1": 12,
+    "B3": 13,
+    "W2": 12,
+    "B1": 8,
+    "W5": 8,
+    "B2": 10,
+    "W3": 15,
+    "W4": 11,
+    "H1": 10,
+    "H3": 13,
+    "M2": 8,
+    "H2": 11,
+    "M1": 3,
+    "H4": 7,
+    "M3": 4,
+    "M4": 1
+   },
+   "windows": [
+    3776,
+    3077
+   ],
+   "minimum_m": [
+    8.55,
+    10.5
+   ],
+   "water": {
+    "bot": {
+     "live": 4586,
+     "below_3m": 1156,
+     "basin": 1060,
+     "deep": 60,
+     "wet": 78,
+     "bridge": 203,
+     "deaths": 33,
+     "self": 0,
+     "current": 1,
+     "current_self": 0,
+     "B1": 8,
+     "W5": 8,
+     "back_B1": 7,
+     "H4": 7,
+     "back_H4": 7,
+     "M3": 4,
+     "back_M3": 4,
+     "back_W5": 6
+    },
+    "probe": {}
+   },
+   "escapes": {
+    "rim": 10,
+    "starts": 12,
+    "redirect": 0,
+    "abab": 0,
+    "R2": 7,
+    "R1": 3,
+    "lip": 1,
+    "frag": 1
+   },
+   "lives": {
+    "all": 34,
+    "repeat": 32,
+    "n": 32,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 26,
+    "median_tick": 135.0,
+    "frags": 33,
+    "bridge": 1
+   }
+  },
+  {
+   "id": "SF4D",
+   "clients": 0,
+   "bots": 4,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    43,
+    29,
+    36,
+    40
+   ],
+   "teams": [],
+   "boards": 0,
+   "full_boards": 0,
+   "rtt_n": 0,
+   "rtt_ms": null,
+   "wire": {},
+   "deck": {
+    "frames": 1475,
+    "holds": 0,
+    "all": 1475,
+    "all_pit": 0,
+    "all_access": 1475
+   },
+   "pickups": {
+    "W4": 23,
+    "W2": 24,
+    "B3": 24,
+    "B1": 18,
+    "H4": 29,
+    "W5": 15,
+    "W1": 21,
+    "H3": 18,
+    "W3": 22,
+    "H1": 17,
+    "H2": 14,
+    "B2": 9,
+    "M3": 8,
+    "M2": 3
+   },
+   "windows": [
+    4962,
+    2436
+   ],
+   "minimum_m": [
+    8.04,
+    9.65
+   ],
+   "water": {
+    "bot": {
+     "live": 8421,
+     "below_3m": 3350,
+     "basin": 2968,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 506,
+     "deaths": 148,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 18,
+     "H4": 29,
+     "W5": 15,
+     "M3": 8,
+     "back_H4": 10,
+     "back_M3": 4,
+     "back_B1": 8,
+     "back_W5": 5
+    },
+    "probe": {}
+   },
+   "escapes": {},
+   "lives": {
+    "all": 151,
+    "repeat": 147,
+    "n": 146,
+    "quick": 3,
+    "los": 0,
+    "front": 0,
+    "guns": 86,
+    "median_tick": 166.5,
+    "frags": 148,
+    "bridge": 9
+   }
+  },
+  {
+   "id": "SF4W",
+   "clients": 0,
+   "bots": 4,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    29,
+    29,
+    44,
+    29
+   ],
+   "teams": [],
+   "boards": 0,
+   "full_boards": 0,
+   "rtt_n": 0,
+   "rtt_ms": null,
+   "wire": {},
+   "deck": {
+    "frames": 1503,
+    "holds": 0,
+    "all": 1503,
+    "all_pit": 0,
+    "all_access": 1503
+   },
+   "pickups": {
+    "W4": 24,
+    "B1": 9,
+    "W1": 22,
+    "W3": 23,
+    "W5": 4,
+    "H1": 22,
+    "H2": 17,
+    "B3": 26,
+    "W2": 26,
+    "H4": 11,
+    "B2": 14,
+    "M3": 3,
+    "M2": 5,
+    "H3": 19,
+    "M1": 5,
+    "M4": 2
+   },
+   "windows": [
+    5561,
+    3288
+   ],
+   "minimum_m": [
+    7.6,
+    13.39
+   ],
+   "water": {
+    "bot": {
+     "live": 8555,
+     "below_3m": 1239,
+     "basin": 1072,
+     "deep": 2,
+     "wet": 3,
+     "bridge": 532,
+     "deaths": 131,
+     "self": 0,
+     "current": 1,
+     "current_self": 0,
+     "B1": 9,
+     "W5": 4,
+     "H4": 11,
+     "M3": 3,
+     "back_B1": 7,
+     "back_H4": 9,
+     "back_M3": 2,
+     "back_W5": 2
+    },
+    "probe": {}
+   },
+   "escapes": {
+    "rim": 13,
+    "starts": 21,
+    "redirect": 0,
+    "abab": 0,
+    "R1": 9,
+    "R2": 4,
+    "lip": 4,
+    "frag": 4
+   },
+   "lives": {
+    "all": 134,
+    "repeat": 130,
+    "n": 129,
+    "quick": 6,
+    "los": 1,
+    "front": 1,
+    "guns": 84,
+    "median_tick": 303.5,
+    "frags": 131,
+    "bridge": 9
+   }
+  },
+  {
+   "id": "ST4D",
+   "clients": 0,
+   "bots": 4,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    31,
+    20,
+    20,
+    29
+   ],
+   "teams": [
+    51,
+    49
+   ],
+   "boards": 0,
+   "full_boards": 0,
+   "rtt_n": 0,
+   "rtt_ms": null,
+   "wire": {},
+   "deck": {
+    "frames": 1497,
+    "holds": 0,
+    "all": 1497,
+    "all_pit": 0,
+    "all_access": 1497
+   },
+   "pickups": {
+    "W4": 19,
+    "B2": 15,
+    "B1": 19,
+    "H4": 29,
+    "H1": 8,
+    "W3": 22,
+    "W1": 21,
+    "W5": 17,
+    "H3": 17,
+    "W2": 15,
+    "B3": 15,
+    "M3": 11,
+    "H2": 8,
+    "M4": 1,
+    "M2": 1
+   },
+   "windows": [
+    6435,
+    4421
+   ],
+   "minimum_m": [
+    6.87,
+    10.01
+   ],
+   "water": {
+    "bot": {
+     "live": 8807,
+     "below_3m": 4082,
+     "basin": 3713,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 579,
+     "deaths": 100,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 19,
+     "H4": 29,
+     "W5": 17,
+     "M3": 11,
+     "back_W5": 6,
+     "back_H4": 11,
+     "back_B1": 7,
+     "back_M3": 4
+    },
+    "probe": {}
+   },
+   "escapes": {},
+   "lives": {
+    "all": 102,
+    "repeat": 98,
+    "n": 97,
+    "quick": 1,
+    "los": 0,
+    "front": 0,
+    "guns": 71,
+    "median_tick": 265,
+    "frags": 100,
+    "bridge": 2
+   }
+  },
+  {
+   "id": "ST4W",
+   "clients": 0,
+   "bots": 4,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    24,
+    21,
+    20,
+    21
+   ],
+   "teams": [
+    44,
+    42
+   ],
+   "boards": 0,
+   "full_boards": 0,
+   "rtt_n": 0,
+   "rtt_ms": null,
+   "wire": {},
+   "deck": {
+    "frames": 1563,
+    "holds": 0,
+    "all": 1563,
+    "all_pit": 0,
+    "all_access": 1563
+   },
+   "pickups": {
+    "W4": 16,
+    "W1": 23,
+    "B3": 20,
+    "W2": 18,
+    "B1": 10,
+    "M2": 7,
+    "B2": 16,
+    "H4": 12,
+    "W5": 8,
+    "W3": 24,
+    "H3": 19,
+    "M3": 7,
+    "H1": 16,
+    "H2": 17,
+    "M1": 2
+   },
+   "windows": [
+    6812,
+    4935
+   ],
+   "minimum_m": [
+    7.58,
+    10.42
+   ],
+   "water": {
+    "bot": {
+     "live": 8918,
+     "below_3m": 1856,
+     "basin": 1681,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 679,
+     "deaths": 86,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 10,
+     "H4": 12,
+     "W5": 8,
+     "M3": 7,
+     "back_B1": 8,
+     "back_W5": 6,
+     "back_M3": 5,
+     "back_H4": 10
+    },
+    "probe": {}
+   },
+   "escapes": {
+    "rim": 24,
+    "starts": 26,
+    "redirect": 0,
+    "abab": 0,
+    "R1": 16,
+    "R2": 8,
+    "lip": 1,
+    "frag": 1
+   },
+   "lives": {
+    "all": 89,
+    "repeat": 85,
+    "n": 85,
+    "quick": 2,
+    "los": 0,
+    "front": 0,
+    "guns": 61,
+    "median_tick": 260,
+    "frags": 86,
+    "bridge": 8
+   }
+  },
+  {
+   "id": "SF7D",
+   "clients": 0,
+   "bots": 7,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    47,
+    62,
+    54,
+    55,
+    43,
+    60,
+    50
+   ],
+   "teams": [],
+   "boards": 0,
+   "full_boards": 0,
+   "rtt_n": 0,
+   "rtt_ms": null,
+   "wire": {},
+   "deck": {
+    "frames": 1125,
+    "holds": 0,
+    "all": 1125,
+    "all_pit": 0,
+    "all_access": 1125
+   },
+   "pickups": {
+    "W2": 27,
+    "W4": 28,
+    "W1": 25,
+    "B1": 18,
+    "B3": 27,
+    "H1": 19,
+    "W5": 18,
+    "B2": 20,
+    "H2": 17,
+    "W3": 23,
+    "H4": 28,
+    "M3": 5,
+    "H3": 25,
+    "M2": 1
+   },
+   "windows": [
+    5966,
+    1805
+   ],
+   "minimum_m": [
+    7.55,
+    10.22
+   ],
+   "water": {
+    "bot": {
+     "live": 13844,
+     "below_3m": 3500,
+     "basin": 3080,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 551,
+     "deaths": 371,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 18,
+     "W5": 18,
+     "H4": 28,
+     "M3": 5,
+     "back_H4": 10,
+     "back_B1": 6,
+     "back_W5": 7,
+     "back_M3": 1
+    },
+    "probe": {}
+   },
+   "escapes": {},
+   "lives": {
+    "all": 375,
+    "repeat": 368,
+    "n": 367,
+    "quick": 40,
+    "los": 19,
+    "front": 18,
+    "guns": 111,
+    "median_tick": 299,
+    "frags": 371,
+    "bridge": 10
+   }
+  },
+  {
+   "id": "SF7W",
+   "clients": 0,
+   "bots": 7,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    56,
+    54,
+    54,
+    62,
+    53,
+    60,
+    61
+   ],
+   "teams": [],
+   "boards": 0,
+   "full_boards": 0,
+   "rtt_n": 0,
+   "rtt_ms": null,
+   "wire": {},
+   "deck": {
+    "frames": 1422,
+    "holds": 0,
+    "all": 1422,
+    "all_pit": 0,
+    "all_access": 1422
+   },
+   "pickups": {
+    "W2": 27,
+    "W4": 28,
+    "B3": 28,
+    "B1": 10,
+    "W1": 25,
+    "B2": 21,
+    "H4": 12,
+    "W3": 22,
+    "H3": 25,
+    "H2": 18,
+    "H1": 21,
+    "W5": 6,
+    "M3": 3,
+    "M1": 2,
+    "M4": 1,
+    "M2": 4
+   },
+   "windows": [
+    5442,
+    1814
+   ],
+   "minimum_m": [
+    6.77,
+    10.55
+   ],
+   "water": {
+    "bot": {
+     "live": 13610,
+     "below_3m": 1654,
+     "basin": 1453,
+     "deep": 25,
+     "wet": 28,
+     "bridge": 684,
+     "deaths": 400,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 10,
+     "H4": 12,
+     "back_B1": 8,
+     "W5": 6,
+     "back_W5": 6,
+     "back_H4": 8,
+     "M3": 3,
+     "back_M3": 3
+    },
+    "probe": {}
+   },
+   "escapes": {
+    "rim": 19,
+    "starts": 29,
+    "redirect": 0,
+    "abab": 0,
+    "R1": 12,
+    "lip": 10,
+    "R2": 7
+   },
+   "lives": {
+    "all": 405,
+    "repeat": 398,
+    "n": 396,
+    "quick": 53,
+    "los": 44,
+    "front": 37,
+    "guns": 103,
+    "median_tick": 293,
+    "frags": 400,
+    "bridge": 16
+   }
+  },
+  {
+   "id": "ST7D",
+   "clients": 0,
+   "bots": 7,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    31,
+    37,
+    22,
+    43,
+    27,
+    20,
+    28
+   ],
+   "teams": [
+    108,
+    100
+   ],
+   "boards": 0,
+   "full_boards": 0,
+   "rtt_n": 0,
+   "rtt_ms": null,
+   "wire": {},
+   "deck": {
+    "frames": 1296,
+    "holds": 0,
+    "all": 1296,
+    "all_pit": 0,
+    "all_access": 1296
+   },
+   "pickups": {
+    "W4": 21,
+    "W1": 24,
+    "B3": 24,
+    "W2": 24,
+    "H1": 15,
+    "H3": 25,
+    "B1": 19,
+    "B2": 12,
+    "H4": 31,
+    "W5": 21,
+    "H2": 19,
+    "W3": 23,
+    "M3": 17,
+    "M2": 2,
+    "M1": 1
+   },
+   "windows": [
+    10193,
+    6250
+   ],
+   "minimum_m": [
+    7.63,
+    10.31
+   ],
+   "water": {
+    "bot": {
+     "live": 15137,
+     "below_3m": 5967,
+     "basin": 5317,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 573,
+     "deaths": 208,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 19,
+     "H4": 31,
+     "W5": 21,
+     "M3": 17,
+     "back_M3": 8,
+     "back_H4": 13,
+     "back_W5": 8,
+     "back_B1": 8
+    },
+    "probe": {}
+   },
+   "escapes": {},
+   "lives": {
+    "all": 214,
+    "repeat": 207,
+    "n": 206,
+    "quick": 4,
+    "los": 1,
+    "front": 1,
+    "guns": 99,
+    "median_tick": 261,
+    "frags": 208,
+    "bridge": 7
+   }
+  },
+  {
+   "id": "ST7W",
+   "clients": 0,
+   "bots": 7,
+   "skill": 3,
+   "ticks": 36000,
+   "scores": [
+    17,
+    21,
+    27,
+    26,
+    20,
+    26,
+    23
+   ],
+   "teams": [
+    87,
+    73
+   ],
+   "boards": 0,
+   "full_boards": 0,
+   "rtt_n": 0,
+   "rtt_ms": null,
+   "wire": {},
+   "deck": {
+    "frames": 2315,
+    "holds": 0,
+    "all": 2315,
+    "all_pit": 0,
+    "all_access": 2315
+   },
+   "pickups": {
+    "W2": 21,
+    "W4": 26,
+    "W1": 25,
+    "B3": 21,
+    "B1": 10,
+    "H4": 11,
+    "W3": 24,
+    "W5": 7,
+    "H2": 22,
+    "H3": 22,
+    "B2": 17,
+    "H1": 25,
+    "M3": 6,
+    "M2": 7,
+    "M1": 7,
+    "M4": 3
+   },
+   "windows": [
+    11635,
+    8534
+   ],
+   "minimum_m": [
+    6.11,
+    9.69
+   ],
+   "water": {
+    "bot": {
+     "live": 15522,
+     "below_3m": 2645,
+     "basin": 2304,
+     "deep": 31,
+     "wet": 48,
+     "bridge": 879,
+     "near_H4": 17,
+     "hurt_H4": 0,
+     "evacuate_H4": 17,
+     "hurt_evacuate_H4": 0,
+     "deaths": 160,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 10,
+     "H4": 11,
+     "W5": 7,
+     "M3": 6,
+     "back_B1": 8,
+     "back_H4": 8,
+     "back_W5": 5,
+     "back_M3": 5
+    },
+    "probe": {}
+   },
+   "escapes": {
+    "rim": 26,
+    "starts": 35,
+    "redirect": 0,
+    "abab": 0,
+    "R1": 14,
+    "R2": 12,
+    "lip": 6,
+    "receded": 1,
+    "frag": 2
+   },
+   "lives": {
+    "all": 166,
+    "repeat": 159,
+    "n": 159,
+    "quick": 1,
+    "los": 0,
+    "front": 0,
+    "guns": 86,
+    "median_tick": 390.0,
+    "frags": 160,
+    "bridge": 4
+   }
+  },
+  {
+   "id": "SF4W1",
+   "clients": 0,
+   "bots": 4,
+   "skill": 1,
+   "ticks": 36000,
+   "scores": [
+    16,
+    21,
+    23,
+    18
+   ],
+   "teams": [],
+   "boards": 0,
+   "full_boards": 0,
+   "rtt_n": 0,
+   "rtt_ms": null,
+   "wire": {},
+   "deck": {
+    "frames": 2092,
+    "holds": 0,
+    "all": 2092,
+    "all_pit": 0,
+    "all_access": 2092
+   },
+   "pickups": {
+    "W2": 19,
+    "B3": 21,
+    "W4": 20,
+    "W1": 22,
+    "H3": 14,
+    "B1": 10,
+    "H4": 13,
+    "H2": 19,
+    "W5": 11,
+    "W3": 23,
+    "B2": 16,
+    "M3": 9,
+    "M2": 7,
+    "M1": 7,
+    "H1": 14,
+    "M4": 4
+   },
+   "windows": [
+    7068,
+    5352
+   ],
+   "minimum_m": [
+    7.83,
+    12.74
+   ],
+   "water": {
+    "bot": {
+     "live": 8976,
+     "below_3m": 2152,
+     "basin": 1956,
+     "deep": 29,
+     "wet": 33,
+     "bridge": 759,
+     "near_H4": 8,
+     "hurt_H4": 0,
+     "evacuate_H4": 8,
+     "hurt_evacuate_H4": 0,
+     "deaths": 78,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 10,
+     "H4": 13,
+     "W5": 11,
+     "M3": 9,
+     "back_B1": 8,
+     "back_W5": 9,
+     "back_H4": 10,
+     "back_M3": 7
+    },
+    "probe": {}
+   },
+   "escapes": {
+    "rim": 15,
+    "starts": 16,
+    "redirect": 0,
+    "abab": 0,
+    "R1": 11,
+    "R2": 4,
+    "frag": 1
+   },
+   "lives": {
+    "all": 82,
+    "repeat": 78,
+    "n": 78,
+    "quick": 2,
+    "los": 0,
+    "front": 0,
+    "guns": 57,
+    "median_tick": 276,
+    "frags": 78,
+    "bridge": 3
+   }
+  },
+  {
+   "id": "SF4W5",
+   "clients": 0,
+   "bots": 4,
+   "skill": 5,
+   "ticks": 36000,
+   "scores": [
+    61,
+    63,
+    56,
+    50
+   ],
+   "teams": [],
+   "boards": 0,
+   "full_boards": 0,
+   "rtt_n": 0,
+   "rtt_ms": null,
+   "wire": {},
+   "deck": {
+    "frames": 1385,
+    "holds": 0,
+    "all": 1385,
+    "all_pit": 0,
+    "all_access": 1385
+   },
+   "pickups": {
+    "W4": 23,
+    "W2": 24,
+    "B3": 24,
+    "H1": 17,
+    "B1": 8,
+    "W3": 20,
+    "W5": 5,
+    "W1": 22,
+    "H3": 20,
+    "H4": 8,
+    "B2": 14,
+    "M3": 2,
+    "H2": 13,
+    "M2": 1,
+    "M1": 1
+   },
+   "windows": [
+    3134,
+    990
+   ],
+   "minimum_m": [
+    7.79,
+    12.17
+   ],
+   "water": {
+    "bot": {
+     "live": 7771,
+     "below_3m": 1004,
+     "basin": 909,
+     "deep": 40,
+     "wet": 41,
+     "bridge": 551,
+     "near_H4": 11,
+     "hurt_H4": 9,
+     "evacuate_H4": 11,
+     "hurt_evacuate_H4": 9,
+     "deaths": 230,
+     "self": 0,
+     "current": 1,
+     "current_self": 0,
+     "B1": 8,
+     "W5": 5,
+     "H4": 8,
+     "M3": 2,
+     "back_B1": 7,
+     "back_H4": 6,
+     "back_M3": 1,
+     "back_W5": 4
+    },
+    "probe": {}
+   },
+   "escapes": {
+    "lip": 2,
+    "starts": 13,
+    "redirect": 0,
+    "abab": 0,
+    "rim": 7,
+    "R1": 4,
+    "R2": 3,
+    "frag": 4
+   },
+   "lives": {
+    "all": 232,
+    "repeat": 228,
+    "n": 228,
+    "quick": 35,
+    "los": 2,
+    "front": 2,
+    "guns": 87,
+    "median_tick": 180,
+    "frags": 230,
+    "bridge": 9
+   }
+  },
+  {
+   "id": "RF8W",
+   "clients": 4,
+   "bots": 4,
+   "skill": 3,
+   "ticks": 10693,
+   "scores": [
+    9,
+    16,
+    16,
+    12,
+    23,
+    25,
+    15,
+    15
+   ],
+   "teams": [],
+   "boards": 701,
+   "full_boards": 673,
+   "rtt_n": 346,
+   "rtt_ms": 13.74,
+   "wire": {},
+   "deck": {
+    "frames": 386,
+    "holds": 0,
+    "all": 386,
+    "all_pit": 0,
+    "all_access": 386
+   },
+   "pickups": {
+    "W2": 7,
+    "W4": 7,
+    "B3": 7,
+    "B1": 4,
+    "H4": 3,
+    "W5": 3,
+    "W1": 5,
+    "H3": 7,
+    "B2": 5,
+    "H1": 6,
+    "W3": 5,
+    "H2": 4,
+    "M4": 1
+   },
+   "windows": [
+    854,
+    208
+   ],
+   "minimum_m": [
+    8.28,
+    9.76
+   ],
+   "water": {
+    "bot": {
+     "live": 2311,
+     "below_3m": 362,
+     "basin": 296,
+     "deep": 24,
+     "wet": 27,
+     "bridge": 154,
+     "deaths": 68,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 3,
+     "H4": 3,
+     "W5": 2,
+     "back_B1": 2,
+     "back_H4": 1
+    },
+    "probe": {
+     "live": 2261,
+     "below_3m": 592,
+     "basin": 512,
+     "deep": 72,
+     "wet": 91,
+     "bridge": 0,
+     "deaths": 65,
+     "self": 1,
+     "current": 4,
+     "current_self": 1,
+     "B1": 1,
+     "W5": 1,
+     "back_W5": 1
+    }
+   },
+   "escapes": {
+    "rim": 4,
+    "starts": 10,
+    "redirect": 0,
+    "abab": 0,
+    "R1": 2,
+    "lip": 5,
+    "R2": 2,
+    "frag": 1
+   },
+   "lives": {
+    "all": 138,
+    "repeat": 130,
+    "n": 128,
+    "quick": 13,
+    "los": 19,
+    "front": 15,
+    "guns": 22,
+    "median_tick": 127.0,
+    "frags": 132,
+    "bridge": 2
+   }
+  },
+  {
+   "id": "RT8W",
+   "clients": 4,
+   "bots": 4,
+   "skill": 3,
+   "ticks": 14794,
+   "scores": [
+    6,
+    0,
+    4,
+    12,
+    12,
+    16,
+    11,
+    7
+   ],
+   "teams": [
+    33,
+    35
+   ],
+   "boards": 966,
+   "full_boards": 929,
+   "rtt_n": 478,
+   "rtt_ms": 105.42,
+   "wire": {
+    "total": 208575,
+    "lost": 2086,
+    "dup": 1893,
+    "late": 2910,
+    "delay_ms": 46.35,
+    "max_bytes": [
+     144,
+     1160,
+     328,
+     276,
+     32
+    ]
+   },
+   "deck": {
+    "frames": 438,
+    "holds": 0,
+    "all": 438,
+    "all_pit": 0,
+    "all_access": 438
+   },
+   "pickups": {
+    "W2": 11,
+    "W1": 9,
+    "B3": 11,
+    "W4": 9,
+    "M4": 2,
+    "W3": 9,
+    "B1": 4,
+    "H4": 7,
+    "H1": 8,
+    "H2": 4,
+    "W5": 3,
+    "M3": 4,
+    "H3": 7,
+    "B2": 6,
+    "M2": 4
+   },
+   "windows": [
+    2494,
+    1664
+   ],
+   "minimum_m": [
+    8.19,
+    12.32
+   ],
+   "water": {
+    "bot": {
+     "live": 3587,
+     "below_3m": 740,
+     "basin": 659,
+     "deep": 0,
+     "wet": 0,
+     "bridge": 206,
+     "deaths": 45,
+     "self": 0,
+     "current": 0,
+     "current_self": 0,
+     "B1": 4,
+     "H4": 4,
+     "W5": 3,
+     "M3": 4,
+     "back_M3": 2,
+     "back_B1": 2,
+     "back_W5": 2,
+     "back_H4": 1
+    },
+    "probe": {
+     "live": 3642,
+     "below_3m": 653,
+     "basin": 615,
+     "deep": 197,
+     "wet": 280,
+     "bridge": 0,
+     "deaths": 25,
+     "self": 1,
+     "current": 5,
+     "current_self": 1,
+     "H4": 3,
+     "back_H4": 3
+    }
+   },
+   "escapes": {
+    "rim": 8,
+    "starts": 8,
+    "redirect": 0,
+    "abab": 0,
+    "R1": 2,
+    "R2": 6
+   },
+   "lives": {
+    "all": 75,
+    "repeat": 67,
+    "n": 66,
+    "quick": 0,
+    "los": 0,
+    "front": 0,
+    "guns": 26,
+    "median_tick": 397.5,
+    "frags": 69,
+    "bridge": 2
+   }
+  }
+ ]
+}

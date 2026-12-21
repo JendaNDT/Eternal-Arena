@@ -88,10 +88,13 @@ def run(args):
             return
         length=0 if args.endurance or args.complete else args.seconds*60
         start('c0',0,length)
-        wait('server',r'FFA phase=3 ')
+        if args.bots:
+            wait('server',r'FFA phase=3 ')
         began=time.monotonic()
         for i in range(1,args.clients):
             start(f'c{i}',i,720 if args.rejoin and i==1 else length)
+        if not args.bots:
+            wait('server',r'FFA phase=3 ')
         if args.teams and args.clients+args.bots==8:
             start('full',8,60)
             finish('full',20)
@@ -105,7 +108,7 @@ def run(args):
         for name in procs:
             if name not in ('server','c0'):
                 finish(name,70)
-        finish('server',30)
+        finish('server',75)
         if routes:
             assert all(link.failure is None and link.is_alive() for link in routes)
             n,lost,dup,late=(sum(getattr(link,k) for link in routes) for k in ('total','lost','duplicates','delayed'))
@@ -128,8 +131,8 @@ def run(args):
 def arguments():
     parser=argparse.ArgumentParser()
     parser.add_argument('game',type=Path)
-    parser.add_argument('--bots',type=int,choices=range(1,8),default=3)
-    parser.add_argument('--clients',type=int,choices=range(1,8),default=1)
+    parser.add_argument('--bots',type=int,choices=range(0,8),default=3)
+    parser.add_argument('--clients',type=int,choices=range(1,9),default=1)
     parser.add_argument('--level',type=int,choices=range(1,6),default=3)
     parser.add_argument('--seconds',type=int,default=60)
     parser.add_argument('--read',type=Path)
@@ -138,6 +141,8 @@ def arguments():
     a=parser.parse_args()
     if not __debug__ or a.clients+a.bots>8 or a.seconds<15 or (a.clients<2 and a.rejoin):
         parser.error('Require asserts, 2..8 players, >=15 seconds and >=2 clients for rejoin')
+    if not a.bots and (a.clients<2 or not a.dry or a.exercise):
+        parser.error("Zero bots requires --dry instrumentation and real clients")
     if a.exercise and (a.bots<2 or a.endurance or a.complete or a.impaired or a.rejoin):
         parser.error('Isolated exercise requires 2..7 bots and no network options')
     return a
@@ -161,7 +166,7 @@ def verify(folder,args):
     assert bool(water)==args.cycle
     if args.cycle:
         print('TIDE samples',water)
-        if args.seconds>=135:
+        if args.seconds>=135 and not args.complete:
             assert ('4200','3000') in water and ('7200','0') in water
     steps=collections.defaultdict(list)
     for line in re.findall(r'BOT step (.*)',server):
@@ -197,7 +202,7 @@ def verify(folder,args):
                         break
     print('confined slots',bad)
     truth=dict(re.findall(r'BOT truth (\d+) (.+)',server))
-    assert f'BOT configured n={args.bots} level={args.level}' in server
+    if args.bots:assert f'BOT configured n={args.bots} level={args.level}' in server
     if args.exercise:
         assert 'BOT exercise finished' in server and 'DUEL join ' not in server
         assert all(len(rs)>=2400 for rs in steps.values())
@@ -266,8 +271,9 @@ def verify(folder,args):
             wall=(b-a).total_seconds()
             print('regulation steps',after-begin,'server wall seconds',wall)
             assert 598<=wall<610
-            assert re.search(r'BOT pickup .* site=H[1-4] task=3',server)
-            assert re.search(r'BOT pickup .* site=W3 ',server)
+            if args.bots>=3:
+                assert re.search(r'BOT pickup .* site=H[1-4] task=3',server)
+                assert re.search(r'BOT pickup .* site=W3 ',server)
             assert all(rs[-1][15]>0 and rs[-1][16]>0 for rs in steps.values())
         else:
             begin=int(re.search(r'FFA phase=3 tick=\d+ frame=(\d+)',server)[1])

@@ -1,4 +1,4 @@
-ETERNAL ARENA   /   PŘÍLIV 0.7 B
+ETERNAL ARENA   /   PŘÍLIV 0.7 C
 Windows  •  Týmový souboj a každý proti všem pro 2–8 hráčů
 
 Spusť EternalArena.exe. Výchozí volbou Spustit zápas začneš se třemi
@@ -31,6 +31,12 @@ Domácí LAN, zadají svou IPv4, IPv4 hostitele a 12 číslic. Používejte
 stejnou verzi v důvěryhodné soukromé síti se shodnými prvními třemi
 čísly IPv4 a průchozím UDP 28742. Zápis lze vymazat klávesou Delete.
 Na jednom PC zvol v druhém okně Připojit se a Na tomto PC.
+
+Boti a únik
+V Cyklu hlídají boti čas potřebný na cestu tam i zpět. Po výstraze
+dají přednost úniku před bojem i léčbou. Po odlivu se vracejí pro
+výbavu. Zkus sedm botů a sleduj při siréně obě rampy z horní lávky.
+K porovnání zvol Sucho. Pohyb hráče i postih za vodu jsou stejné.
 
 Volitelné spouštěče pro režim každý proti všem
 Boti.cmd       Jedno okno, ty a 3 boti na obtížnosti 3 z 5.
@@ -93,7 +99,7 @@ Hra po LAN přes volitelný spouštěč
 Na každém PC potřebuješ stejnou celou složku Windows. Spusť LAN.cmd.
 První hráč vybere 1 a zadá místní IPv4. Enter ponechá hru bez botů.
 Může také přidat 1–6 botů a zvolit jejich úroveň. Ostatním sdělí
-adresu a kód. Používejte stejnou verzi 0.7 B, dohromady nejvýš 8 hráčů.
+adresu a kód. Používejte stejnou verzi 0.7 C, dohromady nejvýš 8 hráčů.
 Každý další vybere 2 a zadá vlastní IPv4, IPv4 hostitele a dvanáctimístný kód.
 Používej jen důvěryhodnou privátní síť se shodnými prvními třemi čísly
 adres a už povoleným UDP 28742. Přenos je nešifrovaný. Spouštěče

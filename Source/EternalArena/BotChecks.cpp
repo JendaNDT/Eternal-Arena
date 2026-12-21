@@ -56,6 +56,31 @@ bool FBotLayers::RunTest(const FString&)
     Seen.Tick=180; Mind.Exit=FVector(-800,0,0);
     auto Escape=Mind.Decide(Map,Skill,Body,Seen);
     TestTrue(TEXT("Stalled -> retreat via alternate heading"),Escape.Task==ETask::Escape && Escape.Move.X<-.9);
+    // A public warning overrides both attack and healing. A stalled approach
+    // must not keep selecting the same entrance. No actor, ticks or animation.
+    FBasin Basin;
+    FObservation O;
+    O.Water=&Basin; O.Step=3300; O.Phase=int(EWater::Alarm); O.Tick=1200;
+    O.Feet=FVector::ZeroVector; O.Emergency=true; O.Visible=Seen.Visible;
+    Map.Nodes.SetNum(4); Map.Run=800; Map.Acceleration=3200; Map.Switch=1; Map.Clearance=80;
+    Map.Nodes[0].Feet=FVector(100,0,0); Map.Nodes[1].Feet=FVector(250,0,0);
+    Map.Nodes[2].Feet=FVector(1300,0,400); Map.Nodes[3].Feet=FVector(1450,0,400);
+    Map.Mouth[0]={0,2,.75,.45}; Map.Mouth[1]={1,3,.75,.45};
+    for (int I=0;I<2;++I) for (int J=0;J<2;++J)
+    {
+        Map.Nodes[I].Next[J]=I==J?J+2:J;
+        Map.Nodes[I].Remaining[J]=1265+150*FMath::Abs(I-J);
+    }
+    O.Connect.Add(0); O.Connect.Add(1);
+    FBotBrain Test;
+    const auto Warning=Test.Decide(Map,Skill,Body,O);
+    TestTrue(TEXT("Warning over healing"),Warning.Task==ETask::Evacuate && !Warning.Shoot && Test.Door==0);
+    O.Tick+=Map.Recover;
+    Test.Decide(Map,Skill,Body,O);
+    TestTrue(TEXT("First stall changes approach"),Test.Path[Test.Index].To==1);
+    O.Tick+=Map.Recover;
+    Test.Decide(Map,Skill,Body,O);
+    TestTrue(TEXT("Second stall changes ramp"),Test.Door==1 && Test.Recoveries==2);
     return true;
 }
 #endif

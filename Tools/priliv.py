@@ -186,10 +186,12 @@ def build(data, m):
 
 
 def dry_hash(path):
-    """Match the byte reference from 0.7 A, excluding only the new flat rules block."""
+    """Match the byte reference from 0.7 A, excluding the two separate flood metadata blocks."""
     raw=path.read_bytes()
     if path.name=='Priliv.json':
         raw=re.sub(rb'^  "tide_cycle": \{[^{}]+\},\n',b'',raw,count=1,flags=re.M)
+    if path.name=='Priliv.nav.json' and b',\n  "flood":' in raw:
+        raw=raw.split(b',\n  "flood":',1)[0]+b'\n}\n'
     return hashlib.sha256(raw).hexdigest()
 
 

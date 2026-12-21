@@ -289,6 +289,7 @@ private:
     bool TideTest=false, TideDriver=false;
     int TideSeat=0;
     void CheckTide();
+    void CheckEscapes();
     void TideFixture();
     void DriveTide(FIntent& Intent);
     void SurveyTide();

@@ -23,6 +23,33 @@ class BotChecks(unittest.TestCase):
             self.assertGreater(a[2],b[2])
             self.assertNotIn(i,actual['run'][j])
 
+    def test_flood(self):
+        data=navigation.graph()
+        info=data['flood']
+        nodes=data['nodes']
+        low={row[0]:row[1:] for row in info['floor']}
+        self.assertEqual((len(low),len(nodes)-len(low),info['wet_runs']),(48,138,414))
+        for gate,(lip,top,wet,deep) in enumerate(info['exits']):
+            self.assertEqual((wet,deep),(.75,.45))
+            for origin in low:
+                seen=set()
+                node=origin
+                while node!=top:
+                    self.assertNotIn(node,seen)
+                    seen.add(node)
+                    dest=low[node][2*gate]
+                    if node!=lip:
+                        self.assertIn(dest,data['run'][node])
+                        self.assertLess(low[dest][2*gate+1],low[node][2*gate+1])
+                    else:
+                        self.assertEqual(dest,top)
+                    node=dest
+        for a,b,wet,deep in info['drops']:
+            self.assertNotIn(a,low)
+            self.assertIn(b,low)
+            self.assertLess(wet,deep)
+        self.assertAlmostEqual(max(min(row[1],row[3]) for row in low.values()),41.82,places=2)
+
     def test_skill(self):
         profiles=json.loads((ROOT/'Design/Bots.json').read_text(encoding='utf-8'))['profiles']
         self.assertEqual(len(profiles),5)
@@ -49,7 +76,7 @@ class BotChecks(unittest.TestCase):
 
     def test_layer_boundaries(self):
         source=ROOT/'Source/EternalArena'
-        for name in ('BotPlan.cpp','BotInput.cpp','BotServer.cpp'):
+        for name in ('BotPlan.cpp','BotFlood.cpp','BotInput.cpp','BotServer.cpp'):
             text=(source/name).read_text(encoding='utf-8')
             for forbidden in ('AvatarMotion','DrawPlayer','SetActorLocation','ProceduralMesh','GetViewport'):
                 self.assertNotIn(forbidden,text)

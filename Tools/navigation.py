@@ -1,9 +1,80 @@
 """Bake and verify Priliv's directed travel graph in map metres. No editor required."""
 from math import ceil, dist, hypot
 import json
+from heapq import heappush, heappop
 from priliv import load, solids, ROOT
 
 OUT = ROOT / 'Design/Priliv.nav.json'
+
+
+def flood(level,movement,nodes,walk,ramps,falls):
+    """Clip supported links against the basin. Drop times start at the lip."""
+    c=level['tide_cycle']
+    top,deep=c['height_m'],c['height_m']-c['deep_m']
+    regions=[level['arena']['pit_xyxy']]
+    for key in ('R1','R2'):
+        r=level['ramps'][key]
+        x,y,_=r['low']
+        u,v,_=r['high']
+        w=r['width']/2
+        regions.append([min(x,u),y-w,max(x,u),y+w])
+
+    def inside(p):
+        x,y,z=p
+        return z<top and any(a<=x<=u and b<=y<=v for a,b,u,v in regions)
+
+    floor=[i for i,p in enumerate(nodes) if inside(p)]
+    # Every supported horizontal edge is either wholly low or wholly dry.
+    wet=0
+    for i,edges in enumerate(walk):
+        for j in edges:
+            for n in range(21):
+                p=[a+(b-a)*n/20 for a,b in zip(nodes[i],nodes[j])]
+                assert inside(p)==(i in floor), (i,j)
+            wet+=i in floor
+    exits=[]
+    for a,b in ramps:
+        if a not in floor:
+            assert nodes[a][2]>=top
+            continue
+        z=nodes[a][2]
+        dz=nodes[b][2]-z
+        assert dz>0 and z<deep<top<nodes[b][2]
+        exits.append([a,b,(top-z)/dz,(deep-z)/dz])
+    # Mark commitment at takeoff and both crossing times for a free fall.
+    drops=[]
+    g=movement['air']['gravity']
+    for (a,b),name in zip(falls,('D1','D2','D3')):
+        z=level['drops'][name]['edge'][2]
+        if b in floor:
+            drops.append([a,b,*[round((2*(z-h)/g)**.5,6) for h in (top,deep)]])
+    paths=[]
+    for a,b,_,_ in exits:
+        best={a:(dist(nodes[a],nodes[b]),b)}
+        todo=[(best[a][0],a)]
+        while todo:
+            cost,i=heappop(todo)
+            if cost!=best[i][0]:continue
+            for j in walk[i]:
+                new=cost+dist(nodes[i],nodes[j])
+                if j not in best or new<best[j][0]:
+                    best[j]=(new,i)
+                    heappush(todo,(new,j))
+        assert set(best)==set(floor)
+        paths.append(best)
+    assert len(exits)==2 and len(drops)==len(falls)
+    safe=set(range(len(nodes)))-set(floor)
+    seen=set()
+    todo=[min(safe)]
+    while todo:
+        i=todo.pop()
+        if i in seen:continue
+        seen.add(i)
+        todo.extend(walk[i])
+        todo.extend(v for a,b in ramps for u,v in ((a,b),(b,a)) if u==i and v in safe)
+    assert seen==safe
+    return dict(wet_runs=wet,exits=exits,drops=drops,
+                floor=[[i,*[x for p in paths for x in (p[i][1],round(p[i][0],6))]] for i in floor])
 
 
 def graph():
@@ -91,7 +162,8 @@ def graph():
                 todo.extend(links[u] if direction==1 else [i for i,l in enumerate(links) if u in l])
         assert len(seen)==len(nodes), [(i,p) for i,p in enumerate(nodes) if i not in seen]
     return dict(schema=1,map=level['id'],frame='east, south, feet up (m)',sites=sites,starts=starts,
-                nodes=nodes,run=walk,ramp=ramps,drop=falls)
+                nodes=nodes,run=walk,ramp=ramps,drop=falls,
+                flood=flood(level,movement,nodes,walk,ramps,falls))
 
 
 def encode(data):
@@ -101,11 +173,13 @@ def encode(data):
         value = json.dumps(v)
         if k in ('nodes','run'):
             value = '[\n    '+',\n    '.join(map(json.dumps,v))+'\n  ]'
+        if k=='flood':
+            value=json.dumps({n:v[n] for n in v if n!='floor'})[:-1]+',\n    "floor": [\n      '+',\n      '.join(map(json.dumps,v['floor']))+'\n    ]\n  }'
         fields.append('  '+json.dumps(k)+': '+value)
     return '{\n'+',\n'.join(fields)+'\n}\n'
 
 
 if __name__ == '__main__':
     data=graph()
-    OUT.write_text(encode(data),encoding='utf-8')
+    OUT.write_text(encode(data),encoding='utf-8',newline='\n')
     print(len(data['nodes']),'nodes,',sum(map(len,data['run'])),'directed runs')

@@ -194,7 +194,7 @@ void FDuel::Decode(const uint8* Data,int Size)
     if (H.Nonce!=Out.Nonce || !H.Session || H.Slot>=Seats || Refused) return;
     auto Incompatible=[this]()
     {
-        Status=TEXT("Jiná verze hry nebo pravidel. Použij stejnou sestavu 0.7 B.");
+        Status=TEXT("Jiná verze hry nebo pravidel. Použij stejnou sestavu 0.7 C.");
         Refused=true;
         UE_LOG(LogTemp,Display,TEXT("TIDE incompatible"));
     };

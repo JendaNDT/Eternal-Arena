@@ -195,6 +195,10 @@ FDuel::FDuel(ARunner& In,const FSession* Options) : R(In)
     }
 #endif
     if (Server) ConfigureBots(Options);
+#if !UE_BUILD_SHIPPING
+    if (DryMetrics && !Bots && FParse::Param(Args,TEXT("BotEndurance")))
+        Rules.Frags=State.Goal=1000;
+#endif
     Open=true;
 #if !UE_BUILD_SHIPPING
     if (Probe && !Server && !Lab && FParse::Value(Args,TEXT("BotProbe="),ProbeLength))
@@ -461,6 +465,9 @@ void FDuel::HostFrame()
         FloodDamage();
         Supplies(Before);
         if (Bots && Bots->Trace) TraceBots();
+#if !UE_BUILD_SHIPPING
+        else if (DryMetrics && !Bots) TraceBots();
+#endif
         if (!Legacy()) EndStep();
         if (!State.Frozen()) for (int I=0;I<Seats;++I)
         {
@@ -471,7 +478,7 @@ void FDuel::HostFrame()
         if (History.Num()>17) History.RemoveAt(0,1,EAllowShrinking::No);
     }
 #if !UE_BUILD_SHIPPING
-    if (Bots && Bots->Trace && State.Cycle && Fighting() && State.ActiveSteps%600==0)
+    if (((Bots && Bots->Trace) || DryMetrics) && State.Cycle && Fighting() && State.ActiveSteps%600==0)
         UE_LOG(LogTemp,Display,TEXT("BOT water n=%u level=%d"),State.ActiveSteps,Basin.Level(State.ActiveSteps));
     if (TideTest && Fighting())
         for (int I=0;I<Seats;++I) if (Peers[I].Confirmed && !State.P[I].Bot) TraceTide(State,I);
@@ -658,6 +665,13 @@ void FDuel::Tick(float Dt)
 #endif
     if (!Open || !Socket || !Host) return;
 #if !UE_BUILD_SHIPPING
+    if (Server && TideTest && Bots && State.Cycle && FParse::Param(FCommandLine::Get(),TEXT("EscapeChecks")))
+    {
+        Open=false;
+        CheckEscapes();
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
     if (Server && TideTest && FParse::Param(FCommandLine::Get(),TEXT("TideChecks")))
     {
         Open=false;

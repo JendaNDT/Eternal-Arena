@@ -9,6 +9,7 @@
   "retreat_hp": 52,
   "avoid_m": 5,
   "recover_s": 1.25,
+  "flood": {"reserve_s":1.5, "switch_s":1, "task_s":0.35, "safety_m":0.8},
   "profiles": [
     {"reaction_s":0.65, "error_deg":6.2, "turn_dps":185, "aggression":0.23, "timer_s":0, "lead":0.12},
     {"reaction_s":0.46, "error_deg":4.3, "turn_dps":235, "aggression":0.39, "timer_s":0, "lead":0.31},

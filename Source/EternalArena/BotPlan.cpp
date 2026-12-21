@@ -18,6 +18,21 @@ double Value(int Type,const FPlayer& P)
 }
 }
 
+// Seconds from the current step. Ingress includes the return journey.
+// A level can rise between reaching the objective and leaving via the ramp.
+static double Traverse(const FBotCourse& M,const FObservation& S,double Start,double Distance)
+{
+    const double UntilWet=FMath::Max(0.,(S.Water->Boundary[1]-S.Water->Step(S.Step))/60.-Start);
+    const double Dry=FMath::Min(Distance,UntilWet*M.Run);
+    return Start+Dry/M.Run+(Distance-Dry)/S.Water->Run;
+}
+
+static double Turn(const FSkill& Skill,double Yaw,FVector Offset)
+{
+    // A bot can strafe while turning. Charge a conservative full turn on entry.
+    return FMath::Abs(FRotator::NormalizeAxis(Offset.Rotation().Yaw-Yaw))/Skill.TurnRate;
+}
+
 // Dijkstra on directed actions. Risk affects route cost, never the physical step.
 void FBotBrain::Plan(const FBotCourse& Map,const FSkill& Skill,const FPlayer& Self,const FObservation& S)
 {
@@ -28,6 +43,15 @@ void FBotBrain::Plan(const FBotCourse& Map,const FSkill& Skill,const FPlayer& Se
     TBitArray<> Closed(false,Count);
     Cost.Init(1.e12,Count); Parent.Init(-1,Count); Mode.Init(ETravel::Run,Count);
     Cost[S.Anchor]=0;
+    TArray<double> Arrival;
+    const bool TideAware=S.Water!=nullptr;
+    if (TideAware)
+    {
+        Arrival.Init(0.,Count);
+        const FVector Join=Map.Nodes[S.Anchor].Feet-S.Feet;
+        Arrival[S.Anchor]=Join.Size()/Map.Run+(Map.Run-FMath::Min(Self.Speed.Size2D(),Map.Run))/Map.Acceleration+
+            (Join.Size2D()>Map.Arrival?Turn(Skill,Self.Yaw,Join):0.);
+    }
     const bool Enemy=Last.Id>=0 && S.Tick<Forget;
     const bool Flee=Self.HP<=Map.LowHealth;
     for (int Step=0;Step<Count;++Step)
@@ -44,6 +68,24 @@ void FBotBrain::Plan(const FBotCourse& Map,const FSkill& Skill,const FPlayer& Se
             if (Enemy && Flee && FVector::Dist(Map.Nodes[V].Feet,Last.Center)<Map.Avoid) Risk+=1200;
             const double NewCost=Cost[U]+Link.Cost+Risk;
             if (NewCost>=Cost[V]) continue;
+            if (TideAware)
+            {
+                const auto& Dest=Map.Nodes[V];
+                if (Dest.Low() && S.Closed()) continue;
+                const auto Leg=Dest.Feet-Map.Nodes[U].Feet;
+                const double Face=Parent[U]<0?Self.Yaw:(Map.Nodes[U].Feet-Map.Nodes[Parent[U]].Feet).Rotation().Yaw;
+                double T=Arrival[U]+Turn(Skill,Face,Leg)*(Parent[U]<0?1.:.28);
+                if (Dest.Low())
+                {
+                    T=Traverse(Map,S,T,Link.Cost);
+                    if (Link.Via==ETravel::Drop) T+=.3;
+                    const double Back=FMath::Min(Dest.Remaining[0],Dest.Remaining[1]);
+                    const double Safe=Traverse(Map,S,T+Map.Dwell+180./Skill.TurnRate,Back)+Map.Reserve;
+                    if (T*60>=S.Water->Boundary[0]-S.Water->Step(S.Step) || Safe*60>=S.Deadline) continue;
+                }
+                else T+=Link.Cost/Map.Run;
+                Arrival[V]=T;
+            }
             Cost[V]=NewCost; Parent[V]=U; Mode[V]=Link.Via;
         }
     }
@@ -79,7 +121,10 @@ void FBotBrain::Plan(const FBotCourse& Map,const FSkill& Skill,const FPlayer& Se
         Offer(Reward+Dice.FRandRange(0,5)-Metres*.77+(Heal?54:0)+(Wait>0?7:0),
               Heal?ETask::Retreat:ETask::Loot);
     }
-    if (Target==Goal && Path.IsValidIndex(Index) && AvoidNode<0 && S.Tick>=EscapeUntil)
+    const bool Expiring=TideAware && S.Water->Step(S.Step)>S.Water->Boundary[0]-900 && !S.Closed();
+    const bool Returning=Expiring && Path.ContainsByPredicate([&](const FLink& Link)
+        {return Map.Nodes[Link.To].Low();});
+    if (Target==Goal && !Returning && Path.IsValidIndex(Index) && AvoidNode<0 && S.Tick>=EscapeUntil)
     {
         Task=Next; PlanAt=S.Tick+Map.Think;
         return;
@@ -95,6 +140,14 @@ void FBotBrain::Plan(const FBotCourse& Map,const FSkill& Skill,const FPlayer& Se
 FAction FBotBrain::Decide(const FBotCourse& Map,const FSkill& Skill,const FPlayer& P,const FObservation& S)
 {
     const uint32 Now=S.Tick;
+    if (S.Emergency) return Evacuate(Map,Skill,P,S);
+    if (Evacuating || Phase!=S.Phase)
+    {
+        Evacuating=false; Door=-1; RampExit=-1; Failed=0; LastNode=-1;
+        Goal=Index=AvoidNode=-1; PlanAt=EscapeUntil=0; Phase=S.Phase;
+        CheckAt=Now+Map.Recover; LongAt=Now+Map.Recover*3;
+        Progress=Now; Check=LongCheck=S.Feet; Best=1.e8;
+    }
     if (S.Visible.Id>=0)
     {
         if (Last.Id!=S.Visible.Id || Last.Life!=S.Visible.Life || Now>=Forget)
@@ -118,6 +171,7 @@ FAction FBotBrain::Decide(const FBotCourse& Map,const FSkill& Skill,const FPlaye
             const double Gap=FMath::PointDistToSegment(S.Feet,A,B);
             if (Gap>=Nearby) continue;
             Nearby=Gap;
+            if (S.Closed() && Map.Nodes[Pair.X].Low()) { RampExit=Pair.Y; continue; }
             RampExit=(P.Speed|(B-A))>=0?Pair.Y:Pair.X;
             if (Path.IsValidIndex(Index) && Path[Index].Via==ETravel::Ramp &&
                 (Path[Index].To==Pair.X || Path[Index].To==Pair.Y)) RampExit=Path[Index].To;
@@ -192,6 +246,18 @@ FAction FBotBrain::Decide(const FBotCourse& Map,const FSkill& Skill,const FPlaye
         Dir+=FVector(-Dir.Y,Dir.X,0)*Side*.49;
         A.Task=ETask::Evade;
     }
+    if (S.SafeMask!=255 && S.SafeMask && A.Travel==ETravel::Run)
+    {
+        double Merit=-2;
+        FVector Safe=Dir;
+        for (int K=0;K<8;++K) if (S.SafeMask&(1<<K))
+        {
+            const FVector Try=FRotator(0,45*K,0).Vector();
+            const double Dot=Try|Dir;
+            if (Dot>Merit) { Merit=Dot; Safe=Try; }
+        }
+        if (Merit<.924) Dir=Safe;
+    }
     A.Move=Dir;
     A.Weapon=P.Weapon;
     A.Aim=Dir.Rotation();
@@ -223,7 +289,7 @@ FAction FBotBrain::Decide(const FBotCourse& Map,const FSkill& Skill,const FPlaye
     A.Aim.Yaw+=YawError;
     A.Aim.Pitch+=PitchError;
     A.Shoot=Seen && (W!=1 || !A.Alt || A.Aim.Pitch>-50);
-    if (Skill.Aggression>.5 && Now>=NextJump && P.Ground && A.Travel==ETravel::Run &&
+    if (S.JumpSafe && Skill.Aggression>.5 && Now>=NextJump && P.Ground && A.Travel==ETravel::Run &&
         Offset.Size2D()>640 && FMath::Abs(Offset.Z)<25 && Seen && P.Speed.Size2D()>600 &&
         (Dir|P.Speed.GetSafeNormal2D())>.94)
     {

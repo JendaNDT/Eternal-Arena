@@ -82,7 +82,7 @@ void FHarbor::Paint(AFlowHUD& H,UCanvas& Canvas)
     Box(-ExtraX,-ExtraY,615+ExtraX,810+ExtraY*2,Deep);
     for (int I=0;I<36;++I) Box(615+I*4,-ExtraY,4.2f,810+ExtraY*2,C(.003f,.012f,.024f,.94f*(36-I)/36));
     Logo(60,58);
-    Text(TEXT("0.7 B"),552,55,18,Muted,1);
+    Text(TEXT("0.7 C"),552,55,18,Muted,1);
     Box(58,121,496,1,Rule);
     Text(Tab==2?TEXT("Připojení"):TEXT("Nový zápas"),58,141,37,Ice);
     Seg(Route,0,58,204,161,TEXT("Na tomto PC"),Tab==0);
