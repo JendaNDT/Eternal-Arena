@@ -73,6 +73,16 @@ Každá aréna má dva až tři stavy a v pevném intervalu mezi nimi přepíná
 | [Překladiště](Prekladiste.md) | Nákladní dok | Jeřáby přestavují šest kontejnerů mezi třemi rozestaveními, řada kontejnerů tvoří most | [Pohyblivé kolize](Pohyblive-kolize.md) |
 | [Propust](Propust.md) | Souměrná mapa pro vlajky | Vrata otevírají střídavě horní a dolní cestu mezi základnami | [Pohyblivé kolize](Pohyblive-kolize.md) |
 
+## Další mapy
+
+Tři mapy navržené podle [zásad návrhu map](Zasady-map.md). Žádná nehýbe kolizemi a každá stojí na jiném druhu zvláštního prvku.
+
+| Mapa | Prostředí | Zvláštní prvek | Co potřebuje v kódu |
+|---|---|---|---|
+| [Souostroví](Souostrovi.md) | Plovoucí ostrovy nad prázdnem | Skoky odstupňované podle rychlosti, pád je smrt | Nic nového v simulaci, jen hala bez stěn |
+| [Poplach](Poplach.md) | Hala s tlačítkem a dvěma kryty | Hráč spustí odpočet a výboj, který přežije jen ten v krytu. Odpočet jde zrušit | Čas stisku v přenosu, bezpečné zóny |
+| [Brána](Brana.md) | Tři oddělené haly | Tři páry teleportů jako jediné spojení | Teleport ve společném pohybovém výpočtu |
+
 ## Schopnosti postav
 
 **Rozhodnutí C pro 0.9.** Classic Deathmatch má schopnosti vždy vypnuté. V Enhanced Deathmatch je může hostitel povolit při založení zápasu. Stejná volba bude platit pro týmové režimy. Verze 0.4 obsahuje pouze Classic se stejnými možnostmi pohybu a výbavy pro všechny.

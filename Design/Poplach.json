@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "Poplach",
+  "revision": "Navrh-01",
+  "status": "draft: no tool or code reads this file yet, see Docs/Poplach.md",
+  "frame": "m: east,south,up; yaw clockwise from east; points at feet",
+  "arena": {"size": [64, 56], "ceiling": 16, "shell": 0.4, "kill_below": -3},
+  "notes": {"decks_xyxyz": "fifth value is the top surface, solid down to the floor", "slabs_xyxyz": "fifth value is the top surface, thickness 0.4", "walls_xyxyzz": "bottom and top", "movers_xyxyzz": "one box per state: bottom and top; collision switches in one step"},
+  "players": "2-8",
+  "event": {"button_xyz": [32, 28, 4], "hold_s": 1, "countdown_s": 20, "cooldown_s": 90, "abort_plate_xyxyz": [30, 2, 34, 6, 4], "abort_hold_s": 2, "cooldown_after_abort_s": 30, "blast_damage": 200, "safe_xyxyz": {"ShelterNW": [8, 8, 17, 17, 4], "ShelterSE": [47, 39, 56, 48, 4]}, "credit": "player who triggered"},
+  "decks_xyxyz": {
+    "BandN": [0,0,64,8,4],
+    "BandS": [0,48,64,56,4],
+    "BandW": [0,8,8,48,4],
+    "BandE": [56,8,64,48,4],
+    "ButtonBase": [28,24,36,32,4]
+  },
+  "slabs_xyxyz": {
+    "Bridge": [8,26,56,30,4],
+    "RoofNW": [8,8,18,18,4],
+    "RoofSE": [46,38,56,48,4],
+    "TopNE": [52,0,64,10,8],
+    "TopSW": [0,46,12,56,8]
+  },
+  "walls_xyxyzz": {
+    "NW_E1": [17,8,18,12,0,3.6],
+    "NW_E2": [17,15,18,18,0,3.6],
+    "NW_S1": [8,17,11,18,0,3.6],
+    "NW_S2": [14,17,17,18,0,3.6],
+    "SE_W1": [46,38,47,41,0,3.6],
+    "SE_W2": [46,44,47,48,0,3.6],
+    "SE_N1": [47,38,50,39,0,3.6],
+    "SE_N2": [53,38,56,39,0,3.6]
+  },
+  "ramps": {
+    "R1": {"low":[16,36,0],"high":[8,36,4],"width":6,"shape":"wedge"},
+    "R2": {"low":[48,20,0],"high":[56,20,4],"width":6,"shape":"wedge"},
+    "R3": {"low":[40,16,0],"high":[40,8,4],"width":6,"shape":"wedge"},
+    "R4": {"low":[24,40,0],"high":[24,48,4],"width":6,"shape":"wedge"},
+    "R5": {"low":[44,2,4],"high":[52,2,8],"width":4,"shape":"wedge"},
+    "R6": {"low":[20,54,4],"high":[12,54,8],"width":4,"shape":"wedge"}
+  },
+  "spawns_xyzyaw": {
+    "S1": [20,4,4,90],
+    "S2": [4,20,4,0],
+    "S3": [60,36,4,180],
+    "S4": [44,52,4,270],
+    "S5": [28,52,4,270],
+    "S6": [36,5,4,90],
+    "S7": [4,40,4,0],
+    "S8": [60,16,4,180],
+    "S9": [12,24,0,0],
+    "S10": [52,32,0,180],
+    "S11": [26,12,0,90],
+    "S12": [38,44,0,270],
+    "S13": [60,8,8,180],
+    "S14": [4,48,8,0]
+  },
+  "pickups": {
+    "W1": [4,28,4,"piston"],
+    "W2": [60,28,4,"piston"],
+    "W3": [58,5,8,"spindle"],
+    "W4": [21,13,0,"comb"],
+    "W5": [43,43,0,"comb"],
+    "B1": [32,38,0,"plate50"],
+    "B2": [6,51,8,"plate25"],
+    "B3": [32,18,0,"plate25"],
+    "H1": [26,5,4,"health25"],
+    "H2": [32,52,4,"health25"],
+    "H3": [12,44,0,"health25"],
+    "H4": [52,12,0,"health25"],
+    "M1": [4,4,4,"ammo"],
+    "M2": [60,52,4,"ammo"],
+    "M3": [22,28,0,"ammo"],
+    "M4": [42,28,0,"ammo"]
+  }
+}
