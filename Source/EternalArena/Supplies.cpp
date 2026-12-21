@@ -134,6 +134,10 @@ void FDuel::Supplies(const FVector Before[Capacity])
         if (Winner<0) continue;
         Award.Shield=0; ++Award.SupplySeq; Award.LastSite=K;
         State.P[Winner]=Award;
+#if !UE_BUILD_SHIPPING
+        if (DryMetrics && Fighting())
+            UE_LOG(LogTemp,Display,TEXT("DRY pickup %u %u %s"),State.Frame,Award.Life,*S.Id);
+#endif
         Ready=State.Frame+S.Respawn;
         Cue(Collect,Winner,S.Pos,S.Pos,Winner,K);
         if (Lab) UE_LOG(LogTemp,Display,TEXT("DUEL take stage=%d site=%s slot=%d frame=%u gen=%d next=%u hp=%d armor=%d mask=%d ammo=%d,%d,%d weapon=%d safe=%d"),

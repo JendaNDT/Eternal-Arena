@@ -115,6 +115,9 @@ void AFlowHUD::DrawHUD()
     Super::DrawHUD();
     auto* R=Cast<ARunner>(GetOwningPawn());
     if (!R || !R->Plant || !Canvas) return;
+#if !UE_BUILD_SHIPPING
+    if (R->Duel && R->Duel->Survey) return;
+#endif
     if (R->InMenu()) { R->Menu->Paint(*this,*Canvas); return; }
     const float K=FMath::Min(Canvas->SizeX/1440.f,Canvas->SizeY/810.f);
     if (K<.01f) return;

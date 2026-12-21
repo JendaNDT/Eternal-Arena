@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Příliv • dokončení arény | Eternal Arena 0.7</title><style>*{box-sizing:border-box}html{scroll-padding-top:82px}body{margin:0;background:#f3f5f2;color:#152f3a;font-family:"Segoe UI",Arial,sans-serif;line-height:1.55;font-size:17px}a{color:#00675e;text-underline-offset:3px}a:hover{text-decoration-thickness:2px}h1,h2,h3,p{margin:0}button,input,summary{font:inherit;cursor:pointer}button{border:0}button,a,summary{touch-action:manipulation}button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ec8b37;outline-offset:3px}b,strong{font-weight:680}a,code,td,th,li,p{overflow-wrap:anywhere}button{background:#e2eeeb;color:#103d46;padding:9px 16px;font-weight:650;border-radius:6px;line-height:1.4}button:hover{background:#c9e6de}button:active{transform:translateY(1px)}.wrap{width:min(1280px,93%);margin:0 auto}.top{background:#0b2330;color:#e4fffc;position:sticky;top:0;z-index:5;border-bottom:1px solid #214452}.bar,.brand,nav,.row,.jump,.layer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.bar{height:65px;justify-content:space-between;font-size:15px}.brand{font-size:16px;letter-spacing:1.8px;font-weight:600;gap:10px}.brand em{color:#7ee6d7;font-style:normal}.brand small{border-left:1px solid #48606a;font-size:13px;font-weight:500;letter-spacing:1px;padding-left:13px;margin-left:4px;color:#c5d9db}.bar a,.jump a,footer a{text-decoration:none;color:inherit}.bar nav{gap:26px;font-weight:500}.bar nav a:hover,.bar nav a:focus-visible{color:#7ee6d7}.print{background:none;color:#bceee7;border:1px solid #44717b;font-weight:600;padding:7px 14px}.print:hover,.layer button:hover,.step:hover{background:#275668}
+header{background:#0b2330;color:white;overflow:hidden}.splash{position:relative;display:grid;grid-template-columns:51% 49%;align-items:center}.art{width:100%;height:auto;align-self:stretch;object-fit:cover}.hero{padding:42px 10px 49px 0;z-index:1}.kicker,.tag,.tiny,.smallcap{font:700 13px/1.35 "Segoe UI",Arial,sans-serif;letter-spacing:1.65px;text-transform:uppercase}.kicker{color:#70edda;display:flex;align-items:center;gap:10px}.kicker:before{content:"";width:26px;height:2px;background:#ffbc65}h1{font-size:clamp(62px,6.4vw,92px);font-weight:680;letter-spacing:-.05em;line-height:.96;margin:18px 0 16px}.hero p{max-width:570px;font-size:clamp(17px,1.3vw,20px);color:#dae9eb;line-height:1.5}.jump{margin-top:24px;gap:25px;font-size:16px;font-weight:650}.jump a:first-child{background:#8ff0dc;color:#0b2b35;padding:12px 19px;border-radius:6px}.jump a:hover{text-decoration:underline}.jump a span{margin-left:10px}.stripe{height:4px;background:linear-gradient(to right,#22bfa9 0 37%,#ffc26b 37% 42%,#206481 42%)}
+main{padding-bottom:54px}.heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin:48px 0 22px}.tag{color:#046d67;margin-bottom:8px}h2{font-size:clamp(29px,3vw,40px);font-weight:670;letter-spacing:-.035em;line-height:1.16}.heading p{color:#435b65;font-size:16px;max-width:440px}.stage{background:#0d2836;color:#edf9fa;border-radius:14px;overflow:hidden}.timing{padding:24px 28px;background:#133543}.row{justify-content:space-between}.tiny{color:#9bc6cc;font-size:12px}.stage button{color:#dcf7f6;font-size:15px}.clock{font-variant-numeric:tabular-nums;font-size:21px;font-weight:600;display:flex;align-items:center;gap:10px}.step,.layer button{background:#214554;padding:6px 12px}.clock output{display:inline-block;text-align:center;min-width:100px}.clock .tiny{min-width:110px;text-align:right}.phases{margin:15px 0 9px;display:grid;gap:5px;grid-template-columns:2.1fr 1.1fr 1.15fr 1.8fr 1.15fr}.phases button{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 13px;background:#214756;font-weight:650}.phases button span{font-size:14px;font-weight:500;color:#bad2d9}.phases button:hover{background:#2b596a}.phases button[aria-pressed=true]{background:#92ecde;color:#062b37}.phases button[aria-pressed=true] span{color:#165460}.phases button:nth-child(2)[aria-pressed=true]{background:#ffd085}.layer button[aria-pressed=true]{background:#2f5b69;color:#fff}.layer button:before{content:"";width:8px;height:8px;display:inline-block;border:1px solid #8cc0c5;margin-right:8px;border-radius:50%}.layer button[aria-pressed=true]:before{background:#85ebd7;border-color:#85ebd7}input[type=range]{width:100%;display:block;appearance:none;height:26px;background:none;margin:0}input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:12px;background:linear-gradient(to right,#a7c7cc 0 45.833%,#ffc260 45.833% 50%,#42d9c5 50% 58.333%,#1f93ab 58.333% 91.666%,#60d6ca 91.666%)}input[type=range]::-webkit-slider-thumb{appearance:none;background:white;width:19px;height:19px;border-radius:50%;border:3px solid #0b2736;box-shadow:0 0 0 2px #dcf4ef;margin-top:-5px}input[type=range]::-moz-range-track{height:8px;background:#58c9c1}input[type=range]::-moz-range-thumb{background:#fff;border:2px solid #163746}.axis{display:flex;justify-content:space-between;color:#bdd2d8;font-size:13px}.viz{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr)}.geo{padding:22px 24px;min-width:0}.layer{gap:8px;justify-content:center}.layer button{font-weight:520;font-size:14px}.geo svg{width:100%;display:block;margin:16px auto 0}.solid{fill:#4c6571;stroke:#9bb2bb;stroke-width:1.5}.pin{stroke:#dbe5e4;fill:#dbe5e4;stroke-width:1.4}.pin.sp{fill:#0c2431;stroke:#c3e1e9;stroke-width:2}.pin.big{fill:#ffcd7d;stroke:#172d32;stroke-width:1.8}.pin.low{fill:#9cf3dd}.pin text{stroke:none;fill:#0d2b37;font-weight:750}.pin.sp.big{fill:#dae7f0}.pin.low.closed{fill:#203443;stroke:#ffb878}.pin.low.closed text{fill:#ffddb3}.pin .shut{display:none;fill:#ffb878;stroke:none}.pin.closed .shut{display:block}.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 15px;color:#c0d7dc;font-size:14px}.legend b{color:#95e4d7}.legend i{font-style:normal;color:#ffca81}.report{background:#10303f;padding:30px 32px}.report h3{font-size:30px;letter-spacing:-.03em;color:#9af7df;line-height:1.1;margin:7px 0 13px}.report p{color:#d7e8eb;font-size:16px;line-height:1.45}.readout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}.readout div{border-top:1px solid #406271;padding-top:10px}.readout strong{font-variant-numeric:tabular-nums;display:block;font-size:24px;line-height:1.25;color:#fafdfb}.readout span{display:block;font-size:14px;color:#b6d2d7}.report .sub{padding-top:15px;border-top:1px solid #446572}.report svg{display:block;width:100%;margin:4px 0 13px}.report .tip{color:#ffd698;font-size:15px}.access{font-size:15px;color:#d9e8ea;margin-bottom:18px}.access>div{display:flex;justify-content:space-between;padding:6px 0;gap:8px}.access b{color:#91ecdb}.access b.off{color:#ffc88b}.caption{font-size:14px;color:#4d626a;padding:13px 0}
+#postup .heading{margin-top:35px}.route{display:flex;gap:10px 18px;font-size:15px;font-weight:650;flex-wrap:wrap;margin-bottom:18px;color:#08685e}.route span{border-left:3px solid #1cb09b;padding-left:10px}.route span:nth-child(2){border-color:#e6a351}.route span:last-child{border-color:#457da0}.milestones,.manual{display:grid;gap:8px}details{background:#fff;border:1px solid #cedddc;border-radius:9px;min-width:0;overflow:hidden}summary{display:flex;align-items:center;gap:17px;list-style:none;padding:17px 22px;font-size:19px;font-weight:650;line-height:1.3}summary::-webkit-details-marker{display:none}summary:hover,details[open] summary{background:#e8f3f0}summary:focus-visible{outline-offset:-3px}summary:after{content:"+";font-size:24px;line-height:1;margin-left:auto;color:#176759;font-weight:400;flex-shrink:0}details[open] summary:after{content:"−"}.num{display:grid;place-items:center;flex:none;color:#10675c;background:#d8f1e9;border-radius:6px;width:38px;height:38px;font:700 16px "Segoe UI",sans-serif}.milestones details:nth-child(n+4) .num{background:#ffefd6;color:#835019}.milestones details:last-child .num{background:#dcebf2;color:#215b78}.milestones summary:after{margin-left:0}.eff{display:flex;align-items:center;margin-left:auto;gap:4px}.eff i{display:block;width:10px;height:12px;border-radius:2px;background:#d4e4e0}.eff i.on{background:#187b71}.eff small{font-size:14px;color:#44616a;margin-left:6px;white-space:nowrap}.content{max-width:1090px;padding:5px 26px 26px}.content p,.content ul,.content ol,.content h3,.content pre,.tab{margin:15px 0 0}.content li{margin:8px 0}.content ul,.content ol{padding-left:1.5em}.content li::marker{font-weight:700;color:#0f7469}.content li:last-child{margin-bottom:0}.content h3{font-size:22px;letter-spacing:-.018em;line-height:1.3;color:#075c56;margin-top:27px}.content p,.content li{max-width:93ch}.tab{overflow:auto}table{border-collapse:collapse;font-size:16px;width:100%}td,th{text-align:left;padding:10px 13px;vertical-align:top;border-bottom:1px solid #d5e0df}th{color:#134744;background:#e6efed;font-weight:650}td:first-child{font-weight:600}tr:nth-child(even){background:#f7f9f8}code{font: .9em Consolas,monospace;color:#164e58;background:#e9f1f0;padding:1px 3px;border-radius:3px}pre{padding:16px;background:#102e3d;color:#ddf6f1;white-space:pre-wrap}pre code{color:inherit;background:none;overflow-wrap:anywhere}#d10 ul{list-style:none;padding:0}#d10 input{accent-color:#096259;vertical-align:middle;width:18px;height:18px}#d11{border-top:4px solid #139781}.reader{background:#fff;border-left:4px solid #118e7c;margin-top:24px;padding:20px 26px}.reader p+p{margin-top:12px}.reader p{max-width:102ch}.reader code{font-size:14px}.under{font-size:15px;color:#546973;max-width:1030px;margin:10px 0 16px}.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{font-size:15px}.manual summary{font-size:20px}footer{background:#0c2634;padding:30px 0;color:#d5eded}footer a{text-decoration:underline}footer .row{font-size:15px}footer nav{gap:20px}.paper{display:none}@media(max-width:980px){.hero{padding:30px 0}.art{width:125%;align-self:center}.splash{grid-template-columns:55% 45%}.brand small{display:none}.phases button{flex-direction:column}.report{padding:24px}.viz{grid-template-columns:1.55fr 1fr}.geo{padding:14px;align-self:center}.heading{align-items:start;flex-wrap:wrap;gap:12px}.heading p{max-width:680px}.jump{gap:14px}.eff i{display:none}.layer button{padding:6px 10px}.bar nav{gap:16px}}@media(max-width:780px){.viz{grid-template-columns:1fr}.bar nav a{display:none}.timing{padding:15px}.phases{grid-template-columns:repeat(5,1fr)}.phases button{font-size:13px;padding:8px 2px}.phases button span{font-size:12px}.geo{padding:17px 8px}.report h3{font-size:26px}.report svg{max-width:390px}.splash{display:block}.hero{max-width:75%}.art{position:absolute;width:60%;height:100%;right:-25%;top:0;opacity:.65}.hero h1{font-size:65px}.content{padding:4px 15px 20px}.bar{height:56px}.bar .brand{font-size:14px}body{font-size:16px}.heading{margin-top:30px}summary,.manual summary{font-size:17px;gap:10px;padding:14px 12px}.eff small{font-size:13px}.num{width:32px;height:32px}.tab table{min-width:540px}.tab{scrollbar-color:#068071 #dadede}.reader{padding:15px}.jump a{font-size:15px}}@media(max-width:520px){.hero{max-width:none;padding:26px 0 30px}.art{width:220px;right:-65px;top:2px;height:155px}.hero p{margin-top:30px;font-size:16px}.kicker{font-size:11px;max-width:60%}.jump{gap:16px}.timing .tiny{font-size:11px}.phases{grid-template-columns:repeat(6,1fr)}.phases button{grid-column:span 2}.phases button:nth-child(n+4){grid-column:span 3}.layer{gap:4px}.layer button{font-size:12px;padding:6px 8px}.legend{font-size:12px}.report{padding:20px}.clock{width:100%;justify-content:space-between;font-size:18px;gap:5px}.clock .tiny{min-width:80px}.clock output{min-width:80px}.step{padding:6px 10px}.eff{display:none}.milestones summary:after{margin-left:auto}.readout strong{font-size:20px}}
+@page{size:A4;margin:16mm 15mm}
+@media print{body{background:white;color:#182a32;font:10.4pt/1.35 "Segoe UI",sans-serif}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.wrap{width:100%}.top,footer,.jump,.layer,.step,.tools,.phases,input[type=range],.axis,.art,.stripe,.kicker:before,.eff,summary:after{display:none!important}.splash{display:block}.hero{max-width:none;padding:0}.hero p{margin-top:4px}.hero h1{font-size:35pt;line-height:1;margin:7px 0}header,.hero p,.kicker{background:white;color:#14313a}.hero p,.heading p,.caption,.under{font-size:10pt}.heading{margin:14pt 0 10pt;gap:6pt}h2{font-size:20pt}.heading h2{font-size:17pt}.stage{break-inside:avoid}.viz{grid-template-columns:58% 42%}.timing{padding:8px 12px}.report{padding:10px 13px}.report h3{font-size:15pt}.report p,.report .tip,.access,.readout span,.legend{font-size:8.7pt}.readout{gap:6px;margin:6px 0}.readout strong{font-size:11pt}.access{margin-bottom:5px}.geo{padding:6px}.geo svg{margin:5px auto}.paper{display:block}.heading,summary,h3{break-after:avoid}.manual,.milestones{display:block}.reader{padding:0 10px;margin-top:8px}.reader p+p{margin-top:5px}.reader code{font-size:9pt}details{display:block;overflow:visible;border:none;margin:10pt 0}details::details-content{content-visibility:visible!important;display:block!important}summary,.manual summary{font-size:14pt;padding:5px 8px;background:#e8f3f0}.num{height:25px;width:25px;font-size:11pt}.content{padding:0}.content p,.content ul,.content ol,.content h3,.content pre,.tab{margin:7pt 0 0}.content h3{font-size:12pt}.content li{margin:4pt 0}table{font-size:9.2pt}.tab{overflow:visible}.tab table{min-width:0}td,th{padding:5px}tr,.milestones details{break-inside:avoid}a{color:inherit;text-decoration:none}.route{font-size:10pt}.manual #d03,.manual #d07,#postup,#plan{break-before:page}.clock{font-size:13pt;width:auto}main{padding:0}}</style></head>
+<body id="zacatek"><div class="top"><div class="bar wrap"><a class="brand" href="#zacatek"><svg width="32" height="31" viewBox="0 0 32 31" aria-hidden="true"><path d="M1 1H31V6H9L12 11H28V16H15L18 21H25V26H21L24 30H18L1 5Z" fill="#6ef5db"/></svg><span>ETERNAL <em>ARENA</em></span><small>PLÁN 0.7</small></a><nav aria-label="Obsah"><a href="#voda">Jímka</a><a href="#postup">Milníky</a><a href="#plan">Podrobnosti</a><a href="#d11">Začít zítra</a><button id="print" class="print">Tisk / PDF</button></nav></div></div>
+<header><div class="wrap splash"><div class="hero"><div class="kicker">01 / Plán dokončení arény</div><h1>Příliv</h1><p>Má ještě cenu seběhnout pro brnění, když už houká siréna? Nejdřív vyladíme souboj o jímku. Potom dostane celá elektrárna finální podobu.</p><div class="jump"><a href="#voda">Prozkoumat cyklus <span>↓</span></a><a href="#postup">Devět kroků k cíli →</a></div></div><svg class="art" viewBox="0 0 640 400" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0.5" y2="1"><stop stop-color="#113949"/><stop offset="1" stop-color="#74bdbe"/></linearGradient>
+<linearGradient id="fog"><stop stop-color="#0b2330"/><stop offset="1" stop-color="#0b2330" stop-opacity="0"/></linearGradient>
+<linearGradient id="brass" x2=".7" y2="1"><stop stop-color="#f8d8a2"/><stop offset="1" stop-color="#cc6a41"/></linearGradient>
+<pattern id="rain" width="73" height="52" patternUnits="userSpaceOnUse"><path d="M37 0L32 10M13 20L5 36M48 33L44 41M64 16L60 23" stroke="#dcfffb" stroke-opacity=".28"/></pattern>
+</defs>
+<path d="M0 0H640V400H0Z" fill="url(#sky)"/>
+<path d="M106 118L327 68L259 113L499 86L640 21V0H30ZM500 164L640 128V149Z" fill="#204c5c"/>
+<path d="M135 278L255 240L366 260L488 234L553 214L601 225L640 213V400H0Z" fill="#467984"/>
+<g stroke="#38606e" stroke-width="3"><g transform="translate(506 168) scale(1)"><path d="M0 0V120"/><g transform="rotate(17)"><path d="M0 0L0 -47L-5 -14Z" transform="rotate(0)" fill="#38606e" stroke-width="1"/><path d="M0 0L0 -47L-5 -14Z" transform="rotate(120)" fill="#38606e" stroke-width="1"/><path d="M0 0L0 -47L-5 -14Z" transform="rotate(240)" fill="#38606e" stroke-width="1"/></g></g><g transform="translate(564 191) scale(0.83)"><path d="M0 0V120"/><g transform="rotate(45)"><path d="M0 0L0 -47L-5 -14Z" transform="rotate(0)" fill="#38606e" stroke-width="1"/><path d="M0 0L0 -47L-5 -14Z" transform="rotate(120)" fill="#38606e" stroke-width="1"/><path d="M0 0L0 -47L-5 -14Z" transform="rotate(240)" fill="#38606e" stroke-width="1"/></g></g><g transform="translate(622 214) scale(0.6599999999999999)"><path d="M0 0V120"/><g transform="rotate(73)"><path d="M0 0L0 -47L-5 -14Z" transform="rotate(0)" fill="#38606e" stroke-width="1"/><path d="M0 0L0 -47L-5 -14Z" transform="rotate(120)" fill="#38606e" stroke-width="1"/><path d="M0 0L0 -47L-5 -14Z" transform="rotate(240)" fill="#38606e" stroke-width="1"/></g></g></g>
+<path d="M0 270L40 266L213 264L331 269L458 265L495 273L565 262L640 272V400H0Z" fill="#1d5d69"/>
+<path d="M35 287L111 274L248 301L324 296L408 308L491 295L574 283L631 290L571 292L495 305L371 323L98 314ZM398 345L533 312L584 328L640 304V322L595 337L539 326Z" fill="#83d5cd"/>
+<path d="M323 0H640V12H548L455 78H412L497 12H323Z" fill="#163341"/>
+<path d="M599 0H622V289H599ZM0 390V290H300L640 361V400Z" fill="#0c2532"/>
+<path d="M407 252L640 299V332L386 277Z" fill="#122f3a"/>
+<path d="M407 253L640 299" stroke="#ffb356" stroke-width="5"/>
+<path d="M0 0H333L424 20V350L333 373H0" fill="#173844"/>
+<path d="M0 0L112 26V370L0 400M333 0L422 20V348L333 372Z" fill="#0e2838"/>
+<path d="M351 8V362M369 10V359M387 13V355M405 17V353" stroke="#214b58" stroke-width="7"/>
+<g transform="translate(259 177) rotate(-17)">
+<circle r="151" fill="#102c39" stroke="#081c28" stroke-width="14"/><circle r="140" stroke="#50bcb8" stroke-width="3"/>
+<circle r="127" stroke="#6b8c90" stroke-width="13" stroke-dasharray="31 4"/>
+<circle r="111" fill="#091e29" stroke="#a9eee1" stroke-width="2"/>
+<g transform="rotate(0)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#62c1bf"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(13.846153846153847)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#99e4d8"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(27.692307692307693)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#7ad1ca"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(41.53846153846154)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#62c1bf"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(55.38461538461539)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#99e4d8"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(69.23076923076923)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#7ad1ca"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(83.07692307692308)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#62c1bf"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(96.92307692307693)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#99e4d8"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(110.76923076923077)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#7ad1ca"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(124.61538461538461)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#62c1bf"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(138.46153846153845)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#99e4d8"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(152.30769230769232)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#7ad1ca"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(166.15384615384616)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#62c1bf"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(180)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#99e4d8"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(193.84615384615387)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#7ad1ca"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(207.6923076923077)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#62c1bf"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(221.53846153846155)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#99e4d8"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(235.3846153846154)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#7ad1ca"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(249.23076923076923)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#62c1bf"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(263.0769230769231)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#99e4d8"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(276.9230769230769)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#7ad1ca"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(290.7692307692308)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#62c1bf"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(304.61538461538464)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#99e4d8"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(318.46153846153845)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#7ad1ca"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(332.3076923076923)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#62c1bf"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g><g transform="rotate(346.1538461538462)"><path d="M0 -43Q-6 -73 -34 -100L-14 -105Q6 -69 7 -44Z" fill="#99e4d8"/><path d="M-14 -105L8 -44" stroke="#346471" stroke-width="2"/></g>
+<circle r="48" stroke="#091e28" stroke-width="10" fill="url(#brass)"/><circle r="33" fill="#0d3540"/><circle r="23" stroke="#bcebe2" stroke-width="5" fill="#3ba5a4"/><circle r="10" fill="#c6f7e8"/>
+<path d="M-6 -135H6L10 -161H-10Z" fill="#0a222e" stroke="#609496" stroke-width="2" transform="rotate(0)"/><path d="M-6 -135H6L10 -161H-10Z" fill="#0a222e" stroke="#609496" stroke-width="2" transform="rotate(45)"/><path d="M-6 -135H6L10 -161H-10Z" fill="#0a222e" stroke="#609496" stroke-width="2" transform="rotate(90)"/><path d="M-6 -135H6L10 -161H-10Z" fill="#0a222e" stroke="#609496" stroke-width="2" transform="rotate(135)"/><path d="M-6 -135H6L10 -161H-10Z" fill="#0a222e" stroke="#609496" stroke-width="2" transform="rotate(180)"/><path d="M-6 -135H6L10 -161H-10Z" fill="#0a222e" stroke="#609496" stroke-width="2" transform="rotate(225)"/><path d="M-6 -135H6L10 -161H-10Z" fill="#0a222e" stroke="#609496" stroke-width="2" transform="rotate(270)"/><path d="M-6 -135H6L10 -161H-10Z" fill="#0a222e" stroke="#609496" stroke-width="2" transform="rotate(315)"/></g>
+<path d="M0 385L195 345L320 350L499 385L640 399V400H0Z" fill="#133d4c"/>
+<path d="M0 400L218 353L315 355L523 400M368 365L22 396" stroke="#64c8c0" stroke-width="3"/>
+<path d="M428 400L535 345L640 363V400" fill="#0c2431"/>
+<path d="M439 394L537 345L640 363" stroke="#eb995a" stroke-width="6"/>
+<path d="M424 0H640V382H424Z" fill="url(#rain)"/>
+<path d="M0 0H215V400H0Z" fill="url(#fog)"/>
+</svg></div></header><div class="stripe"></div>
+<main class="wrap"><section id="voda"><div class="heading"><div><div class="tag">Návrh pravidel · 120 sekund</div><h2>Kdy opustit jímku?</h2></div><p>Vyber fázi nebo posuň čas. Údaje platí pro hráče na dně. Tlačítka − a + mění čas o jeden krok při 60 Hz.</p></div>
+<div class="stage"><div class="timing"><div class="row"><label for="time" class="tiny">Čas od začátku cyklu</label><div class="clock"><button class="step" data-step="-1" aria-label="Předchozí krok">−</button><output for="time" id="clock">75 s</output><button class="step" data-step="1" aria-label="Další krok">+</button><span class="tiny" id="tick">Krok 4500</span></div></div>
+<div class="phases"><button data-t="0">Odliv <span>55 s</span></button><button data-t="3300">Výstraha <span>5 s</span></button><button data-t="3900">Stoupání <span>10 s</span></button><button data-t="4500">Příliv <span>40 s</span></button><button data-t="6900">Klesání <span>10 s</span></button></div><input id="time" type="range" min="0" max="7200" step="1" value="4500"><div class="axis"><span>0 s</span><span>20 s</span><span>40 s</span><span>60 s</span><span>80 s</span><span>100 s</span><span>120 s</span></div></div>
+<div class="viz"><div class="geo"><div class="layer"><button data-layer="deck" aria-pressed="true">Patro mostu</button><button data-layer="paths" aria-pressed="true">Okruhy</button><button data-layer="starts" aria-pressed="true">Starty</button></div><svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 808 650" role="img" aria-labelledby="mapCap">
+<title id="mapCap">Příliv, půdorys 72 krát 56 metrů, sever nahoře. Jímka a oba výjezdy se zatápějí podle okamžiku v cyklu.</title>
+<defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" fill="none" stroke="#90c7dc" stroke-opacity=".21" stroke-width="1.5"/></pattern>
+<pattern id="wavy" width="20" height="12" patternUnits="userSpaceOnUse"><path d="M-3 5q5-4 10 0t10 0t10 0" fill="none" stroke="#9efaf0" stroke-opacity=".43" stroke-width="1.6"/></pattern><pattern id="grate" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" fill="none" stroke="#c6d6d5" stroke-opacity=".4" stroke-width="2"/></pattern><marker id="arr" orient="auto" markerWidth="5" markerHeight="5" refX="4.3" refY="2.5"><path d="M0 0L5 2.5L0 5Z" fill="#ecfdf0"/></marker>
+</defs>
+<g transform="translate(44 43)" font-family="Segoe UI, sans-serif" text-anchor="middle" fill="#c4dbe3" font-size="17" font-weight="600">
+<path d="M0 -12V-24H310 M410 -24H720V-12M-12 0H-24V234 M-24 326 V560 H-12" stroke="#6991a0" fill="none"/>
+<text x="360" y="-18">72 m</text><text transform="translate(-18 280) rotate(-90)">56 m</text><text x="690" y="-27" text-anchor="end" font-size="14">S ↑</text>
+<rect width="720" height="560" fill="#244453" stroke="#8ab6c2" stroke-width="3"/>
+<rect x="180" y="120" width="360" height="320" fill="#0b212e" stroke="#83a6b0" stroke-width="2"/>
+<path d="M180 160H60V220H180M540 340H660V400H540" stroke="#88a8ac" stroke-width="2" fill="#152d3a"/>
+<rect width="720" height="560" fill="url(#grid)"/>
+<g id="surface" fill="#086e80" opacity=".92">
+<rect x="180" y="120" width="360" height="320" id="waterpit"/>
+<rect id="wr1" x="90" y="160" width="90" height="60"/><rect id="wr2" x="540" y="340" width="90" height="60"/>
+<g fill="url(#wavy)"><rect x="180" y="120" width="360" height="320" /><rect id="waves1" x="90" y="160" width="90" height="60"/><rect id="waves2" x="540" y="340" width="90" height="60"/></g></g>
+<rect x="100" y="0" width="60" height="60" class="solid" data-key="K1"/><rect x="240" y="60" width="60" height="60" class="solid" data-key="K2"/><rect x="500" y="0" width="60" height="60" class="solid" data-key="K3"/><rect x="620" y="90" width="40" height="70" class="solid" data-key="K4"/><rect x="660" y="210" width="60" height="40" class="solid" data-key="K5"/><rect x="560" y="300" width="40" height="40" class="solid" data-key="K6"/><rect x="560" y="500" width="60" height="60" class="solid" data-key="K7"/><rect x="340" y="440" width="60" height="60" class="solid" data-key="K8"/><rect x="140" y="500" width="60" height="60" class="solid" data-key="K9"/><rect x="60" y="390" width="60" height="50" class="solid" data-key="K10"/><rect x="0" y="290" width="60" height="40" class="solid" data-key="K11"/><rect x="100" y="220" width="40" height="40" class="solid" data-key="K12"/><rect x="300" y="220" width="120" height="120" class="solid" data-key="T"/><rect x="200" y="240" width="40" height="60" class="solid" data-key="K13"/><rect x="500" y="210" width="40" height="40" class="solid" data-key="K14"/>
+<g stroke="#c9d4cd" fill="none" transform="translate(360 280)"><circle r="49" stroke-width="2"/><path d="M-3 -17L-13 -44L1 -46L6 -16Z" transform="rotate(0)" fill="#85a6ab" stroke="none"/><path d="M-3 -17L-13 -44L1 -46L6 -16Z" transform="rotate(25.714285714285715)" fill="#85a6ab" stroke="none"/><path d="M-3 -17L-13 -44L1 -46L6 -16Z" transform="rotate(51.42857142857143)" fill="#85a6ab" stroke="none"/><path d="M-3 -17L-13 -44L1 -46L6 -16Z" transform="rotate(77.14285714285714)" fill="#85a6ab" stroke="none"/><path d="M-3 -17L-13 -44L1 -46L6 -16Z" transform="rotate(102.85714285714286)" fill="#85a6ab" stroke="none"/><path d="M-3 -17L-13 -44L1 -46L6 -16Z" transform="rotate(128.57142857142858)" fill="#85a6ab" stroke="none"/><path d="M-3 -17L-13 -44L1 -46L6 -16Z" transform="rotate(154.28571428571428)" fill="#85a6ab" stroke="none"/><path d="M-3 -17L-13 -44L1 -46L6 -16Z" transform="rotate(180)" fill="#85a6ab" stroke="none"/><path d="M-3 -17L-13 -44L1 -46L6 -16Z" transform="rotate(205.71428571428572)" fill="#85a6ab" stroke="none"/><path d="M-3 -17L-13 -44L1 -46L6 -16Z" transform="rotate(231.42857142857142)" fill="#85a6ab" stroke="none"/><path d="M-3 -17L-13 -44L1 -46L6 -16Z" transform="rotate(257.14285714285717)" fill="#85a6ab" stroke="none"/><path d="M-3 -17L-13 -44L1 -46L6 -16Z" transform="rotate(282.85714285714283)" fill="#85a6ab" stroke="none"/><path d="M-3 -17L-13 -44L1 -46L6 -16Z" transform="rotate(308.57142857142856)" fill="#85a6ab" stroke="none"/><path d="M-3 -17L-13 -44L1 -46L6 -16Z" transform="rotate(334.2857142857143)" fill="#85a6ab" stroke="none"/><circle r="10" fill="#ffd384"/><rect x="-54" y="-13" width="108" height="26" rx="3" stroke="none" fill="#172f3d"/><text y="6" fill="#e1edea" stroke="none" font-size="16" letter-spacing="1">TURBÍNA</text></g>
+<g id="paths" fill="none" stroke-dasharray="8 6" stroke-width="3.5" stroke-linejoin="round"><polyline points="30,90 180,90 220,30 460,30 490,80 690,80 690,180 630,200 630,270 690,300 690,470 460,470 420,530 310,530 280,470 30,470 30,360 90,350 90,280 30,270 30,90" stroke="#ffce77"/><polyline points="260,280 260,190 460,190 460,370 260,370 260,280" stroke="#97ffea"/></g>
+<g id="deck"><rect x="420" y="200" width="80" height="160" fill="#2e5d6c" fill-opacity=".92" stroke="#bce6ed" stroke-width="2"/>
+<path d="M430 200V120H490V200M430 360V440H490V360" fill="url(#grate)" stroke="#bce6ed" stroke-width="2"/>
+<rect x="420" y="230" width="30" height="20" class="solid" data-key="K15"/><rect x="470" y="310" width="30" height="20" class="solid" data-key="K16"/>
+<g fill="#e8fafa"><text x="460" y="165">R3</text><text x="460" y="407">R4</text></g>
+<g transform="translate(465 280)" class="pin   big" data-key="W3"><title>Stanoviště W3 · 46.5 / 28 / 8 m</title><rect x="-21" y="-13" width="42" height="26" rx="6"/><text y="6">W3</text></g></g>
+<g fill="none" stroke="#ecfdf0" stroke-width="3.4" marker-end="url(#arr)"><path d="M174 190H119"/><path d="M545 370H602"/></g>
+<g fill="#f3fdec" font-weight="700"><text x="90" y="197">R1</text><text x="630" y="377">R2</text></g>
+<g transform="translate(610 280)" class="pin   big" data-key="W1"><title>Stanoviště W1 · 61 / 28 / 4 m</title><rect x="-21" y="-13" width="42" height="26" rx="6"/><text y="6">W1</text></g><g transform="translate(100 90)" class="pin   big" data-key="W2"><title>Stanoviště W2 · 10 / 9 / 4 m</title><rect x="-21" y="-13" width="42" height="26" rx="6"/><text y="6">W2</text></g><g transform="translate(100 470)" class="pin   big" data-key="W4"><title>Stanoviště W4 · 10 / 47 / 4 m</title><rect x="-21" y="-13" width="42" height="26" rx="6"/><text y="6">W4</text></g><g transform="translate(360 160)" class="pin low  big" data-key="W5"><title>Stanoviště W5 · 36 / 16 / 0 m</title><rect x="-21" y="-13" width="42" height="26" rx="6"/><text y="6">W5</text><path class="shut" d="M-21 -12L-11 -12 L-21 -2M21 12L11 12L21 2"/></g><g transform="translate(260 280)" class="pin low  big" data-key="B1"><title>Stanoviště B1 · 26 / 28 / 0 m</title><rect x="-21" y="-13" width="42" height="26" rx="6"/><text y="6">B1</text><path class="shut" d="M-21 -12L-11 -12 L-21 -2M21 12L11 12L21 2"/></g><g transform="translate(510 480)" class="pin   " data-key="B2"><title>Stanoviště B2 · 51 / 48 / 4 m</title><rect x="-6" y="-6" width="12" height="12" rx="2"/></g><g transform="translate(70 130)" class="pin   " data-key="B3"><title>Stanoviště B3 · 7 / 13 / 4 m</title><rect x="-6" y="-6" width="12" height="12" rx="2"/></g><g transform="translate(270 470)" class="pin   " data-key="H1"><title>Stanoviště H1 · 27 / 47 / 4 m</title><rect x="-6" y="-6" width="12" height="12" rx="2"/></g><g transform="translate(410 40)" class="pin   " data-key="H2"><title>Stanoviště H2 · 41 / 4 / 4 m</title><rect x="-6" y="-6" width="12" height="12" rx="2"/></g><g transform="translate(630 180)" class="pin   " data-key="H3"><title>Stanoviště H3 · 63 / 18 / 4 m</title><rect x="-6" y="-6" width="12" height="12" rx="2"/></g><g transform="translate(230 360)" class="pin low  big" data-key="H4"><title>Stanoviště H4 · 23 / 36 / 0 m</title><rect x="-21" y="-13" width="42" height="26" rx="6"/><text y="6">H4</text><path class="shut" d="M-21 -12L-11 -12 L-21 -2M21 12L11 12L21 2"/></g><g transform="translate(310 530)" class="pin   " data-key="M1"><title>Stanoviště M1 · 31 / 53 / 4 m</title><rect x="-6" y="-6" width="12" height="12" rx="2"/></g><g transform="translate(280 30)" class="pin   " data-key="M2"><title>Stanoviště M2 · 28 / 3 / 4 m</title><rect x="-6" y="-6" width="12" height="12" rx="2"/></g><g transform="translate(370 370)" class="pin low  big" data-key="M3"><title>Stanoviště M3 · 37 / 37 / 0 m</title><rect x="-21" y="-13" width="42" height="26" rx="6"/><text y="6">M3</text><path class="shut" d="M-21 -12L-11 -12 L-21 -2M21 12L11 12L21 2"/></g><g transform="translate(90 350)" class="pin   " data-key="M4"><title>Stanoviště M4 · 9 / 35 / 4 m</title><rect x="-6" y="-6" width="12" height="12" rx="2"/></g>
+<g id="starts"><g transform="translate(50 40)" class="pin  sp " data-key="S1"><title>Start S1 · 5 / 4 / 4 m</title><circle r="6"/></g><g transform="translate(190 30)" class="pin  sp " data-key="S2"><title>Start S2 · 19 / 3 / 4 m</title><circle r="6"/></g><g transform="translate(340 90)" class="pin  sp " data-key="S3"><title>Start S3 · 34 / 9 / 4 m</title><circle r="6"/></g><g transform="translate(610 40)" class="pin  sp " data-key="S4"><title>Start S4 · 61 / 4 / 4 m</title><circle r="6"/></g><g transform="translate(690 130)" class="pin  sp " data-key="S5"><title>Start S5 · 69 / 13 / 4 m</title><circle r="6"/></g><g transform="translate(690 320)" class="pin  sp " data-key="S6"><title>Start S6 · 69 / 32 / 4 m</title><circle r="6"/></g><g transform="translate(650 520)" class="pin  sp " data-key="S7"><title>Start S7 · 65 / 52 / 4 m</title><circle r="6"/></g><g transform="translate(440 520)" class="pin  sp " data-key="S8"><title>Start S8 · 44 / 52 / 4 m</title><circle r="6"/></g><g transform="translate(230 530)" class="pin  sp " data-key="S9"><title>Start S9 · 23 / 53 / 4 m</title><circle r="6"/></g><g transform="translate(40 430)" class="pin  sp " data-key="S10"><title>Start S10 · 4 / 43 / 4 m</title><circle r="6"/></g><g transform="translate(140 340)" class="pin  sp " data-key="S11"><title>Start S11 · 14 / 34 / 4 m</title><circle r="6"/></g><g transform="translate(40 240)" class="pin  sp " data-key="S12"><title>Start S12 · 4 / 24 / 4 m</title><circle r="6"/></g><g transform="translate(210 150)" class="pin low sp big" data-key="S13"><title>Start S13 · 21 / 15 / 0 m</title><rect x="-21" y="-13" width="42" height="26" rx="6"/><text y="6">S13</text><path class="shut" d="M-21 -12L-11 -12 L-21 -2M21 12L11 12L21 2"/></g><g transform="translate(370 410)" class="pin low sp big" data-key="S14"><title>Start S14 · 37 / 41 / 0 m</title><rect x="-21" y="-13" width="42" height="26" rx="6"/><text y="6">S14</text><path class="shut" d="M-21 -12L-11 -12 L-21 -2M21 12L11 12L21 2"/></g></g>
+<g font-size="15" fill="#b9d1db"><path d="M0 580H80M0 575V585M40 575V585M80 575V585" stroke="#d4e5e9" stroke-width="2"/><text x="105" y="585">8 m</text><text x="360" y="589" letter-spacing="3">JIŽNÍ MOŘE ↓</text><text text-anchor="end" x="720" y="587">Mřížka 4 m</text></g>
+</g></svg><div class="legend"><span>○ Start</span><span>■ Předmět</span><span><i>W</i> Zbraň</span><span><i>◩</i> Uzavřeno</span><span><b>→</b> Únik</span><span><b>┄</b> Jímka</span><span><i>┄</i> Obvod</span></div></div>
+<aside class="report"><div class="tiny">Stav na dně · z = 0 m</div><h3 id="phase">Příliv</h3><p id="explain">Voda sahá metr pod obvod.</p>
+<div class="readout"><div><span>Hladina</span><strong id="level">3 m</strong></div><div><span>Do další fáze</span><strong id="left">35 s</strong></div><div><span>Rychlost běhu</span><strong id="speed">5 m/s</strong></div><div><span>Zdraví</span><strong id="damage">−10 HP/s</strong></div></div>
+<div class="access"><div><span>Starty S13 a S14</span><b id="spawn">Zavřeno</b></div><div><span>W5, B1, H4, M3</span><b id="items">Zavřeno</b></div></div>
+<div class="tiny sub">Řez výjezdem R1</div><svg viewBox="0 0 400 148" role="img" aria-label="Řez výjezdem R1, západ vlevo. Šířka části s vodou se mění podle času." font-family="Segoe UI, sans-serif">
+<path d="M30 42H100L310 112H378V128H30Z" fill="#345263"/>
+<path id="fillr" d="M152.5 59.5H378V112H310Z" fill="#006c86"/>
+<path id="deepR" d="M215.5 80.5H378V112H310Z" fill="#004e65"/>
+<path id="headR" d="M152.5 59.5H378" stroke="#a4f6ed" stroke-width="2.5"/>
+<path d="M30 42H100L310 112H378" stroke="#ebefda" stroke-width="2" fill="none"/>
+<g fill="#e1eff0" font-size="13"><text x="30" y="30">Obvod +4 m</text><text x="378" y="30" text-anchor="end" id="rMark">Voda +3 m</text><text x="192" y="120">R1</text><text x="375" y="142" text-anchor="end">Dno 0 m</text><text x="30" y="142">← Únik na západ</text></g></svg><p id="extent" class="tip"></p></aside></div></div>
+<p class="caption">Nákres vychází z dat Přílivu 0.6. Voda je návrh pro 0.7. Čas 120 s odpovídá začátku dalšího cyklu. Přepínač mostu odkryje spodní trasu. <a href="#d04">Přesné hranice účinků →</a></p></section>
+<section id="postup"><div class="heading"><div><div class="tag">02 / Postup prací</div><h2>Devět hratelných kroků</h2></div><div class="tools"><button id="expand">Rozbalit vše</button><button id="collapse">Sbalit vše</button></div></div><div class="route"><span>A–C &nbsp; Hratelnost</span><span>D–H &nbsp; Vzhled, zvuk a postavy</span><span>I &nbsp; Převzetí</span></div><div class="under">
+<p>Náročnost je relativní. <strong>1/5</strong> znamená izolovanou úpravu, <strong>3/5</strong> změnu více částí hry, <strong>5/5</strong> výrobu mnoha aktiv s opakovaným laděním. Není to odhad kalendáře. Každý krok končí spustitelnou sestavou, protokolem s revizí dat a uloženou poslední funkční variantou. Při neúspěchu se vrací celý kompatibilní balíček.</p>
+</div><div class="milestones"><details id="mA"><summary><span class="num">A</span>Suchá mapa a záznam výchozí hry<span class="eff" aria-label="Náročnost 2 z 5"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><small>2/5</small></span></summary><div class="content">
+<p><strong>Výstup</strong> — srovnatelný záznam průchodů, pohledů a zápasů. <strong>Vstup</strong> — čistá 0.6. <strong>Práce 2/5.</strong></p>
+<ul>
+<li>Ve složce <a href="../Tools/">Tools</a> doplnit záznam kroků, vstupů a polohy chodidel. Využít <code>Trials.cpp</code>, <code>Test-Priliv.ps1</code> a <code>Test-Bots.py</code>. Zaměřit místa z oddílu 03, spustit stejnou trasu z obou stran a zachytit míření na kryty.</li>
+<li><strong>Přijmout</strong>, když projde původní regrese, existují záznamy pro 2, 4 a 8 účastníků a jsou vyřešené sporné průchody. Uzavřít půdorys. Každou pozdější změnu kolize vrátit do A.</li>
+<li><strong>Návrat</strong> — původní balíček 0.6 a původní data bez přegenerování mapy.</li>
+</ul>
+</div></details><details id="mB"><summary><span class="num">B</span>Hladina a pravidla v síťovém zápase<span class="eff" aria-label="Náročnost 4 z 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><small>4/5</small></span></summary><div class="content">
+<p><strong>Výstup</strong> — jednoduchá rovná voda, značky, provizorní siréna, zpomalení, zdraví, body, starty a předměty. <strong>Po A · 4/5.</strong></p>
+<ul>
+<li>Přidat čistý výpočet <code>TideCycle.h</code>, data, serverový krok a přepočet klienta. Zasáhne <code>Classic.cpp</code>, <code>Duel.cpp</code>, <code>Duel.h</code>, <code>ArenaWire.cpp</code>, <code>Practice.cpp</code>, <code>Combat.cpp</code> a <code>Supplies.cpp</code>. Nejdřív bez botů.</li>
+<li><strong>Přijmout</strong>, když na hranách z oddílů 04–05 souhlasí čas i stav, proběhne odpojení a návrat, každý sběr má jediného vítěze a přenos nepřekročí strop. Dva lidé musí z obou stran poznat únikovou trasu se ztlumeným zvukem.</li>
+<li><strong>Návrat</strong> — serverový profil Sucho v téže sestavě. Při problému s formátem vrátit i klienty na A.</li>
+</ul>
+</div></details><details id="mC"><summary><span class="num">C</span>Únik botů a vyvážení přílivu<span class="eff" aria-label="Náročnost 3 z 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><small>3/5</small></span></summary><div class="content">
+<p><strong>Výstup</strong> — celý zápas s lidmi i boty ve střídajících se podmínkách. <strong>Po B · 3/5.</strong></p>
+<ul>
+<li>Rozšířit <code>Tools/navigation.py</code>, <code>Priliv.nav.json</code>, <code>Bots.h</code>, <code>BotServer.cpp</code>, <code>BotPlan.cpp</code> a testy z oddílu 06. Srovnat dvojice suchých a mokrých kol z oddílu 09. Ověřit i pozdní příchod a nezvyklé směry po odhozu.</li>
+<li><strong>Přijmout</strong>, když všechny obtížnosti vyjdou z dolních uzlů, projde pět cyklů v reálném čase a při výstraze neláká bota zatopená lékárna. Uzavřít pravidla i herní geometrii před modelováním.</li>
+<li><strong>Návrat</strong> — ponechat verzi B pro zkoušky lidí, pro zápas s boty vrátit Sucho. Chybnou hranu opravit v datech a znovu prověřit celý graf.</li>
+</ul>
+</div></details><details id="mD"><summary><span class="num">D</span>Jeden finální pohled na elektrárnu<span class="eff" aria-label="Náročnost 3 z 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><small>3/5</small></span></summary><div class="content">
+<p><strong>Výstup</strong> — hratelný úsek od B1 přes R1 k turbíně, úpatí rampy ve vodě a pohled z W3 na jižní moře. <strong>Po C · 3/5.</strong></p>
+<ul>
+<li>V Blenderu vyrobit první sadu z oddílu 07. V <code>Station.cpp</code> a novém katalogu vzhledu zapojit orientační světlo, materiál hladiny, jeden prostorový zvuk, hlášení a maketu protivníka. Pořídit shodné pohledy za sucha, varování a maxima.</li>
+<li><strong>Přijmout</strong>, když hráč z obrazu rozliší oba týmy, výjezd a stav vody, žádný dekor nezakryje průstřel a měření nechá rezervu pro zbytek mapy. Před sériovou výrobou předložit tři páry snímků a záznam průchodu k výtvarnému schválení.</li>
+<li><strong>Návrat</strong> — skrýt nový úsek, obnovit procedurální vzhled C. Ladit pouze vzorek.</li>
+</ul>
+</div></details><details id="mE"><summary><span class="num">E</span>Celá pobřežní elektrárna<span class="eff" aria-label="Náročnost 5 z 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><small>5/5</small></span></summary><div class="content">
+<p><strong>Výstup</strong> — dokončené zóny, vnější moře, světlo, počasí, materiály a úrovně detailu. <strong>Po schválení D · 5/5.</strong></p>
+<ul>
+<li>Rozšiřovat <code>Content/Priliv/</code> po zónách, společné díly ukládat do <code>Content/Arena/</code>. Použít jeden katalog a stejný postup sestavení přes <code>PrilivArena.cpp</code>. Po každé zóně průchod, porovnání krytí a profil.</li>
+<li><strong>Přijmout</strong>, když je hotový celý okruh, spodní patro i pohledy ze skoku, testy střel a kapsle dávají stejné výsledky, nevznikají mezery, propady výkonu ani nové zdánlivé průchody.</li>
+<li><strong>Návrat</strong> — přepnout vadnou zónu na původní sítě, ponechat přijaté moduly v knihovně.</li>
+</ul>
+</div></details><details id="mF"><summary><span class="num">F</span>Zvuk, voda a srozumitelné výstrahy<span class="eff" aria-label="Náročnost 3 z 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><small>3/5</small></span></summary><div class="content">
+<p><strong>Výstup</strong> — prostorový zvuk, dynamika elektrárny, vodní efekty a dva nezávislé způsoby varování. <strong>Po E, nahrávky lze připravovat od D · 3/5.</strong></p>
+<ul>
+<li>V <code>Instruments.cpp</code>, <code>DuelView.cpp</code> a <code>Station.cpp</code> napojit zdroje a přechody z oddílu 08. Ověřit odposlech v jímce, na mostě, za turbínou, pod vodou, přes reproduktory i bez zvuku.</li>
+<li><strong>Přijmout</strong>, když výstraha nepřehluší zásah, každý přechod zazní nejvýše jednou, pod vodou je vidět protivník i východ a hráči projdou zkouškou rozpoznání.</li>
+<li><strong>Návrat</strong> — zachovat pravidla C a jednoduché signály B. Vypínat jednotlivé vrstvy mixu a efektů.</li>
+</ul>
+</div></details><details id="mG"><summary><span class="num">G</span>Čtyři zbraně a společné předměty<span class="eff" aria-label="Náročnost 4 z 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><small>4/5</small></span></summary><div class="content">
+<p><strong>Výstup</strong> — čtyři dvojice modelů do ruky a pro pohled zvenku, osm odlišných výstřelů, sedm typů odměn na šestnácti stanovištích. <strong>Po F, rozměry rukou ověřit už v D · 4/5.</strong></p>
+<ul>
+<li>Připojit nový vzhled v <code>DuelView.cpp</code> a <code>Instruments.cpp</code> na stávající události boje. Zkoušet každou zbraň zvlášť přes <code>Test-Duel.py</code>, v ruce, na protějšku i ve vodě.</li>
+<li><strong>Přijmout</strong>, když projdou všechny režimy a obnovy, pohled z hlavně neovlivní zásah a podle zvuku i siluety lze poznat zbraň. Nutná čitelnost na 960 × 540.</li>
+<li><strong>Návrat</strong> — nahradit konkrétní zbraň nebo stanoviště původním zobrazením bez úpravy <code>Combat.cpp</code>.</li>
+</ul>
+</div></details><details id="mH"><summary><span class="num">H</span>Postavy a animace v obou týmech<span class="eff" aria-label="Náročnost 5 z 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><small>5/5</small></span></summary><div class="content">
+<p><strong>Výstup</strong> — společná postava, ruce, výbava, týmové znaky, pohyb a boj ve všech pohledech. <strong>Po G · 5/5.</strong></p>
+<ul>
+<li>Ověřit kostru a úchopy na první zbrani, potom rozšířit na čtyři. Zapojit <code>AvatarMotion.h</code>, <code>DuelView.cpp</code>, <code>BotChecks.cpp</code> a zkoušky přes ztrátový přenos.</li>
+<li><strong>Přijmout</strong>, když stejné vstupy člověka a bota dávají stejný pohyb i postoj, po korekci se neopakuje výstřel, značka neprozradí krytého hráče a geometrie zásahu je shodná s C.</li>
+<li><strong>Návrat</strong> — přepnout na původní model při zachování pohybu, stavu a síťových událostí.</li>
+</ul>
+</div></details><details id="mI"><summary><span class="num">I</span>Převzetí arény a sestava pro hráče<span class="eff" aria-label="Náročnost 3 z 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><small>3/5</small></span></summary><div class="content">
+<p><strong>Výstup</strong> — samostatná sestava Windows, ověřená knihovna, návod a přejímací protokol. <strong>Po A–H · 3/5.</strong></p>
+<ul>
+<li>Uzavřít nabídku v <code>Harbor.cpp</code> a <code>HarborView.cpp</code>, otestovat vstupy, síť, výkon a sestavení z čistého klonu podle oddílů 09–10.</li>
+<li><strong>Přijmout</strong>, až jsou splněny všechny podmínky vydání v oddílu 10. Uložit výsledky včetně neúspěšných pokusů a poslední ověřené opravy.</li>
+<li><strong>Návrat</strong> — předat poslední plně ověřenou sestavu, označit nedokončenou oblast a vrátit ji do příslušného kroku. Další mapa počká.</li>
+</ul>
+</div></details></div>
+<div class="reader"><p><strong>Nejprve musí fungovat rozhodnutí, zda ještě seběhnout pro brnění.</strong> Pět sekund před přílivem se rozsvítí rysky obou výjezdů. Z mostu vidíš soupeře u turbíny. Můžeš ho shodit vlnou, nebo mu přenechat jímku a vzít Vřeteno. Dole musí být z obrazu i zvuku jasné, kolik času zbývá na únik. Tohle je souboj, podle kterého bych hodnotil celý Příliv.</p>
+<p><strong>Pořadí práce je schválené.</strong> Nejprve ověřit suchou arénu a zaplavování. Potom dotáhnout jeden reprezentativní úsek, podle něj celou elektrárnu, zvuk, zbraně a postavy. Odstředivka i všechny další mapy počkají na přijetí Přílivu. Označení A–I jsou pracovní kroky uvnitř 0.7. Původní číslování 0.8 až 1.0 zůstává v plánu. CTF, schopnosti, postup, skluz i další arény jsou mimo tento rozsah.</p>
+<p><strong>Jak dokument číst.</strong> Výchozí stav pochází z místního commitu <code>be029c7c6b286ca445d80879fad99c0d333400b8</code>. Údaje z dat a starších protokolů jsou označené. Všechny nové prahy, rozpočty, jména budoucích souborů a zkoušky níže jsou doporučení. Zatím nebyla provedena žádná zkouška verze 0.7.</p>
+</div></section>
+<section id="plan"><div class="heading"><div><div class="tag">Podrobný plán / 0.6 → 0.7</div><h2>Pravidla, výroba a testy</h2></div><p>Každý oddíl otevřeš samostatně. Tisk zahrne celý plán včetně zavřených oddílů a právě zvolený stav jímky.</p></div><div class="manual"><details id="d01"><summary><span class="num">01</span>Co už funguje</summary><div class="content">
+<div class="tab"><table>
+<thead>
+<tr>
+<th>Oblast</th>
+<th>Doložený základ 0.6</th>
+<th>Co při dokončování hlídat</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Příliv</td>
+<td><a href="../Design/Priliv.json">Mapa</a> má 72 × 56 m, strop 16 m, dno 0, obvod 4, most 8 m. Čtrnáct startů, šestnáct společných stanovišť, čtyři rampy.</td>
+<td>Zachovat měřítko, orientaci, pohledy, pohyb a 37 těles. Voda je zatím návrh.</td>
+</tr>
+<tr>
+<td>Hráči</td>
+<td>Classic každý proti všem do 25, Vlna proti Žáru do 35 bodů, 10 minut. Celkem 2–8 účastníků, pět úrovní botů, česká nabídka, LAN a devět tréninkových startů.</td>
+<td>Jedna pravidlová sada pro místního hostitele, samostatný server i lidské a botí vstupy. Trénink zůstane suchý.</td>
+</tr>
+<tr>
+<td>Pohyb</td>
+<td><a href="../Design/Movement.json">Parametry</a> dávají běh 8 m/s, zrychlení 32, brzdění 28, řízení vzduchem 9 m/s², strop 12 m/s. Skok 7 m/s, tíže 20 m/s², hrana 60 ms, předstisk 100 ms.</td>
+<td>Suchá varianta je kontrolní vzorek pro každý krok. Žádné zesílení skoku či změna hitboxu kvůli vizuálu.</td>
+</tr>
+<tr>
+<td>Přenos</td>
+<td>UE 5.9, vlastní C++ a UDP, server 60 Hz. Protokol <code>0x45410601</code>, úplný přehled 1 144 B, limit 1 200 B včetně vlastní hlavičky.</td>
+<td><a href="Tymy.md">Protokol 0.6</a> uvádí 788 a 694 shodných přehledů v posledních dvou týmových zkouškách. Ani jedna neměřila vodu.</td>
+</tr>
+<tr>
+<td>Výkon</td>
+<td>Starší trénink 1920 × 1080 mimo obrazovku dosáhl při limitech 60 / 120 / 240 hodnot 60,00 / 120,00 / 239,98 FPS.</td>
+<td>Výkon osmi hráčů, nové vody a finální scény teprve změřit. Dvě fyzická zařízení zůstávají otevřenou zkouškou.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Co přesně se nahrazuje.</strong> <a href="../Source/EternalArena/PrilivArena.cpp">PrilivArena.cpp</a> skládá skrytá kolizní tělesa. <a href="../Source/EternalArena/Station.cpp">Station.cpp</a> kreslí dnešní elektrárnu a rotory. <a href="../Source/EternalArena/DuelView.cpp">DuelView.cpp</a> staví postavy, výstřely a stojany. <a href="../Source/EternalArena/Instruments.cpp">Instruments.cpp</a> kreslí HUD a syntetizuje zvuky. Každou novou vrstvu přepnout zvlášť, starou skrýt až po kontrole stejného záběru. Jedna aktivní podoba každého prvku v obraze i ve zvuku.</p>
+</div></details><details id="d03"><summary><span class="num">03</span>Suchá mapa jako měřítko</summary><div class="content">
+<p>V <a href="../Design/Priliv.json">souřadnicích mapy</a> jsou metry od severozápadu, X na východ, Y k moři, Z od dna. Výška bodu patří chodidlům. Turbína T zabírá X 30–42, Y 22–34 od dna až po strop. <strong>Střed jímky leží uvnitř turbíny.</strong> Čas úniku proto měřit z dosažitelných míst. Obdélník 36 × 32 m představuje 28,57 % půdorysu, skutečnou volnou plochu zmenšují kryty.</p>
+<h3>Šest kontrolních průchodů</h3>
+<p>Čísla jsou součty délek úseků <code>routes_xyz</code> včetně sklonu dělené ustálenými 8 m/s. Nezahrnují zrychlování, zatáčení ani boj. Z klidu na rovině trvá rozběh 0,25 s a zabere 1 m. Na dlouhé rovince přičte k ideálnímu času 0,125 s.</p>
+<div class="tab"><table>
+<thead>
+<tr>
+<th>Záznam</th>
+<th>Kontrolní body</th>
+<th align="right">Délka</th>
+<th align="right">Ideální čas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>outer</code></td>
+<td>Z (3, 9, 4) kolem vnějších krytů a zpět</td>
+<td align="right">240,16 m</td>
+<td align="right">30,02 s</td>
+</tr>
+<tr>
+<td><code>inner</code></td>
+<td>B1 → severně od T → pod mostem → jih → B1</td>
+<td align="right">76,00 m</td>
+<td align="right">9,50 s</td>
+</tr>
+<tr>
+<td><code>west</code></td>
+<td>(4, 19, 4) → R1 → (26, 19, 0) → B1</td>
+<td align="right">31,65 m</td>
+<td align="right">3,96 s</td>
+</tr>
+<tr>
+<td><code>east</code></td>
+<td>(68, 37, 4) → R2 → M3</td>
+<td align="right">31,65 m</td>
+<td align="right">3,96 s</td>
+</tr>
+<tr>
+<td><code>bridge</code></td>
+<td>(46,5 / 8 / 4) → R3 → W3 → R4 → jižní obvod</td>
+<td align="right">41,89 m</td>
+<td align="right">5,24 s</td>
+</tr>
+<tr>
+<td><code>detour</code></td>
+<td>W1 → severní obchůzka → R3 → W3</td>
+<td align="right">51,44 m</td>
+<td align="right">6,43 s</td>
+</tr>
+</tbody></table></div>
+<p><strong>Záznam před každou úpravou.</strong> Pro každou trasu uložit výchozí postoj, azimut, rychlost, vstupy po krocích, průchody branami, dotyky stěn, nejvyšší bod, konec a odchylku po opravě. Oba směry ověřit zvlášť. Snímky ze stejných míst při horizontálním FOV 105° a 16 : 9. Při shodných suchých vstupech požadovat stejné události a čas do jednoho kroku, rozdíl polohy proti referenci do 1 cm na stejném PC. Vlastní opakovací test Pístu ponechat s jeho stávající tolerancí.</p>
+<p><strong>Pět pevných pohledů.</strong> Od B1 (26, 28, 0) k západnímu čelu T. Z ústí R1 (18, 19, 0) vzhůru na západ. Z ústí R2 (54, 37, 0) vzhůru na východ. Pod mostem (46, 28, 0) k severu. Z W3 (46,5 / 28 / 8) k moři mezi K15 a K16. Přidat průlet z pruhu Pístu a dopady D1–D3. Porovnat síť kolizí, jednoduché podání a finální obraz stejnou kamerou.</p>
+<p><strong>Hratelnost před grafikou.</strong> Proměřit všech 14 startů včetně natočení a viditelnosti soupeře, prvního krytu, času k první zbrani a smrti do tří sekund od návratu. Změřit, jak často hráč z W3 ovládá oba výjezdy bez nutnosti změnit polohu. Při opakovaném problému upravit nejdřív hodnocení startu nebo čitelnost cesty. Změnu rozměrů připustit jen po doloženém opakování a samostatném schválení, včetně nových testů a grafu. Jinak původní kolize uzamknout.</p>
+</div></details><details id="d04"><summary><span class="num">04</span>Přesná pravidla jímky</summary><div class="content">
+<p><strong>Jediný zdroj pravidel.</strong> Přidat do <a href="../Design/Priliv.json">Priliv.json</a> blok <code>tide_cycle</code> podle <a href="Priliv-zaplavovani.md">návrhu</a> bez duplicitního <code>credit_s</code>. V <a href="../Tools/priliv.py">Tools/priliv.py</a> převést fáze na celé kroky, výšky a rychlost na cm, přibalit obdélník jímky a obě ústí podle skutečných ramp. Ověřit součet, kladné časy, pořadí prahů, rozsah 0–3 m a schéma. Dnes <code>build()</code> nové pole samo nepřenese. <a href="../Source/EternalArena/Bake.cpp">Bake.cpp</a> ukládá manifest do mapy. Při budoucí změně použít kopii a <a href="Import.md">kontrolovaný postup importu</a>, protože <code>-ReplacePriliv</code> vytváří celou mapu znovu. Katalog vizuálu musí jít připojit opakovaně bez ruční obnovy.</p>
+<h3>Hodiny, hloubka a poškození</h3>
+<p>Doporučuji počítat <code>n</code> jako počet dokončených aktivních kroků kola. Před prvním pohybem je n = 0. Pro příští krok vyhodnotit <code>k = (n + 1) mod 7200</code>, po jeho dokončení zvýšit n. Snímek po kroku a ukazatel v průvodci používají <code>k = n mod 7200</code>. Fáze začíná vlevo včetně, pravý kraj patří další fázi. Výška v milimetrech je přesně celočíselná.</p>
+<div class="tab"><table>
+<thead>
+<tr>
+<th>Fáze</th>
+<th>Čas</th>
+<th>Krok k</th>
+<th>Hladina v mm</th>
+<th>Informace pro hráče</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Odliv</td>
+<td>0–55 s</td>
+<td>0–3299</td>
+<td>0</td>
+<td>Suché dno, klidná bílá ryska</td>
+</tr>
+<tr>
+<td>Výstraha</td>
+<td>55–60 s</td>
+<td>3300–3599</td>
+<td>0</td>
+<td>Dvojtón, směrové šipky, odpočet 5 s</td>
+</tr>
+<tr>
+<td>Stoupání</td>
+<td>60–70 s</td>
+<td>3600–4199</td>
+<td>5 × (k − 3600)</td>
+<td>Stoupající pás a šum, odchod nahoru</td>
+</tr>
+<tr>
+<td>Příliv</td>
+<td>70–110 s</td>
+<td>4200–6599</td>
+<td>3000</td>
+<td>Stabilní značka proudu a hloubka</td>
+</tr>
+<tr>
+<td>Klesání</td>
+<td>110–120 s</td>
+<td>6600–7199</td>
+<td>5 × (7200 − k)</td>
+<td>Pás klesá, odpočet do otevření dna</td>
+</tr>
+</tbody></table></div>
+<p><strong>Objem vody</strong> tvoří jímka X 18–54 a Y 12–44 plus výřezy R1 (X 6–18, Y 16–22) a R2 (X 54–66, Y 34–40). Vzít sjednocení, včetně společné hrany, bez dvojí dávky. Uvnitř spočítat <code>d = hladina_mm − round(10 × Feet().Z_cm)</code>. Mimo objem je vždy sucho. V 0.6 odpovídají chodidla <code>Pos.Z − Half − 0,4 cm</code>. Při nulové hladině vše vypnout i při numerické odchylce. U ramp rozhoduje skutečná poloha chodidel, nákres ukazuje ideální řez podlahou.</p>
+<ul>
+<li><strong>d ≤ 0</strong> zachovává suchý pohyb. <strong>0 &lt; d ≤ 1 200 mm</strong> znamená cílovou rychlost běhu 5 m/s. <strong>d &gt; 1 200 mm</strong> navíc odečítá 10 zdraví za sekundu bez zásahu do brnění. Kontaktní bod pro běh vzorkovat na začátku každého podkroku, poškození jednou na konci serverového kroku.</li>
+<li><a href="../Source/EternalArena/Practice.cpp">Practice.cpp</a> má krok nejvýše 1/120 s. Měnit lokální cíl pohybu po zemi, zachovat zrychlení, brzdění, pořadí odrazu a suché nastavení. Neomezovat násilně let, odhoz ani odraz na 5 m/s. Při doskoku zpomalit podle stejného přiblížení k cíli. Zkontrolovat opakované skoky v hloubce. Pokud jimi půjde trvale obejít riziko, nejdřív porovnat čas expozice, změnu pohybu řešit samostatně.</li>
+<li><strong>Dávka</strong> — server u každého života přičte v hloubce 10 jednotek za krok. Za každých 60 odečte 1 HP, zbytek ponechá i při krátkém vynoření. Mimo hloubku nepřičítá. Reset při novém životě a kole, při pauze zmrazit. Tím krátké ponoření mezi skoky neošidí dávku. Navrhuji nechránit před proudem startovním štítem, protože start je předem kontrolovaný. Štít proti střelám tím nezmizí.</li>
+<li>V <a href="../Source/EternalArena/Combat.cpp">Combat.cpp</a> oddělit příčinu proudu od běžné rány. Odečet obejde absorpci, nepřidá útočníka, neukáže potvrzení vlastního zásahu. Smrt použije společnou evidenci, návrat, body a tým. <strong>Doporučení jsou 4 s, tedy do 240 kroků včetně</strong>, stejně jako <a href="../Design/Classic.json">Classic.json</a>. Starší návrh uváděl 3 s. Od kroku 241 jde o vlastní smrt. Změna týmu ruší starou zásluhu.</li>
+<li>V <code>HostFrame</code> doporučuji pořadí pohyb a běžné útoky → přímé zásahy → projektily → zóny → proud jen živým → sběr přeživších → rozhodnutí kola → návraty. Ze dvou smrtících příčin vznikne jediné vyřazení. Při útoku poslední ranou dostane bod střelec. Voda nemění dráhy, viditelnost pro zásah, kompenzaci, výbuchy ani zóny.</li>
+</ul>
+<h3>Hranice, které mohou změnit hru</h3>
+<p><strong>Výstraha nezačíná poškozením.</strong> V čase 60,000 s má hladina stále nulu, krok 3601 přidá 5 mm. Přesně 64,000 s je na dně 1,2 m bez zranění, první hluboký krok je 3841. Od sirény je tak přibližně devět sekund na útěk. První celý bod při čistém vstupu do hloubky padne v kroku 3846. Při poklesu je na dně přesně v kroku 6960 (116 s) opět bezpečná hloubka, zpomalení trvá do vyschnutí.</p>
+<p><strong>Rampy jsou částečně pod hladinou už při běžném přílivu.</strong> R1 i R2 stoupají o 4 m na 12 m půdorysu. Při výšce 3 m je mokrých prvních 9 m vodorovné délky, z toho prvních 5,4 m je hlouběji než 1,2 m. Na R1 jsou ideální hranice X 9 a 12,6 m, na R2 X 63 a 59,4 m. Za těmito body ověřit obě strany hranice, skok na hranu a klouzání podél stěny. Na obvod ve 4 m zbývá metr, most je v 8 m, R3 a R4 zůstávají suché.</p>
+<p><strong>Píst jako únik.</strong> V testovací scéně dát hráči legálně sebraný Píst, nechat ho seskočit na volnou jižní část dna do (31, 38, 0), natočit k jihu, sklopit o 60° a odrazit. Pro rychlosti 9,25 a 14,5 m/s platí výška <code>14,5t − 10t²</code>. Vodorovnou vzdálenost 6 m k hraně urazí za 0,649 s, výška je přibližně 5,19 m. Na sestupu protne 4 m v 1,079 s po 9,98 m. Očekávaný dopad poblíž (31, 48, 4) ověřit kapslí. Účet je 8 zdraví, dvě nálože a skutečná dávka za pobyt v hloubce. Zkusit také 8 a 9 HP, jednu nálož, úhel pod 55°, příliš blízkou stěnu a nízký strop. Při přílivu běžný skok dosáhne jen 1,225 m nad dnem, takže nevyvede chodidla z hluboké zóny.</p>
+</div></details><details id="d05"><summary><span class="num">05</span>Stejný okamžik pro server a klienty</summary><div class="content">
+<h3>Proč nestačí vzít zbytek z čísla paketu</h3>
+<p>V <a href="../Source/EternalArena/Duel.cpp">Duel.cpp</a> roste <code>State.Tick</code> i při zmrazení. <code>State.Frame</code> přibývá také v rozcvičení a části odpočtu. <a href="../Source/EternalArena/Classic.cpp">Classic.cpp</a> při resetu mění <code>Round</code> a fázi. <code>Remaining</code> při přerušení změní význam. <code>Age</code> používají zkušební scénáře. Pozdní klient tedy z jediného <code>Frame % 7200</code> začátek aktivního kola nezjistí.</p>
+<p><strong>Doporučená úprava původního předpokladu o nulových bajtech.</strong> Do úplného <code>FBoard</code> přidat 32bitový <code>ActiveSteps</code> a 32bitové <code>RulesId</code> s dohodnutou verzí dat a variantou Sucho / Cyklus. Fáze přílivu a výška se dopočítají na obou koncích. Rozpočet přehledu vychází na <strong>1 152 B</strong>, tedy rezerva 48 B. Je to odhad před sestavením. Skutečné zarovnání zjistit přes <code>sizeof</code> a zachycené datagramy všech typů. Pokud lze stejný výsledek doložit bez rozšíření na všech hranách včetně pauzy a předčasného prodloužení, lze zvolit menší variantu. Prioritou je jednoznačná obnova.</p>
+<ol>
+<li>V <a href="../Source/EternalArena/Duel.h">Duel.h</a> a <a href="../Source/EternalArena/ArenaWire.cpp">ArenaWire.cpp</a> verzovat formát, například <code>0x45410701</code>. Zkontrolovat relaci, kolo, pořadí, profil a meze času. Odmítnout směs 0.6 a 0.7 s českou zprávou. Sucho lze volit při založení srovnávacího zápasu, klient pouze převezme pravidla. Při neznámé verzi dat zastavit vstup do zápasu.</li>
+<li>Vynulovat počítadlo při novém kole. Rozcvičení, běžný odpočet i poslední uzamčené sekundy jsou suché. Přičítat jen při simulaci <code>Play</code> a <code>Extra</code>, včetně kroku ukončujícího hru. V pauze, při obnovení a výsledcích držet poslední hodnotu. Prodloužení pokračuje plynule. Po standardních 36 000 krocích vychází začátek cyklu, předčasná shoda na limitech může nastat jinde.</li>
+<li>Stejnou funkci vzorkování předat do <code>FDuel::Simulate → ARunner::Advance → Step</code> jako neměnný kontext. Při <code>Read</code> vyjít z potvrzené přesné polohy, života, <code>Ack</code> a aktivního kroku. Přehrát každou zbylou položku <code>Pending</code> po jednom kroku od n + 1. Nový <code>ClientFrame</code> vezme další index. Sekvence vstupu neurčuje čas vody. Server může udělat krok i s prázdnou frontou. Další potvrzení proto vždy znovu ukotví odhad.</li>
+<li>U opožděného připojení načíst z prvního platného přehledu také <code>Ready</code> a <code>Generation</code>. Při staré relaci, duplicitě nebo změně života nevracet lokální historii. Život resetuje osobní expozici, světové hodiny zůstávají. Po obnovení spojení použít poslední platný snímek před jakoukoli předpovědí.</li>
+<li>Ostatní postavy zůstávají v interpolaci se zpožděním čtyř kroků. Jejich drobné cákance odvodit z času zobrazené polohy. Vlastní hladinu, odpočet a varování vázat na odhad aktivního kroku. Sirénu identifikovat relací, kolem, pořadím cyklu a přechodem. Nepouštět ji při každém přepočtu. Při vstupu uprostřed varování ukázat zbývající čas a přehrát jediný krátký signál.</li>
+</ol>
+<h3>Starty a zásoby</h3>
+<ul>
+<li><strong><a href="../Source/EternalArena/Combat.cpp">Spawn</a></strong> před hodnocením vyřadí S13 (21, 15, 0) a S14 (37, 41, 0) při stoupání, přílivu i klesání. Konzervativně zavřít už v kroku 3480, přesně dvě sekundy před začátkem stoupání. Navíc pro každý start prověřit celý následující interval 120 kroků proti vodě včetně hranice cyklu. Znovu otevřít při k = 0. Ověřit 3479/3480, 3599/3600 a 7199/0. Za přílivu zbude šest horních míst každému týmu. Filtr musí platit i při nouzovém výběru druhé strany. Bez místa zopakovat pokus podle 0.6.</li>
+<li><strong><a href="../Source/EternalArena/Supplies.cpp">Supplies</a></strong> nejprve dokončí splatný čas obnovy včetně zvýšení generace právě jednou. Potom přeskočí uchazeče, pokud je bod stanoviště pod hladinou. <code>Ready == 0</code> samo nestačí. Nepřepínat generaci při pouhém namočení. Stejná podmínka řídí zobrazení, místní zvuk poslední sekundy a vjemy botů. Při vyschnutí bez dalšího přídělu rovnou zobrazit připravený předmět. V první sekundě po vynoření neposílat opožděné zvuky.</li>
+<li><strong>Čtyři dotčená místa</strong> — W5 (36, 16) Hřeben 20 s, B1 (26, 28) +50 brnění 30 s, H4 (23, 36) +25 zdraví 15 s, M3 (37, 37) munice 12 s. Ostatních dvanáct včetně W3 zůstává dostupných. Příklad pro B1 sebraný v 54. sekundě má obnovu v 84. sekundě. Ta proběhne skrytě. V čase 120 s smí uspět jeden ze dvou hráčů, i když ještě dobíhají staré pakety.</li>
+</ul>
+</div></details><details id="d06"><summary><span class="num">06</span>Jak se boti dostanou ven</summary><div class="content">
+<p><a href="../Design/Priliv.nav.json">Současný graf</a> má 186 uzlů, 1 430 orientovaných sousedství běhu, čtyři dvojice ramp a tři jednosměrné pády. Z dat jsem přepočítal dosažitelnost bez pádů. Horních 138 uzlů zůstane propojených i bez jímky. Všech 48 uzlů dna má cestu k oběma výjezdům. To je vlastnost grafu, průchod kapsle při zaplavení se musí teprve ověřit.</p>
+<div class="tab"><table>
+<thead>
+<tr>
+<th>Odkud</th>
+<th>Kudy ven</th>
+<th align="right">Nejkratší cesta po grafu až na obvod</th>
+<th align="right">Při 8 m/s</th>
+<th align="right">Při 5 m/s</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>W5</td>
+<td>R1</td>
+<td align="right">31,20 m</td>
+<td align="right">3,90 s</td>
+<td align="right">6,24 s</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>R1</td>
+<td align="right">27,19 m</td>
+<td align="right">3,40 s</td>
+<td align="right">5,44 s</td>
+</tr>
+<tr>
+<td>H4</td>
+<td>R1</td>
+<td align="right">35,74 m</td>
+<td align="right">4,47 s</td>
+<td align="right">7,15 s</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>R2</td>
+<td align="right">29,65 m</td>
+<td align="right">3,71 s</td>
+<td align="right">5,93 s</td>
+</tr>
+<tr>
+<td>Nejvzdálenější uzel 97 (22, 42, 0)</td>
+<td>R1</td>
+<td align="right">41,82 m</td>
+<td align="right">5,23 s</td>
+<td align="right">8,36 s</td>
+</tr>
+</tbody></table></div>
+<p>Jde o délku nejkratší cesty do bližšího ústí po hranách běhu na dně plus √160 m výjezdu. Oba časy předpokládají konstantní rychlost na celé trase. Nejsou zárukou úniku v boji.</p>
+<ol>
+<li><a href="../Tools/navigation.py">Generátor</a> má značit části hran dotčené vodou podle průsečíku s objemem a výškovým profilem. Pouhé vypnutí názvů <code>inner</code>, <code>west</code> a <code>east</code> vynechá řadu spojnic, oba směry ramp a dopady D1–D3. Přidat kontrolu dosažitelnosti pro sucho, zákaz vstupu i únik.</li>
+<li><a href="../Source/EternalArena/BotServer.cpp">BotServer.cpp</a> předá aktivní krok, čas do nebezpečí, vlastní hloubku a veřejný signál. Pozorování předmětů zůstává omezené viditelností a <a href="../Design/Bots.json">profilem</a>. Zatopení nesmí prozradit, kdo či kdy zvedl B1.</li>
+<li><a href="../Source/EternalArena/BotPlan.cpp">BotPlan.cpp</a> porovná čas vstupu, úkolu a výstupu s dosažením hluboké vody. Kalkulovat po úsecích podle očekávané výšky, přičíst čas otočení podle profilu a počáteční rezervu 1,5 s na vyhnutí. Vstup zamítnout, když chybí čas, nejpozději při siréně. Varování nebo odhození dolů vyvolá rozhodnutí hned, nečeká se na běžných 0,65 s.</li>
+<li>V jímce použít úkol <code>Únik</code>. Dno pro odcházejícího zůstává průchozí i za přílivu, výjezdy směřují ven, návraty a pády dovnitř jsou zakázané. Počítat cenu podle času v hloubce, potom délky a hrozeb. Vybrat dostupné místo na obvodu, neotočit se v polovině rampy za odměnou. Při změně směru dát přednost stejné rampě, pokud druhá neušetří aspoň 1 s. Při zablokování přepočítat okamžitě.</li>
+<li>Při nulovém pokroku 1,25 s změnit mezibod, po druhém pokusu druhý výjezd. Když bot spadne mimo graf, najít dosažitelnou spojnici stejného patra, prověřit kapsli a výšku. Nikdy ho nepřemístit. <a href="../Source/EternalArena/BotInput.cpp">BotInput.cpp</a> stále převádí záměr na <code>FIntent</code>. Žádné znalosti animací, teleport ani povinný skok Pístem.</li>
+<li><strong>Převzetí</strong> vyžaduje 48 × 5 výchozích kombinací při siréně, zvlášť otočených od východu. Bez soupeře a bez Pístu musí všechny opustit dno před první ztrátou HP. Při pádu do plné vody s 100 HP musí všichni přežít cestu k suché části. Opakovat s odhozem, ze spodku obou ramp a s náhodným bojem. Zapisovat pokrok, opakování dvojic uzlů a úmrtí ve vodě. Převzít z <a href="../Tools/Test-Bots.py">Test-Bots.py</a> okna 6/12 s s mezemi 3/8 m ve stejném životě. Každé porušení při úniku vyšetřit, opakované kroužení je důvod k opravě i při překročení těchto vzdáleností.</li>
+</ol>
+</div></details><details id="d07"><summary><span class="num">07</span>Výtvarný vzor a výroba elektrárny</summary><div class="content">
+<p><strong>Směr</strong> — hráč se pohybuje v ohromné přílivové elektrárně těsně před bouří. Uvnitř matný světlý beton, tmavá ocel a měděné sběrnice. Sůl stéká od spár, gumové hrany poznamenal provoz, u dna zůstávají tři pruhy po vodě. Vnější světlo je chladné, strojovna má teplé pracovní lampy. Akcenty slouží orientaci. Čistá modrá a oranžová na pohyblivých siluetách zůstanou vyhrazené týmům.</p>
+<h3>Nejdřív jeden průřez</h3>
+<p>V D postavit západní stěnu turbíny, podlahu B1, ústí R1, jeden výškoměr, spodní líc mostu a výhled na moře. Pro první porovnání stačí jedna finální zbraň v ruce, barevné zástupné siluety obou týmů a prototyp výstrahy. Předvést 30 s stejného pohybu při maximální rychlosti se zastavením v pěti kontrolních pohledech. Uložit i statickou dvojici jednoduchá / nová podoba a tepelné zobrazení nákladů vykreslení. Přijmout jen vzorek, který zvládne rozpočet níže a umožní alespoň čtyřem z pěti nových hráčů do dvou sekund ukázat východ a rozlišit strany.</p>
+<h3>Zóny a stavebnice</h3>
+<div class="tab"><table>
+<thead>
+<tr>
+<th>Zóna</th>
+<th>Charakter a orientace</th>
+<th>První výrobní seznam</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Turbína T, střed</td>
+<td>Měděný prstenec, rotující vnitřní věnec za mříží, bílá radiální čísla. Výřezy nesmějí vypadat průchozí.</td>
+<td>Půdorys 12 × 12 m, horní hrana v 16 m. Segment věnce, kryt, žebra, náboj, lopatka a servisní dvířka. Rotace jen uvnitř obrysu.</td>
+</tr>
+<tr>
+<td>Jímka a K13–14</td>
+<td>Tmavá keramika, světlé směrovky, stupnice 0 / 1,2 / 3 m, odtokové štěrbiny. Východy čitelné i zespodu.</td>
+<td>Čtyřmetrová stěna, mokrý sokl, rohová výpusť, světelná lišta, štítek výšky a schránka B1.</td>
+</tr>
+<tr>
+<td>R1 a R2</td>
+<td>Šikmé šipky a velké číslice na obou koncích, R1 s potrubím, R2 s kabelovými svazky.</td>
+<td>Dvojice klínů šířky 6 m, běhu 12 m a převýšení 4 m. Dělení po 3 m v půdorysu. Pevně označit skok přes výřez R1.</td>
+</tr>
+<tr>
+<td>Obvod a K1–12</td>
+<td>Západ je servisní dílna, sever rozvodna, východ výměníky, jih výhled do bouře. Odlišit i bez barvy.</td>
+<td>Podlahy 4 × 4 a 4 × 2 m, panely 4 × 4, rohy, kryty, výplně 1, 2 a 3 m, spáry, průzory a tři druhy technických čel. Souvislou stěnu opticky neotevřít dveřmi.</td>
+</tr>
+<tr>
+<td>R3, R4, W3 a K15–16</td>
+<td>Ocelová lávka se světlým spodkem. Jediná přímá osa k Vřetenu.</td>
+<td>Deska mostu 8 × 16 × 0,4 m. Každá horní rampa šířky 6 m, běhu 8 m, převýšení 4 m. Atypické kryty 3 × 2 m. Hrany bez falešného zábradlí.</td>
+</tr>
+<tr>
+<td>Jižní plášť a horizont</td>
+<td>Bouřkové mraky, vzdálené stožáry, příboj na vlnolamu. Na jihu zůstává uzavřená kolize.</td>
+<td>Rám průzoru, sklo s viditelnou spodní hranou, větrné clony, levný vzdálený povrch moře, siluety a mlha za halou.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Opakovaně použitelná knihovna.</strong> Oddělit zdroje <code>ArtSource/Arena/</code> a <code>ArtSource/Priliv/</code> od herních assetů <code>Content/Arena/</code> a <code>Content/Priliv/</code>. Společné prvky nesmějí odkazovat zpět na konkrétní mapu. Každý díl má záznam o autorovi, původu, zdroji, exportním profilu, rozměrech, pivotu, materiálech, stupních detailu a příkladu použití. Vlastní originální tvary, textury, zvuky a nahrávky. U každé případné externí vstupní složky doložit oprávnění před zařazením. Velké zdroje ukládat v předem prověřeném verzovaném úložišti. Sestavení musí fungovat ze sledovaných herních souborů bez Blenderu.</p>
+<ol>
+<li>V Blenderu modelovat v metrech. Osa dílu pro délku je lokální X. Pivot panelu dát do dolního spojovacího rohu, podlahy na horní roh nášlapu, rampy do středu dolní hrany, rotoru do osy a zbraně do úchopu. Aplikovat měřítko, ověřit orientaci normál a nepoužívat záporné měřítko pro zrcadlené značení.</li>
+<li>Zkušební FBX s metrovou kostkou, směrovou šipkou a R1 musí mít v UE hranu 100 cm, správnou orientaci a scale 1. Pro umístění použít jednou převod z návrhu <code>(−100Y, 100X, 100Z)</code>. Například W3 má chodidla (−2800, 4650, 800) cm. Body už převedené v manifestu znovu nenásobit.</li>
+<li>Připravit UV0 pro opakovaný povrch, společný pás hran a samostatné značky. Cíl 256 px/m pro běžné díly a 512 px/m v detailu. Není nutné vyrábět vlastní velkou texturu pro každou stěnu. UV1 bez překryvu pro případ pečeného osvětlení. Sdílet základní materiály ocel, beton, polymer, emise, sklo a voda, udržet 1–2 materiálové sloty na běžném dílu.</li>
+<li>Jména například <code>SM_Arena_Panel_4x4_A</code>, <code>SM_Priliv_Rotor_A</code>, <code>MI_Arena_SteelWet</code>, <code>SK_Arena_Runner</code>. Vyrobit detailní, střední a vzdálenou podobu s výchozími 100/50/20 % trojúhelníků. Přepínat podle velikosti v obraze. Kritické obrysy hran a týmové znaky ponechat. Opakované rámy a žebra sdružovat po zónách, aby šly skrýt za kryty.</li>
+<li>Importovat bez automatické kolize. Vizuální komponenty mají vypnutou kolizi i vliv na navigaci a střelecké dotazy. Spodní světlost horních ramp alespoň 3,60 m, pod mostem 7,60 m. Zachovat 33 boxů a čtyři konvexní rampy. Zkontrolovat kapslí o poloměru 42 a výšce 192 cm, sítí paprsků kolem rohů a pády z mostu. U nových zdrojů ověřit uvaření všech odkazů v čistém balíčku.</li>
+</ol>
+</div></details><details id="d08"><summary><span class="num">08</span>Světlo, zvuk, boj a ovládání</summary><div class="content">
+<h3>Dvě různé vody</h3>
+<p>Vnější moře žije vlastním pomalým rytmem mimo arénu. Pěna, déšť a dálkové výboje zůstávají za průzory, blesk nemění expozici celé obrazovky. V hale použít stabilní základní světlo, místní odlesky a omezený počet stínujících zdrojů. Tmavá silueta musí číst proti stěně, světlejší proti hloubce. U mostu podržet světlo i na spodní straně. Při špatné orientaci upravit jas pozadí dřív než přidat obrysy postav.</p>
+<p>Herní hladina je rovina oříznutá na jímku a oba klíny výjezdů. Jemný pohyb normál, pěna u stěn a lokální kruhy při dopadu mají čistě vizuální význam. Bez plošné fyzikální simulace, změny gravitace nebo lomu posouvajícího cíl. Vizuální odchylku kontaktní čáry držet do 2 cm. Kamera má vlastní přechod při ponoření očí ve výšce 1,62 m nad chodidly, s hysterezí ±3 cm proti blikání. Varování o poškození stále používá chodidla. Cákance omezit počtem a vzdáleností, výstřel ani vlna nemění výšku vody.</p>
+<h3>Zvuk a informace</h3>
+<p><a href="../Source/EternalArena/Instruments.cpp">Instruments.cpp</a> dnes vytváří krátké syntetické zvuky a dvourozměrnou atmosféru. Navrhuji oddělit lokální UI, vlastní zbraň, prostorové události a prostředí. Tři pevné vrstvy tvoří rotor u T, příboj na jihu a vpusti u výjezdů. U stěny zvuk tlumit podle stejné geometrie, pod mostem přidat krátký kovový dozvuk. Počáteční rozpočet 32 současných hlasů na klienta s rezervou pro rozhodující signály.</p>
+<div class="tab"><table>
+<thead>
+<tr>
+<th>Priorita</th>
+<th>Zvuk a chování</th>
+<th>Čtení bez zvuku</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 · nebezpečí</td>
+<td>V 55 s dva krátké odlišné tóny, potom pouze poslední impuls před růstem. Tlumení strojů o 6 dB na 0,8 s. Poškození proudem sdružit, přibližně dva impulsy za sekundu.</td>
+<td>Bílo-jantarový šrafovaný pás, šipky nahoru, číslo výjezdu, odpočet a symbol výboje. Nezaměnit za oranžový trojúhelník Žáru.</td>
+</tr>
+<tr>
+<td>2 · boj</td>
+<td>Nepřekrýt potvrzení zásahu ani směr nepřátelské rány. Výstřel cizí zbraně patří ke zdroji. Pod vodou tlumit hlavně prostředí.</td>
+<td>Směrový ukazatel pro střelbu, odlišný spodní pruh pro proud. Zásah potvrzuje server.</td>
+</tr>
+<tr>
+<td>3 · orientace</td>
+<td>Kovové kroky na mostě, beton na obvodu, mělké cákání dole. Lokální upozornění na obnovu jen u přístupného stojanu do 14 m.</td>
+<td>Aktivní model, prázdný prstenec, poslední sekunda a přeškrtnutá ponořená značka.</td>
+</tr>
+<tr>
+<td>4 · atmosféra</td>
+<td>Turbína, moře, déšť, odtok. Omezit při souběhu, vypnout vzdálené zdroje mimo doslech.</td>
+<td>Pomalý rotor, změna lesku soklu a ústup pěny.</td>
+</tr>
+</tbody></table></div>
+<p>Sluchátka, stereo reproduktory, mono i vypnutý zvuk. Porovnat odpočet kola a sirénu po obnovení hry. Dodat přepínač pro omezení záblesků a pohybu kamery, stálé značky bez blikání a samostatnou hlasitost výstrah. Případná chyba zvukového assetu nesmí umlčet záložní výstrahu.</p>
+<h3>Zbraně a předměty</h3>
+<p>Pro každou zbraň vytvořit detail do ruky s pažemi, odlehčený světový model, náhled na stojanu a siluetu v HUD. Jedna sada kotev pro úchop, podpůrnou ruku, ústí a alternativní výstup. Oba modely vycházejí ze stejného tvaru. Výstřel řeší <a href="../Source/EternalArena/Combat.cpp">Combat.cpp</a>, obraz smí spojit ústí s potvrzeným bodem zásahu. Zpětný ráz je lokální, zásah se nepotvrdí před serverem. Při opakování vstupů potlačit druhý zvuk a záblesk pomocí života, čísla vstupu a potvrzené události.</p>
+<div class="tab"><table>
+<thead>
+<tr>
+<th>Model a zásoba</th>
+<th>Levé tlačítko · A</th>
+<th>Pravé tlačítko · B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Spona · dvě ploché čelisti, neomezená</td>
+<td>14 do 48 m, 0,12 s. Krátká bílá čárka a suché cvaknutí, bez trvalé světelné stěny.</td>
+<td>38, disk 25 m/s po 1,6 s, jediný odraz, 0,65 s. Roztočení prstence a ostrý zvuk v bodě odrazu.</td>
+</tr>
+<tr>
+<td>Píst · masivní válec s bočním ventilem, 8 / +4 / 16</td>
+<td>76 přímo nebo exploze do 3,5 m, až 60 soupeři a 30 sobě, 0,82 s. Střela 32 m/s, život 2 s. Krátké jádro a tlumený úder.</td>
+<td>Vlna 18 do 6 m, ±30°, 0,95 s. Rozpínavý oblouk a odfuk. Na zemi při 55° dolů vlastní odraz, dvojitá ryska a pulz od chodidel.</td>
+</tr>
+<tr>
+<td>Hřeben · vějíř zubů, 10 / +5 / 20</td>
+<td>Devět paprsků po 11, poloúhel 5°, dosah 24 m, 0,75 s. Krátký široký záblesk a jediný zvuk salvy.</td>
+<td>Tři čitelné hroty po 35, směry −8/0/+8°, 16 m/s, 1,2 s, prodleva 1,05 s. Tři dozvuky podle dopadu.</td>
+</tr>
+<tr>
+<td>Vřeteno · podélná cívka, 5 / +2 / 10</td>
+<td>70 do 80 m, stopa 0,35 s, prodleva 1,10 s. Tenká linka a krátký vysoký tón.</td>
+<td>Šipka 40 m/s až 1 s. Do těla jednou 40, na povrchu pole o poloměru 2,5 m na 1,4 s, jednou 40 na soupeře při viditelnosti. Prodleva 1,35 s. Kruh se uzavírá s koncem zóny.</td>
+</tr>
+</tbody></table></div>
+<p>Čísla vycházejí z <a href="Arsenal.md">arzenálu</a>. Zásoba znamená první sběr / další dávku / maximum. U omezených zbraní A stojí jednu a B dvě. Přepnutí 0,30 s nesmí zkrátit starší prodlevu. Zachovat jeden součet vějíře před brněním, jediné poškození výbuchem a nahrazení staré zóny novou. W1–W5 mají obnovu 20 s. B1 použije dva segmenty štítu a B2–3 jeden, H1–4 bílý kříž ve výřezu, M1–4 trojici článků. Zachovat zdraví do 100, brnění do 75 a zamezit sběru bez přínosu. Síťová zkouška musí oddělit sebrání od pouhého zhasnutí ve vodě.</p>
+<h3>Postava, pohyb a nabídka</h3>
+<ul>
+<li><strong>Postava</strong> — jeden původní pracovní oblek obsluhy elektrárny, kompaktní přilba se světlým průzorem ukazujícím směr, izolované rukávy a přezky. Vlna má modrý kruh s bodem a vodorovný pás, Žár oranžový trojúhelník a šikmý pás. FFA má samostatnou výraznou červenou variantu. Značky viditelné jen přes volný výhled, ne přes T ani K1–16.</li>
+<li><strong>Animace</strong> — společná kostra, klid, rozběh, běh vpřed i vzad a do stran, zastavení, otočení, odraz, let, dopad, Píst, zásah, smrt, návrat, zvednutí zbraně, A/B a přepnutí. Vyrobit vrstvy trupu, rukou a nohou. Přidat masku ochrany po návratu. Animace na místě, posun vždy určuje simulace. Mezery v póze, plování chodidel a průnik rukou kontrolovat na všech rampách při 60/120/240 Hz.</li>
+<li><strong>Napojení</strong> — rozšířit <a href="../Source/EternalArena/AvatarMotion.h">FAvatarMotion::Sample</a> o směr pohybu vůči pohledu, kontakt, vertikální rychlost a potvrzenou akci. Vlastní ruce čtou predikci, ostatní postavy interpolovaný stav. Přechod do nového života vyčistí pózu. Server nepotřebuje kostru. <a href="Boti.md">Rozdělení taktiky a vstupů</a> zůstává zachováno.</li>
+<li><strong>Nabídka a HUD</strong> — v kartě Přílivu ukázat krátký výklad cyklu, start bez dalších kliknutí, osobní skóre v existující tabulce. Pod časem kola krátký stav jímky s ikonou a sekundami do přechodu, při pobytu dole navíc směr bližšího dosažitelného výjezdu. Priorita patří zaměřovači, zdraví, munici a týmu. Ověřit 960 × 540, 1280 × 720, 1920 × 1080 a široký formát, delší české názvy a odstíny šedi. Zachovat myš, WASD, držený skok, česká čísla bez Shiftu, NumPad, Q, kolečko, H/F1, Tab, Esc a volitelné XInput. R a devět startů pouze v tréninku.</li>
+</ul>
+</div></details><details id="d09"><summary><span class="num">09</span>Jak poznáme, že změna pomáhá</summary><div class="content">
+<h3>Síť a pravidla</h3>
+<p>Ponechat <a href="Tymy.md">původní postupy 0.6</a> a přidat budoucí <code>Tools/test_tide.py</code> pro aritmetiku, <code>TideChecks.cpp</code> pro pravidla a <code>Tools/Test-Tide.py</code> pro samostatné procesy. Zkušební nastavení smí existovat jen v řízené místní zkoušce. Běžný klient nesmí posouvat příliv, hráče ani body.</p>
+<div class="tab"><table>
+<thead>
+<tr>
+<th>Zkouška</th>
+<th>Důkaz pro přijetí</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hodiny</td>
+<td>Prověřit krok před, v a po 0, 3300, 3480, 3600, 3840, 4200, 6600, 6960 a 7200. Navíc d = 0, 1, 1199, 1200 a 1201 mm na obou rampách a ve skoku. Stejná výška na serveru i u klientů pro stejný potvrzený krok.</td>
+</tr>
+<tr>
+<td>Pohyb a život</td>
+<td>Po ustálení při 0,6 m běh 5 m/s, bez zranění. Dvě sekundy hluboko odečtou 20 HP při 0 i 75 brnění. Vyzkoušet přerušované ponoření, odraz, úmrtí a návrat, zásah v krocích 239/240/241 po odhození i souběh poslední rány s proudem.</td>
+</tr>
+<tr>
+<td>Předměty a starty</td>
+<td>Zkusit všechny typy, souběh, plné zásoby, časovač pod hladinou a současné vynoření. Pro každou fázi alespoň 100 výběrů startu na stranu s různým obsazením. Nula mokrých startů, dvojích přídělů a škod spojenci.</td>
+</tr>
+<tr>
+<td>Čas přes změnu kola</td>
+<td>Vynutit přerušení dvě sekundy před vzestupem, návrat v limitu, propad pod dva, výsledky, nové kolo, shodu po 600 s i dřívější prodloužení. Kontrolovat stav po prvním platném přehledu. Žádné dvojí hlášení sirény.</td>
+</tr>
+<tr>
+<td>Síť</td>
+<td>Dva, čtyři a osm skutečných procesů klientů přes loopback, zvlášť 1+3 a 4+4 s boty. Oba módy přímo i s přidanými 40 ms v každém směru, přibližně 1 % ztrát, duplikacemi a přeházením. Odmítnout devátého, vrátit odpojeného a připojit nového ve všech pěti fázích.</td>
+</tr>
+<tr>
+<td>Měření shody</td>
+<td>Porovnat <code>Round/ActiveSteps</code>, hloubku ze stejné polohy, účinek, životy, skóre a generace. Nula neshod potvrzených událostí. Po ustálení do 0,5 s od posledního vstupu rozdíl stojícího hráče do 1 cm. Za pohybu p95 korekcí u vody nejvýše o 5 cm nad suchým párem. Zvlášť vyhodnotit úmyslné odhozy a návraty.</td>
+</tr>
+<tr>
+<td>Maximální zátěž</td>
+<td>Zvlášť otestovat interní kapacitu 16 pozic, 128 projektilů a 16 zón. Fyzicky nejvýše osm účastníků zápasu. Zaznamenat velikost každého typu datagramu včetně hlavičky, RTT, skutečné ztráty, čekající události a obnovu stavu. Nula nad 1 200 B a žádná ztracená platná akce po dorovnání.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Opakovat původní regrese.</strong> Kontroly dat a navigace, <code>EternalArena.Priliv.EditorPlay</code>, <code>BotLayers</code>, <a href="../Tools/Test-Priliv.ps1">pohyb</a>, <a href="../Tools/Test-Duel.py">zbraně</a>, <a href="../Tools/Test-Classic.py">FFA</a>, <a href="../Tools/Test-Harbor.py">týmy a nabídka</a> a <a href="../Tools/Test-Bots.py">boti</a>. Zahrnout 35 scénářů arzenálu, 55 týmových podmínek a 1 033 kontrol pohybu v suchém profilu. Přidat mokré varianty. Nadále vyžadovat 5,60 m, navázaných 7,70 m přes R1 a 1,0833 s z pruhu na W3 v původním <a href="Tests.md">testu tréninku</a>.</p>
+<h3>Hraní s lidmi</h3>
+<p>Pro 2, 4 a 8 účastníků v obou módech připravit nejméně dva páry kol Sucho / Cyklus na velikost a mód. Vystřídat pořadí a strany. Jednu dvojici kol hrát výhradně s lidmi, druhou s boty tam, kde to počet dovolí. Pro dva zvlášť člověk proti člověku a člověk proti botovi. Pět obtížností dále vyzkoušet ve scénářích úniku. U sehrané skupiny i nováčků oddělit výsledky podle zkušenosti. Zapisovat počet skutečných lidí a botů, předčasně ukončená kola a počet pozorování.</p>
+<ul>
+<li>Alespoň čtyři z pěti nových hráčů do dvou sekund správně označí tým i únik při siréně bez zvuku. Při chybě upravit tvar, kontrast nebo polohu ukazatele.</li>
+<li>Při více než 10 % úmrtí do 3 s od návratu nebo nárůstu o více než 5 procentních bodů oproti suchu zkontrolovat přímé výhledy a výběr startů. Rozhodovat až po alespoň 30 návratech za podmínku, jinak přidat kola.</li>
+<li>Zapsat dobu na W3, podíl fragů z mostu, použití obou výjezdů, B1 a smrt proudem. Při opakovaném zvýšení podílu fragů z mostu o 15 procentních bodů nebo více zkusit nejprve kratší maximum 35 s a delší odliv 60 s. Celkem stále 120 s. Měnit jednu příčinu po druhé a přepočítat všechny hranice.</li>
+<li>Přesáhne-li proud 15 % úmrtí bez zásahu soupeře, rozlišit nepochopenou výstrahu, uváznutí a dobrovolný risk. Nejdříve zvýraznit šipky a čas, potom porovnat 8 proti 10 HP/s. U 8 HP/s přepočítat dávky. Pokud se po vyschnutí nikdo nevrací pro B1, prověřit čitelnost otevření a cestu z mostu.</li>
+</ul>
+<p><strong>Dva skutečné počítače.</strong> Se souhlasem účastníků použít stejnou sestavu na důvěryhodné privátní síti, stejná první tři čísla IPv4 a povolený UDP 28742. Založit přes menu, připojit kódem, vystřídat hostitele, vyzkoušet špatný kód, návrat během výstrahy, odchod hostitele a nový zápas. Ověřit skóre a čas bez sdílení kódu v protokolu. Žádný veřejný server. Když fyzická zkouška neproběhne, zůstává položka otevřená.</p>
+<h3>Výkon při plném zápase</h3>
+<p>Cíl 120 FPS dává <strong>8,33 ms na snímek</strong>. Následující rozpočty jsou cíle pro vývojový počítač. Časy vláken a GPU se mohou překrývat. Nesčítat je do jedné hodnoty.</p>
+<div class="tab"><table>
+<thead>
+<tr>
+<th>Metrika</th>
+<th align="right">Cíl p95</th>
+<th>První zásah při překročení</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Celý snímek</td>
+<td align="right">≤ 8,33 ms, p99 ≤ 12,5 ms</td>
+<td>Rozlišit CPU, GPU, čekání a načítání. Vypsat i nejhorší snímky.</td>
+</tr>
+<tr>
+<td>Herní vlákno hostitele včetně serveru</td>
+<td align="right">≤ 4,0 ms</td>
+<td>Měřit boty, kolize, aktualizaci kostry a zvukové dotazy zvlášť.</td>
+</tr>
+<tr>
+<td>Vykreslovací vlákno</td>
+<td align="right">≤ 4,0 ms</td>
+<td>Seskupit stejné díly, omezit počet samostatných materiálů a dynamických komponent.</td>
+</tr>
+<tr>
+<td>GPU celkem</td>
+<td align="right">≤ 7,5 ms</td>
+<td>Z toho předběžně 3,5 ms hala a světla, 1,2 voda a počasí, 1,1 postavy a zbraně, 0,9 efekty, 0,8 obrazové úpravy a HUD.</td>
+</tr>
+<tr>
+<td>Serverová simulace včetně AI</td>
+<td align="right">≤ 3,0 ms na provedený krok, p99 ≤ 6 ms</td>
+<td>Maximálně 16,67 ms na periodu, hlídat frontu, žádné vynechané kroky ani změna fyziky.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Postup měření.</strong> Win64 Development, 1920 × 1080, 100 % vnitřní rozlišení, bez dynamického rozlišení, VSync i limitu FPS. Zaznamenat GPU, CPU, ovladače, sestavu, kvalitu stínů, vyhlazování a seed scénáře. Po dokončení kompilace shaderů zahřát jednu periodu, poté třikrát zaznamenat 120 s v reálném čase. V zátěžovém scénáři prodloužit jen limit fragů, aby při měření neskončilo kolo. Vedle toho odehrát i nezměněný běžný zápas.</p>
+<p>Na hostiteli nechat jeden vykreslovaný pohled a sedm serverových botů. Zopakovat s klientem proti samostatnému serveru a sedmi dalšími účastníky bez vykreslení na témže PC. Výsledky neslučovat. Stejnou kamerou projet R1, ústí vody v čase 55–70 s, osm postav a souběžné salvy pod mostem, přechod pod hladinu a pohled na moře z W3. Uložit časovou stopu z Unreal Insights, přehled GPU a počty vykreslovaných objektů. Při změně konkrétní zóny porovnat také cenu se skrytou novou vrstvou. Přijmout až po splnění limitů ve všech třech průchodech. Studený první start a případné škubnutí při prvním použití zvlášť.</p>
+</div></details><details id="d10"><summary><span class="num">10</span>Předání a rozhodnutí o další mapě</summary><div class="content">
+<h3>Kontrolní seznam dokončeného Přílivu</h3>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Hratelnost.</strong> Oba režimy, všechny zbraně, předměty, starty i trénink fungují. Hráči rozumějí riziku vody a nemají neřešitelný start. Změny mají porovnání se suchou verzí.</li>
+<li><input disabled="" type="checkbox"> <strong>Síť a boti.</strong> Přímé i zhoršené spojení, nová hra, návrat a dvě fyzická PC mají uložený protokol. Alespoň jednou deset minut v reálném čase s jedním klientem a třemi boty bez uváznutí a chyb přechodu. Pět úplných cyklů doložit číslem kroku 36 000, případné zvýšení limitu pro tuto zkoušku výslovně zapsat.</li>
+<li><input disabled="" type="checkbox"> <strong>Obraz a zvuk.</strong> Schválený vzorek je dotažený ve všech zónách. Ruce, postavy, osm režimů, stanoviště, HUD, menu, zvuk i výstrahy mají finální podobu. Bez viditelných zástupných objektů, změněných zásahových objemů a nečitelných míst.</li>
+<li><input disabled="" type="checkbox"> <strong>Výkon.</strong> K dispozici jsou tři běhy na konfiguraci, percentily, nejhorší místo, velikost přenosů a přehled oprav. Zkouška prázdné mapy sama nestačí.</li>
+<li><input disabled="" type="checkbox"> <strong>Čisté sestavení.</strong> Z ověřeného klonu konkrétní revize sestavit editor i Win64 podle <a href="../README.md">návodu</a>, vytvořit balíček pro <code>/Game/Maps/L_Priliv</code>, zahrnout manifest, navigaci, nastavení, vazby na modely, materiály, animace, zvuk a české texty. Zkontrolovat <a href="../Source/EternalArena/EternalArena.Build.cs">Build.cs</a> a <a href="../Config/DefaultGame.ini">balení</a>. Ověřit start bez lokálního Blenderu, pracovních cest a cache, myš, klávesy, návrat z LAN a nové kolo.</li>
+<li><input disabled="" type="checkbox"> <strong>Předání.</strong> Ponechat <code>Hratelne-0.6</code>. Novou složku navrhuji <code>Hratelne-0.7/Windows</code> se spuštěním přes <code>EternalArena.exe</code>, český stručný návod, plnou složku se závislostmi, snímky a protokol mimo balíček. Zapsat požadované systémové komponenty, velikost, revizi, známá omezení a přenosný seznam knihovny. Prověřit diff, původ aktiv, citlivé údaje a zálohu zdrojů. Vydání či publikaci řešit samostatně.</li>
+</ul>
+<p><strong>Rozhodnutí.</strong> Příliv je hotový po uzavření všech šesti bodů, schválení pohledu a hraní uživatelem a odstranění závad, které brání férovému dohrání. Pokud některý důkaz chybí, zůstane konkrétní bod otevřený. Potom lze vybrat další mapu a prokázat znovupoužití první sady dílů. Tím bude dokončena první aréna. Zbytek hry dál sleduje původní plán.</p>
+</div></details><details id="d11" open><summary><span class="num">11</span>První pracovní balíček na zítřek</summary><div class="content">
+<p><strong>Cíl pro první předání</strong> — opakovatelný záznam suchého zápasu a samostatná kontrola časové osy budoucí vody. Modelování může počkat na C.</p>
+<ol>
+<li>Zkontrolovat aktuální větev, stav editoru a cizí změny. Vyjít z ověřené 0.6 v oddělené pracovní větvi. Zapsat SHA, verzi UE a otisky <code>Priliv.json</code>, <code>Priliv.nav.json</code>, <code>Movement.json</code>, <code>Classic.json</code> a <code>L_Priliv.umap</code>.</li>
+<li>V čisté kopii zopakovat dle <a href="Tymy.md">protokolu</a> testy dat, pohybu, menu, arzenálu a čtyř klientů s boty. Nejprve ověřit, že výchozí data souhlasí s balíčkem. Při odchylce ji vysvětlit před úpravou pravidel.</li>
+<li>Připravit záznam šesti tras, pěti pohledů a matice 14 startů. Uložit vstupy, snímky, průchody a síťové statistiky odděleně od zdrojů. První lidské kolo zaměřit na W3 proti B1. Připravit další obsazení 4 a 8.</li>
+<li>Sepsat schéma <code>tide_cycle</code>, pevné vzorky výšky a hranic a ověřit jejich výpočet mimo hru. Zahrnout i uzel 97, rampy, návrat S13/S14 a B1 sebraný v 54. sekundě. Připravit návrh změny formátu s měřením velikosti.</li>
+<li>Předložit srovnávací záznam a seznam rozhodnutí o geometrii. Až po přijetí A připojit výpočet do hry, nejprve jako číselný ukazatel hladiny v místní zkoušce. Dalším malým výstupem B bude dvojice klientů se shodným průběhem celé periody.</li>
+</ol></div></details></div></section></main>
+<footer><div class="row wrap"><strong>Eternal Arena &nbsp; / &nbsp; Příliv</strong><nav><a href="Priliv-dokonceni.md">Markdown</a><a href="Priliv-zaplavovani.md">Návrh jímky</a><a href="Plan.md">Původní plán</a><a href="#zacatek">Nahoru ↑</a></nav></div></footer><script>const $=id=>document.getElementById(id);
+const phases=[['Odliv','Dno je suché. Pro brnění B1 vede kratší cesta přes R1.'],['Výstraha','Siréna a šipky na výjezdech. Vydej se ven, než se dno zaplaví.'],['Stoupání','Hladina stoupá o 30 cm za sekundu. Vyšší část rampy už může být suchá.'],['Příliv','Voda sahá metr pod obvod. Most ve výšce 8 m zůstává suchý.'],['Klesání','Hladina ustupuje. Předměty se otevřou až po vyschnutí dna.']];
+const fmt=n=>n.toLocaleString('cs-CZ',{maximumFractionDigits:3});
+function change(v){
+  let k=Math.min(7200,Math.max(0,+v)); $('time').value=k;
+  $('clock').textContent=fmt(k/60)+' s';$('tick').textContent='Krok '+k;
+  k%=7200;
+  let p=k<3300?0:k<3600?1:k<4200?2:k<6600?3:4,h=Math.max(0,Math.min(3000,(k-3600)*5,(7200-k)*5))/1000;
+  let wet=h>0,blocked=k>=3480;
+  $('phase').textContent=phases[p][0];$('explain').textContent=phases[p][1];
+  $('level').textContent=fmt(h)+' m';$('speed').textContent=(wet?'5':'8')+' m/s';$('damage').textContent=h>1.2?'−10 HP/s':'0 HP/s';
+  $('left').textContent=fmt(([3300,3600,4200,6600,7200][p]-k)/60)+' s';
+  for(let [id,off] of [['spawn',blocked],['items',wet]]){$(id).classList.toggle('off',off);$(id).textContent=off?'Zavřeno':'Přístupné'}
+  document.querySelectorAll('.low').forEach(el=>el.classList.toggle('closed',el.classList.contains('sp')?blocked:wet));
+  $('surface').style.display=wet?'':'none';
+  for(let id of ['wr1','waves1','wr2','waves2']){let el=$(id);el.setAttribute('width',30*h);if(id.endsWith('1'))el.setAttribute('x',180-30*h)}
+  let x=310-52.5*h,y=112-17.5*h,d=Math.max(0,h-1.2);
+  $('fillr').setAttribute('d','M'+x+' '+y+'H378V112H310Z');
+  $('deepR').setAttribute('d','M'+(310-52.5*d)+' '+(112-17.5*d)+'H378V112H310Z');
+  $('headR').setAttribute('d','M'+x+' '+y+'H378');$('rMark').textContent='Voda +'+fmt(h)+' m';
+  $('extent').textContent='Na každé rampě je pod vodou '+fmt(3*h)+' m z 12 m půdorysu. Hluboká část měří '+fmt(3*d)+' m.';
+  document.querySelectorAll('[data-t]').forEach((el,i)=>el.setAttribute('aria-pressed',i===p));
+  $('time').setAttribute('aria-valuetext',$('clock').textContent+' · '+phases[p][0]);
+}
+$('time').oninput=e=>change(e.target.value);
+document.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>change(el.dataset.t));
+document.querySelectorAll('[data-step]').forEach(el=>el.onclick=()=>change(+$('time').value+Number(el.dataset.step)));
+document.querySelectorAll('[data-layer]').forEach(el=>el.onclick=()=>{let on=el.getAttribute('aria-pressed')!=='true';$(el.dataset.layer).style.display=on?'':'none';el.setAttribute('aria-pressed',on)});
+const all=[...document.querySelectorAll('details')];
+$('expand').onclick=()=>all.forEach(el=>el.open=true);$('collapse').onclick=()=>all.forEach(el=>el.open=false);
+$('print').onclick=()=>window.print();
+let opened;
+addEventListener('beforeprint',()=>{opened=all.map(el=>el.open);all.forEach(el=>el.open=true)});
+addEventListener('afterprint',()=>{if(opened)all.forEach((el,i)=>el.open=opened[i])});
+function reveal(){let t=$(location.hash.slice(1));if(t?.tagName==='DETAILS'){t.open=true;t.scrollIntoView()}}
+addEventListener('hashchange',reveal);change(4500);reveal();</script></body></html>

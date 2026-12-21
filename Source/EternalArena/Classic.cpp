@@ -105,6 +105,9 @@ void FDuel::Disconnect(int I)
     if (Peer.Confirmed)
     {
         auto& P=State.P[I];
+#if !UE_BUILD_SHIPPING
+        if (DryMetrics) UE_LOG(LogTemp,Display,TEXT("DRY leave %u %u"),State.Frame,P.Life);
+#endif
         UE_LOG(LogTemp,Display,TEXT("DUEL leave slot=%d"),I);
         if (!Legacy() && (Fighting() || State.Phase==Paused || State.Phase==Resuming))
         {

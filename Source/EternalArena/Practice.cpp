@@ -190,6 +190,14 @@ void ARunner::Step(double Dt,FVector Wish,bool Hold)
     {
         FHitResult Hit;
         if (!Sweep(Pos,Pos+Move,Hit)) { Pos+=Move; break; }
+#if !UE_BUILD_SHIPPING
+        if (Duel && Duel->Survey && (Hit.bStartPenetrating || Hit.ImpactNormal.Z<T.SlopeZ))
+        {
+            const auto* Body=Hit.GetComponent();
+            if (!Duel->Contact.IsEmpty()) Duel->Contact+=TEXT("+");
+            Duel->Contact+=Body && Body->ComponentTags.Num()?Body->ComponentTags[0].ToString():TEXT("?");
+        }
+#endif
         if (Hit.bStartPenetrating)
         {
             Pos+=Hit.Normal*(Hit.PenetrationDepth+.15);

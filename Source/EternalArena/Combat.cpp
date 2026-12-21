@@ -91,6 +91,9 @@ void FDuel::Spawn(int I)
     if (Index<0) { P.Active=1; P.HP=0; P.Return=.15; return; }
     Used[Index]=Last;
     if (State.Teams) UE_LOG(LogTemp,Display,TEXT("TDM spawn id=%u team=%d start=%d home=%d"),P.Number,P.Team,Index+1,Rules.Starts[Index]==P.Team);
+#if !UE_BUILD_SHIPPING
+    if (DryMetrics) Birth[I]={Index+1,Life+1,P.Life!=0 && P.HP==0};
+#endif
     const uint8 Level=P.Bot;
     auto Stats=static_cast<FStats&>(P);
     Reservations[I].Source=-1;
@@ -205,6 +208,14 @@ bool FDuel::Damage(int I,int Victim,int Amount,FVector From)
         if (Fighting() || State.Phase==Paused || State.Phase==Resuming)
         {
             ++P.Deaths;
+#if !UE_BUILD_SHIPPING
+            if (DryMetrics)
+            {
+                const auto Foot=State.P[Credit].Pos-FVector(0,0,R.T.Half+.4);
+                UE_LOG(LogTemp,Display,TEXT("DRY down %u %u %d %d %.1f %.1f %.1f"),
+                    State.Frame,P.Life,Credit,Victim,Foot.X,Foot.Y,Foot.Z);
+            }
+#endif
             auto& Owner=State.P[Credit];
             if (State.Teams && Owner.Team) State.Points[Owner.Team-1]+=Credit==Victim?-1:1;
             if (Credit==Victim) --P.Score;

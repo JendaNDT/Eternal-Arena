@@ -174,6 +174,11 @@ public:
     double ReceiptTime=0;
     void Choose(int W);
     void Cycle(int Dir);
+#if !UE_BUILD_SHIPPING
+    TSharedPtr<struct FDrySurvey> Survey;
+    FString Contact;
+    friend struct FDrySurvey;
+#endif
 private:
     FSocket* Socket=nullptr;
     TSharedPtr<FInternetAddr> Host;
@@ -234,6 +239,10 @@ private:
     void TraceBots();
     bool BotProbe=false;
 #if !UE_BUILD_SHIPPING
+    bool DryMetrics=false;
+    struct FBirth { int Pad=0; uint32 Life=0; bool Repeat=false; };
+    FBirth Birth[Tide::Capacity];
+    void SampleStarts();
     bool ProbeResult=false;
     uint32 NextPhoto=0;
     int ProbeLength=0, ProbeSlot=0, ShotCount=0;

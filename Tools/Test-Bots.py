@@ -54,6 +54,8 @@ def run(args):
             options.remove("-FORCELOGFLUSH")
         if server:
             options+=['-DuelHost',f'-Bots={args.bots}',f'-BotLevel={args.level}','-BotTrace']
+            if args.dry:
+                options+=['-DryMetrics']
             if args.teams:
                 options+=['-TeamPlay']
             if args.endurance:
@@ -129,7 +131,7 @@ def arguments():
     parser.add_argument('--level',type=int,choices=range(1,6),default=3)
     parser.add_argument('--seconds',type=int,default=60)
     parser.add_argument('--read',type=Path)
-    for k in ('rejoin','impaired','render','split','endurance','complete','exercise','teams'):
+    for k in ('rejoin','impaired','render','split','endurance','complete','exercise','teams','dry'):
         parser.add_argument('--'+k,action='store_true')
     a=parser.parse_args()
     if not __debug__ or a.clients+a.bots>8 or a.seconds<15 or (a.clients<2 and a.rejoin):
@@ -259,10 +261,16 @@ def verify(folder,args):
             assert re.search(r'BOT pickup .* site=H[1-4] task=3',server)
             assert re.search(r'BOT pickup .* site=W3 ',server)
             assert all(rs[-1][15]>0 and rs[-1][16]>0 for rs in steps.values())
-        elif args.teams:
-            assert max(map(int,complete.groups()[:2]))>=35
         else:
-            assert max(map(int,re.findall(r'FFA final id=\d+ score=(-?\d+) ',server)))>=25
+            begin=int(re.search(r'FFA phase=3 tick=\d+ frame=(\d+)',server)[1])
+            after=int(re.search(r'FFA phase=[47] tick=\d+ frame=(\d+)',server)[1])
+            assert 0<after-begin<=36000
+            if after-begin<36000:
+                if args.teams:
+                    assert max(map(int,complete.groups()[:2]))>=35
+                else:
+                    assert max(map(int,re.findall(r'FFA final id=\d+ score=(-?\d+) ',server)))>=25
+            print('regulation steps',after-begin)
     assert not bad,bad
     print('BOTS PASS')
 

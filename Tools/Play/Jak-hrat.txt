@@ -1,4 +1,4 @@
-ETERNAL ARENA   /   PŘÍLIV 0.6
+ETERNAL ARENA   /   PŘÍLIV 0.7 A
 Windows  •  Týmový souboj a každý proti všem pro 2–8 hráčů
 
 Spusť EternalArena.exe. Výchozí volbou Spustit zápas začneš se třemi
@@ -85,7 +85,7 @@ Hra po LAN přes volitelný spouštěč
 Na každém PC potřebuješ stejnou celou složku Windows. Spusť LAN.cmd.
 První hráč vybere 1 a zadá místní IPv4. Enter ponechá hru bez botů.
 Může také přidat 1–6 botů a zvolit jejich úroveň. Ostatním sdělí
-adresu a kód. Používejte stejnou verzi 0.6, dohromady nejvýš 8 hráčů.
+adresu a kód. Používejte stejnou verzi 0.7 A, dohromady nejvýš 8 hráčů.
 Každý další vybere 2 a zadá vlastní IPv4, IPv4 hostitele a dvanáctimístný kód.
 Používej jen důvěryhodnou privátní síť se shodnými prvními třemi čísly
 adres a už povoleným UDP 28742. Přenos je nešifrovaný. Spouštěče

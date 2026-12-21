@@ -1,5 +1,6 @@
 #include "Duel.h"
 #include "Bots.h"
+#include "DrySurvey.h"
 #include <limits>
 #include "Practice.h"
 #include "PrilivArena.h"
@@ -94,6 +95,15 @@ FDuel::FDuel(ARunner& In,const FSession* Options) : R(In)
     LoadSites();
     R.TrailsOn=false;
     R.Plant->ShowTrails(false);
+#if !UE_BUILD_SHIPPING
+    FString SurveyPath;
+    if (!Embedded && !Server && FParse::Param(Args,TEXT("unattended")) &&
+        FParse::Value(Args,TEXT("DrySurvey="),SurveyPath))
+    {
+        Survey=MakeShared<FDrySurvey>(SurveyPath);
+        return; // Local collision survey never opens a socket.
+    }
+#endif
     int Port=28742;
     if (Options) Port=Options->Port;
     else FParse::Value(Args,TEXT("DuelPort="),Port);
@@ -161,6 +171,10 @@ FDuel::FDuel(ARunner& In,const FSession* Options) : R(In)
     Rejoining=Trial && FParse::Param(Args,TEXT("TrialReturn"));
     if (Trial && !Server && FParse::Value(Args,TEXT("TrialId="),TrialId))
         Out.Identity=FGuid(1,1,1,TrialId+1);
+#endif
+#if !UE_BUILD_SHIPPING
+    DryMetrics=Server && !Embedded && BindIp==0x7f000001 && FParse::Param(Args,TEXT("unattended"))
+        && FParse::Param(Args,TEXT("DryMetrics"));
 #endif
     if (Server) ConfigureBots(Options);
     Open=true;
@@ -311,6 +325,50 @@ void FDuel::Receive()
     }
 }
 
+#if !UE_BUILD_SHIPPING
+// Sample before anyone moves. Each respawn is identified by its server life, not the seat.
+void FDuel::SampleStarts()
+{
+    const FVector Eyes(0,0,R.T.Eye);
+    for (int I=0;I<Seats;++I)
+    {
+        const auto& P=State.P[I];
+        if (!P.Alive()) continue;
+        if (!P.Clock && Birth[I].Life==P.Life)
+        {
+            int Exposed=0, Front=0, Enemies=0;
+            for (int J=0;J<Seats;++J)
+            {
+                const auto& Q=State.P[J];
+                if (J==I || State.Allies(I,J) || !Q.Alive()) continue;
+                ++Enemies;
+                if (Wall(Q.Pos+Eyes,P.Pos) && Wall(Q.Pos+Eyes,P.Pos+Eyes)) continue;
+                ++Exposed;
+                if (FMath::Abs(FMath::FindDeltaAngleDegrees(double(P.Yaw),(Q.Pos-P.Pos).Rotation().Yaw))<=52.5)
+                    ++Front;
+            }
+            UE_LOG(LogTemp,Display,TEXT("DRY enter %u %u %d %d %d %d %d %d %d %d"),
+                State.Frame,P.Life,Birth[I].Pad,I,P.Bot,P.Team,Birth[I].Repeat,Enemies,Exposed,Front);
+        }
+        // Foot position relative to W3. Keep raw samples to separate passing through from holding still.
+        const FVector Delta=P.Pos-Site[2].Pos-FVector(0,0,R.T.Half);
+        if (Delta.Size2D()<=150 && FMath::Abs(Delta.Z)<=10 && P.Ground)
+        {
+            int Mask=0;
+            for (int IExit=0;IExit<4;++IExit) for (int Lane=-2;Lane<=2;++Lane)
+            {
+                const FVector Lip[]={FVector(-1900-Lane*100,600,400),FVector(-3700-Lane*100,6600,400),
+                    FVector(-2000,4600+Lane*100,800),FVector(-3600,4600+Lane*100,800)};
+                const FVector B=Lip[IExit]+FVector(0,0,R.T.Half+.4);
+                if (!Wall(P.Pos+Eyes,B) || !Wall(P.Pos+Eyes,B+Eyes)) { Mask|=1<<IExit; break; }
+            }
+            UE_LOG(LogTemp,Display,TEXT("DRY deck %u %u %.1f %.1f %.1f %d"),
+                State.Frame,P.Life,Delta.X,Delta.Y,P.Speed.Size2D(),Mask);
+        }
+    }
+}
+#endif
+
 void FDuel::HostFrame()
 {
     ++State.Tick;
@@ -332,6 +390,9 @@ void FDuel::HostFrame()
     if (!State.Frozen())
     {
         ++State.Frame;
+#if !UE_BUILD_SHIPPING
+        if (DryMetrics && Fighting()) SampleStarts();
+#endif
         FVector Before[Capacity];
         for (int I=0;I<Capacity;++I) Before[I]=State.P[I].Pos;
         for (int N=0;N<Seats;++N)
@@ -355,6 +416,16 @@ void FDuel::HostFrame()
                 P.Ack=C.Seq;
             }
             Simulate(I,P,C);
+#if !UE_BUILD_SHIPPING
+            // Capture the opening of a real network round, after server input validation.
+            if (DryMetrics && State.Phase==Play && State.Remaining>Rules.Time-300)
+            {
+                const auto Foot=P.Pos-FVector(0,0,R.T.Half+.4);
+                UE_LOG(LogTemp,Display,TEXT("DRY input %u %u %d %.9g %.9g %d %d %d %d %d %d %d %d"),
+                    State.Frame,P.Life,I,C.Yaw,C.Pitch,C.Forward,C.Right,C.Keys,C.Weapon,
+                    FMath::RoundToInt32(Foot.X*10),FMath::RoundToInt32(Foot.Y*10),FMath::RoundToInt32(Foot.Z*10),P.Ground);
+            }
+#endif
             if (P.Pos.Z<R.T.Kill) { P.Shield=0; P.Armor=0; Damage(I,I,P.HP,P.Pos); }
         }
         ResolveHits();
@@ -543,6 +614,9 @@ void FDuel::ClientFrame()
 
 void FDuel::Tick(float Dt)
 {
+#if !UE_BUILD_SHIPPING
+    if (Survey) { Survey->Tick(*this); return; }
+#endif
     if (!Open || !Socket || !Host) return;
 #if !UE_BUILD_SHIPPING
     if (Server && State.Teams && !Embedded && !Lab && BindIp==0x7f000001 &&
