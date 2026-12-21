@@ -54,6 +54,8 @@ def run(args):
             options.remove("-FORCELOGFLUSH")
         if server:
             options+=['-DuelHost',f'-Bots={args.bots}',f'-BotLevel={args.level}','-BotTrace']
+            if args.cycle:
+                options+=['-TideCycle']
             if args.dry:
                 options+=['-DryMetrics']
             if args.teams:
@@ -131,7 +133,7 @@ def arguments():
     parser.add_argument('--level',type=int,choices=range(1,6),default=3)
     parser.add_argument('--seconds',type=int,default=60)
     parser.add_argument('--read',type=Path)
-    for k in ('rejoin','impaired','render','split','endurance','complete','exercise','teams','dry'):
+    for k in ('rejoin','impaired','render','split','endurance','complete','exercise','teams','dry','cycle'):
         parser.add_argument('--'+k,action='store_true')
     a=parser.parse_args()
     if not __debug__ or a.clients+a.bots>8 or a.seconds<15 or (a.clients<2 and a.rejoin):
@@ -155,6 +157,12 @@ def windows(rows,seconds):
 
 def verify(folder,args):
     server=(folder/'server.log').read_text(encoding='utf-8',errors='replace')
+    water=re.findall(r'BOT water n=(\d+) level=(\d+)',server)
+    assert bool(water)==args.cycle
+    if args.cycle:
+        print('TIDE samples',water)
+        if args.seconds>=135:
+            assert ('4200','3000') in water and ('7200','0') in water
     steps=collections.defaultdict(list)
     for line in re.findall(r'BOT step (.*)',server):
         row=list(map(int,line.split()))

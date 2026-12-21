@@ -19,6 +19,7 @@ void FDuel::ClearView()
     for (auto& M:Models) M.Clear();
     for (auto* V:WeaponBody) if (IsValid(V)) V->DestroyComponent();
     if (IsValid(FX)) FX->DestroyComponent();
+    for (auto* V:{Water,Foam,Signs}) if (IsValid(V)) V->DestroyComponent();
     for (int I=0;I<Sites;++I)
         for (auto* V:{Bases[I],Goods[I],Beacon[I],Signal[I]}) if (IsValid(V)) V->DestroyComponent();
 }
@@ -311,8 +312,10 @@ void FDuel::DrawSites(double Dt)
             Goods[K]->SetCastShadow(false);
         }
         auto Ready=State.Ready[K];
-        const bool Available=Ready==0;
-        bool Soon=!Available && Ready<=State.Frame+60;
+        const bool Covered=Submerged(K,Forecast());
+        const bool Available=!Covered && Ready==0;
+        bool Soon=!Covered && Ready && Ready<=State.Frame+60 && !Submerged(K,Forecast(int(Ready-State.Frame)));
+        Bases[K]->SetVisibility(!Covered);
         bool Near=FVector::DistSquared(Local.Pos,S.Pos)<1400*1400;
         if (Soon && S.Warned!=Ready && Near)
         {

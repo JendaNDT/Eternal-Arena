@@ -42,6 +42,7 @@ struct FBoard
     int32 Points[2];
     uint32 Sides;
     int32 Remaining,Goal,Stage,Age;
+    uint32 ActiveSteps,RulesId,LastShock,Dose;
 };
 struct FShot
 {
@@ -87,13 +88,13 @@ bool Valid(const FPlayer& P)
 }
 }
 
-void FDuel::Reject(const FInputPacket& In,const FInternetAddr& Addr)
+void FDuel::Reject(const FInputPacket& In,const FInternetAddr& Addr,bool Version)
 {
     Wire::FHeader H;
-    H.Nonce=In.Nonce; H.Session=State.Session; H.Type=Wire::Full;
+    H.Nonce=In.Nonce; H.Session=State.Session; H.Type=Wire::Full; H.Page=Version?1:0;
     int32 Size;
     Socket->SendTo(reinterpret_cast<const uint8*>(&H),sizeof(H),Size,Addr);
-    UE_LOG(LogTemp,Display,TEXT("FFA reject full"));
+    UE_LOG(LogTemp,Display,TEXT("%s"),Version?TEXT("TIDE reject version"):TEXT("FFA reject full"));
 }
 
 void FDuel::Send()
@@ -144,6 +145,8 @@ void FDuel::Encode(int I,bool Inspect)
     B.Ack=P.Ack; B.SupplySeq=P.SupplySeq; B.LastSite=P.LastSite; B.Stage=State.Stage; B.Age=State.Age;
     B.Phase=State.Phase; B.Remaining=State.Remaining; B.Goal=State.Goal; B.Winners=State.Winners;
     B.Finalists=State.Finalists;
+    B.ActiveSteps=State.ActiveSteps; B.RulesId=Basin.Version|uint32(State.Cycle);
+    B.LastShock=P.LastShock; B.Dose=P.Dose;
     B.Cancelled=State.Cancelled; B.Baseline=Peer.Event;
     Put(&B,sizeof(B),Roster);
     if (!Peer.Confirmed) return;
@@ -188,7 +191,18 @@ void FDuel::Decode(const uint8* Data,int Size)
     FHeader H;
     if (Size<int(sizeof(H)) || Size>MaxBytes) return;
     FMemory::Memcpy(&H,Data,sizeof(H));
-    if (H.Tag!=Protocol || H.Nonce!=Out.Nonce || !H.Session || H.Slot>=Seats) return;
+    if (H.Nonce!=Out.Nonce || !H.Session || H.Slot>=Seats || Refused) return;
+    auto Incompatible=[this]()
+    {
+        Status=TEXT("Jiná verze hry nebo pravidel. Použij stejnou sestavu 0.7 B.");
+        Refused=true;
+        UE_LOG(LogTemp,Display,TEXT("TIDE incompatible"));
+    };
+    if (H.Tag!=Protocol)
+    {
+        if (H.Tag==0x45410601 && !Out.Ticket) Incompatible();
+        return;
+    }
     if (Embedded && ConnectedSession && H.Session!=ConnectedSession)
     {
         Refused=true;
@@ -197,6 +211,7 @@ void FDuel::Decode(const uint8* Data,int Size)
     }
     if (H.Type==Full && !Out.Ticket && Size==sizeof(H))
     {
+        if (H.Page==1) { Incompatible(); return; }
         if (!Refused) UE_LOG(LogTemp,Display,TEXT("FFA declined full"));
         Status=TEXT("Aréna je plná   /   8 míst obsazeno nebo rezervováno");
         Refused=true;
@@ -214,7 +229,14 @@ void FDuel::Decode(const uint8* Data,int Size)
         for (auto N:B.Points) if (N < -1000000 || N > 1000000) return;
         if (B.Phase>Results || B.LastSite>=Sites || B.Remaining<0 || B.Remaining>360000 ||
             B.Goal<=0 || B.Goal>10000 || B.Stage<0 || B.Stage>1000) return;
+        if ((B.RulesId&~1u)!=Basin.Version) { Incompatible(); return; }
+        const bool Cycling=B.RulesId&1u;
+        if (B.ActiveSteps>H.Frame || B.ActiveSteps>360000 || (B.Phase<=Locked && B.ActiveSteps) ||
+            B.Dose>=60 || B.LastShock>B.ActiveSteps || (!Cycling && (B.Dose || B.LastShock)) ||
+            (Ever && (Cycling!=State.Cycle || (H.Round==Out.Round &&
+                (B.ActiveSteps<State.ActiveSteps || B.ActiveSteps-State.ActiveSteps>H.Tick-LastRoster))))) return;
         FState S=State;
+        S.ActiveSteps=B.ActiveSteps; S.Cycle=Cycling;
         S.Session=H.Session; S.Tick=H.Tick; S.Frame=H.Frame; S.Round=H.Round; S.Slot=H.Slot;
         S.Ticket=H.Ticket; S.Stage=B.Stage; S.Age=B.Age; S.Phase=EPhase(B.Phase);
         S.Finalists=B.Finalists;
@@ -245,6 +267,7 @@ void FDuel::Decode(const uint8* Data,int Size)
         P.Clock=M[9]; P.Edge=M[10]; P.Queue=M[11]; P.Locked=M[12]; P.Next=M[13];
         P.Stride=M[14]; P.Shield=M[15]; P.Return=M[16];
         P.Ack=B.Ack; P.SupplySeq=B.SupplySeq; P.LastSite=B.LastSite;
+        P.Dose=B.Dose; P.LastShock=B.LastShock;
         for (int K=0;K<Sites;++K)
         {
             if (B.Ready[K]>H.Frame+1800) return;

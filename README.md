@@ -1,8 +1,15 @@
-# Eternal Arena • Příliv 0.7 A
+# Eternal Arena • Příliv 0.7 B
 
-**Suchá mapa.** [Časy, starty, snímky a postup opakování](Docs/Priliv-sucho.md) · [Plán dokončení](Docs/Priliv-dokonceni.md). Tato etapa zachovává hru 0.6 a přidává oddělené měření pro porovnání dalších verzí.
+**Voda v jímce** · [Pravidla, naměřené výsledky a kontrolní postup](Docs/Priliv-cyklus.md) · [Suchá reference 0.7 A](Docs/Priliv-sucho.md) · [Plán dokončení](Docs/Priliv-dokonceni.md)
 
 **Spusť `Windows\EternalArena.exe` a stiskni Enter.** Začne týmový zápas na Přílivu se třemi boty na obtížnosti 3 z 5. Hraješ ve dvojici proti dvojici. Pro volné prozkoumání zbraní nastav nula botů, pro devět skokových startů vyber **Trénink**. Pro hru bez týmů zvol **Každý proti všem**.
+
+### Jak za dvě minuty vyzkoušet příliv
+
+1. Nech vpravo vybraný **Cyklus / 2 min**. Stačí výchozí tři boti. Odpočet před začátkem kola se do cyklu nepočítá. Při rozcvičení o samotě zůstává dno suché.
+2. Najdi turbínu a sejdi do jímky. V čase **9:05** uslyšíš dvojtón. Uvidíš i odpočet a šipku k západní rampě R1 nebo východní R2. V **9:00** se začne zvedat voda. Běh po mokrém dně směřuje k 5 m/s. Nad 1,2 m od chodidel proud ubírá 10 zdraví za sekundu i přes brnění.
+3. Uteč nahoru a z mostu sleduj hladinu. Při **8:50** dosáhne 3 m, v **8:10** začne klesat a v **8:00** se znovu otevře dno. Stejný cyklus se opakuje do konce kola. Běžný skok z hluboké vody nestačí. Píst může pomoci.
+4. Pro srovnání zvol v nové hře **Sucho**. Nastavení hostitele platí pro oba režimy a převezmou ho všichni příchozí. Trénink a původní spouštěče .cmd zůstávají suché. Boti zatím nemají novou taktiku pro včasný únik.
 
 ## Hraní ve Windows
 
@@ -13,7 +20,7 @@
 
 ### Připojení bez skriptů
 
-1. Na každém PC spusť stejnou sestavu 0.7 A. Na prvním vyber **Založit LAN**, režim, 0–6 botů a obtížnost. Zkontroluj místní IPv4 a potvrď. V rozehraném zápase otevři **Esc** a předej spoluhráčům adresu a 12místný kód. Chcete-li začít společně bez rozběhnutého kola, založte hru bez botů.
+1. Na každém PC spusť stejnou sestavu 0.7 B. Na prvním vyber **Založit LAN**, režim, Sucho nebo Cyklus, 0–6 botů a obtížnost. Zkontroluj místní IPv4 a potvrď. V rozehraném zápase otevři **Esc** a předej spoluhráčům adresu a 12místný kód. Chcete-li začít společně bez rozběhnutého kola, založte hru bez botů.
 2. Na dalším PC vyber **Připojit se → Domácí LAN**, zkontroluj vlastní IPv4 a zadej adresu hostitele a kód. Po výběru pole přepíšeš jeho hodnotu číslicemi. Delete vymaže pole. Backspace při zahájení přepisu smaže starou hodnotu, při zadávání odebere poslední číslici. Používej důvěryhodnou privátní síť se stejnými prvními třemi čísly IPv4 a průchozím UDP 28742. Přenos je nešifrovaný. Hra nemění firewall ani nastavení sítě.
 3. Na jednom PC spusť první hru přes **Na tomto PC**. V druhém okně vyber **Připojit se → Na tomto PC**. Celkem je osm míst včetně botů. V oknech můžeš přepínat přes Alt + Tab.
 
@@ -82,7 +89,7 @@ Bedna M doplní munici do všech nesených zbraní. Brnění B pohltí polovinu 
 ### Volitelný spouštěč LAN.cmd pro hru každý proti všem
 
 1. Přenes celou složku Windows na všechny herní počítače. Na každém zjisti místní IPv4 aktivního adaptéru přes `ipconfig`. Spouštěč přijme soukromé adresy se stejnými prvními třemi čísly, například `192.168.1.20` a `192.168.1.21`.
-2. Na prvním PC spusť **LAN.cmd**, vyber **1** a zadej svou místní adresu. Enter zachová hru bez botů. Můžeš také přidat 1–6 botů a zvolit obtížnost. Počítej s nejvýše osmi místy včetně botů a používej všude verzi 0.7 A. Otevře se hra. Ostatním sděl adresu a vygenerovaný dvanáctimístný kód. Okno s kódem pak můžeš zavřít klávesou Enter.
+2. Na prvním PC spusť **LAN.cmd**, vyber **1** a zadej svou místní adresu. Enter zachová hru bez botů. Můžeš také přidat 1–6 botů a zvolit obtížnost. Počítej s nejvýše osmi místy včetně botů a používej všude verzi 0.7 B. Otevře se hra. Ostatním sděl adresu a vygenerovaný dvanáctimístný kód. Okno s kódem pak můžeš zavřít klávesou Enter.
 3. Na každém dalším PC spusť **LAN.cmd**, vyber **2**, zadej vlastní adresu, adresu prvního PC a kód. Všichni hrajete myší a klávesnicí. Pro návrat zopakuj tento krok, dokud hostitel hraje.
 4. Přenos používá UDP 28742. Kód omezuje náhodné připojení, přenos je nešifrovaný. Používej výhradně v důvěryhodné síti s již povoleným provozem. Spouštěč nemění firewall ani směrovač. Při blokovaném spojení zůstává dostupná místní dvojice. Dvě fyzická zařízení zatím nebyla ověřena.
 
@@ -145,8 +152,8 @@ Copy-Item -Path .\Tools\Play\* -Destination "$out\Windows"
 - [Geometrie, body a trasy](Design/Priliv.json) a [parametry pohybu](Design/Movement.json)
 - [Pohyb](Source/EternalArena/Practice.cpp), [klávesy](Source/EternalArena/PracticeKeys.cpp), [výtvarná vrstva](Source/EternalArena/Station.cpp), [HUD a zvuk](Source/EternalArena/Instruments.cpp)
 
-Mapa už obsahuje data. Pro běžné hraní ani první sestavení není třeba Python. Hra generuje vlastní geometrii a zvuky. Používá vestavěný plugin Procedural Mesh Component a písmo enginu. Žádné externí herní balíky.
+Geometrie je uložená v mapě. Pravidla vody čte hra z přibaleného souboru Design/Priliv.json. Pro běžné hraní ani první sestavení není třeba Python. Hra generuje vlastní geometrii a zvuky. Používá vestavěný plugin Procedural Mesh Component a písmo enginu. Žádné externí herní balíky.
 
 ### Rozsah verze
 
-Hra podporuje až osm hráčů celkem včetně volitelných serverových botů a individuální trénink. Classic má schopnosti vypnuté. Proměnlivé arény, vlajky a volitelný Enhanced patří do dalších verzí. Sestavuje se Příliv. Ostatní mapy ve složce Design jsou návrhy.
+Hra podporuje až osm hráčů celkem včetně volitelných serverových botů a individuální trénink. Classic má schopnosti vypnuté. Další arény, vlajky a volitelný Enhanced patří do dalších verzí. Sestavuje se Příliv. Ostatní mapy ve složce Design jsou návrhy.

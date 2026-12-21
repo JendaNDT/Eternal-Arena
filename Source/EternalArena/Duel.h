@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "TideCycle.h"
 
 class ARunner;
 class FSocket;
@@ -9,13 +10,13 @@ class UProceduralMeshComponent;
 // Win64 local duel protocol. Both ends must use the same build. All distances in cm.
 namespace Tide
 {
-constexpr uint32 Protocol=0x45410601;
+constexpr uint32 Protocol=0x45410701;
 struct FBotTeam;
 constexpr int Capacity=16, Seats=8, ProjectilesMax=128, MaxBytes=1200;
 enum EPhase : uint8 { Warmup, Countdown, Locked, Play, Extra, Paused, Resuming, Results };
 struct FSession
 {
-    bool Host=false, Teams=false, Network=false;
+    bool Host=false, Teams=false, Network=false, Cycle=false;
     int Bots=0, Level=3, Port=28742;
     FString Local, Destination, Code;
     FGuid Identity;
@@ -75,6 +76,7 @@ struct FInputPacket
     FGuid Identity;
     uint32 Session=0, Round=0, Event=0;
     FIntent Input[4];
+    uint32 RulesVersion=0;
 };
 struct FPlayer : FStats
 {
@@ -82,7 +84,8 @@ struct FPlayer : FStats
     double Clock=0, Edge=-100, Queue=-100, Locked=0, Next=0, Stride=0, Shield=.9, Return=0;
     float Yaw=0, Pitch=0;
     int32 HP=100, Ammo=0, Armor=0, Comb=0, Spindle=0;
-    uint32 SupplySeq=0;
+    uint32 SupplySeq=0, LastShock=0;
+    int Dose=0;
     uint8 LastSite=0, Owned=1, Spare[2]={};
     bool Has(int W) const { return W>=0 && W<4 && (Owned&(1<<W)); }
     int32& Stock(int W) { return W==2?Comb:W==3?Spindle:Ammo; }
@@ -113,7 +116,8 @@ struct FState
     EPhase Phase=Warmup;
     int32 Remaining=0, Goal=25;
     uint16 Winners=0, Finalists=0;
-    bool Cancelled=false, Teams=false;
+    bool Cancelled=false, Teams=false, Cycle=false;
+    uint32 ActiveSteps=0;
     int32 Points[2]={};
     bool Allies(int A,int B) const { return Teams && A!=B && P[A].Team && P[A].Team==P[B].Team; }
     bool Frozen() const { return Phase==Locked || Phase==Paused || Phase==Resuming || Phase==Results; }
@@ -165,6 +169,13 @@ public:
     FState State;
     FPlayer Local, Other, Remote[Tide::Capacity];
     Tide::FRules Rules;
+    Tide::FBasin Basin;
+    uint32 Forecast(int Ahead=0) const;
+    int WaterDepth(FVector Center,uint32 Step) const;
+    bool Submerged(int K,uint32 Step) const;
+    void FloodDamage();
+    void WaterView(double Dt);
+    bool DuckAmbience() const { return State.Cycle && (Duck>0 || WaterDepth(Local.Pos,Forecast())>1600); }
     bool Refused=false;
     int Population() const;
     bool Server=false, Silent=false, Jump=false, Alt=false, Primary=false, Pad=false;
@@ -193,7 +204,7 @@ private:
 
     int Bytes[5]={};
     void Decode(const uint8* Data,int Size);
-    void Reject(const Tide::FInputPacket& In,const FInternetAddr& Addr);
+    void Reject(const Tide::FInputPacket& In,const FInternetAddr& Addr,bool Version=false);
     void Encode(int I,bool Inspect=false);
     uint8 SideFor(bool Bot,int Preferred=0) const;
     void ClearOwnership(int Slot);
@@ -255,7 +266,7 @@ private:
     void Controls(float Dt);
     void Interpolate(double Dt);
     void Apply(const FPlayer& P);
-    void Simulate(int I,FPlayer& P,const FIntent& C);
+    void Simulate(int I,FPlayer& P,const FIntent& C,uint32 Step=0);
     void Spawn(int I);
     bool Wall(FVector A,FVector B,double Radius=0,FHitResult* Hit=nullptr) const;
     void Shoot(int I,int Kind);
@@ -268,7 +279,23 @@ private:
     void DrawSites(double Dt);
     UProceduralMeshComponent *Bases[Tide::Sites]={}, *Goods[Tide::Sites]={}, *Beacon[Tide::Sites]={}, *Signal[Tide::Sites]={};
     double Drift=0;
-    bool Damage(int I,int Victim,int Amount,FVector From);
+    bool Damage(int I,int Victim,int Amount,FVector From,bool Electric=false);
+    UProceduralMeshComponent *Water=nullptr, *Foam=nullptr, *Signs=nullptr;
+    uint32 AlarmSession=0, AlarmRound=0;
+    int LastAlarm=-1, LastPulse=-1;
+    double SoundGap=0, Duck=0, Wash=0;
+    uint32 ShockSeen=0;
+#if !UE_BUILD_SHIPPING
+    bool TideTest=false, TideDriver=false;
+    int TideSeat=0;
+    void CheckTide();
+    void TideFixture();
+    void DriveTide(FIntent& Intent);
+    void SurveyTide();
+    void TraceTide(const FState& S,int Slot);
+    uint32 TestShots=0;
+    uint32 TestBirth=0;
+#endif
     void Cue(int Kind,int I,FVector A,FVector B,int Target=0,int Amount=0);
     void Present(const Tide::FCue& Event);
     void Visuals(double Dt);

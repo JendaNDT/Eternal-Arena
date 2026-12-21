@@ -1,5 +1,9 @@
 {
   "schema": 1, "id": "Priliv", "revision": "Navrh-01",
+  "tide_cycle": {
+    "schema": 1, "phases_s": [55,5,10,40,10], "height_m": 3,
+    "deep_m": 1.2, "slow_m_s": 5, "damage_hp_s": 10, "lookahead_s": 2
+  },
   "frame": "m: east,south,up; yaw clockwise from east; points at feet",
   "arena": {"size": [72,56], "ceiling": 16, "shell": 0.4, "kill_below": -3,
             "pit_xyxy": [18,12,54,44], "rim_z": 4,

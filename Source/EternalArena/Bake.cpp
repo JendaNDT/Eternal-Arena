@@ -23,7 +23,7 @@ bool WriteAsset(UObject* Object, bool Map)
     return UPackage::SavePackage(Pkg,Object,*Filename,Save);
 }
 
-UMaterial* Paint(const FString& Name, bool Glow)
+UMaterial* Paint(const FString& Name, bool Glow, bool Surface=false)
 {
     const FString Path = TEXT("/Game/Art/")+Name;
     if (FPackageName::DoesPackageExist(Path))
@@ -38,6 +38,13 @@ UMaterial* Paint(const FString& Name, bool Glow)
     Scale->A.Connect(0,Color);
     Scale->ConstB = Glow?2.0f:0.38f;
     Mat->GetEditorOnlyData()->EmissiveColor.Connect(0,Scale);
+    if (Surface)
+    {
+        Mat->BlendMode=BLEND_Translucent;
+        Mat->TwoSided=true;
+        Mat->GetEditorOnlyData()->Opacity.Connect(4,Color);
+        Scale->ConstB=1.1f;
+    }
     if (!Glow)
     {
         Mat->GetEditorOnlyData()->BaseColor.Connect(0,Color);
@@ -56,6 +63,8 @@ UMaterial* Paint(const FString& Name, bool Glow)
 int32 UMakePrilivCommandlet::Main(const FString& Params)
 {
 #if WITH_EDITOR
+    if (FParse::Param(*Params,TEXT("WaterOnly")))
+        return Paint(TEXT("M_Tide"),true,true)?0:4;
     FString Manifest;
     if (!FFileHelper::LoadFileToString(Manifest,*(FPaths::ProjectDir()/TEXT("Generated/Priliv.ue.json"))))
         return 2;

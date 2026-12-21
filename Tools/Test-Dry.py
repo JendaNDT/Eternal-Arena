@@ -259,7 +259,7 @@ def main():
         writer=csv.writer(f,lineterminator='\n')
         writer.writerow(['east_half_m','south_half_m','ramp','twelfths','mask'])
         writer.writerows(rays)
-    hashes={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in FILES}
+    hashes={name:priliv.dry_hash(ROOT/name) for name in FILES}
     depth={}
     if args.render:
         for k in views:

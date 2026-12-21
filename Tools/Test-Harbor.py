@@ -54,6 +54,7 @@ def verify(exe,small=False,pair=False):
             launch('guest','-MenuCheck','-MenuGuest',f'-DuelShots={folder}')
         text=finish('host')
         assert 'MENU checks complete' in text
+        assert re.findall('MENU cycle=(.)',text)==['1','0']
         assert re.findall('MENU play host=1 teams=(.) bots=3 level=3 lan=0',text)==['1','0']
         assert 'FFA phase=3 ' in text and 'TDM spawn' in text
         assert text.count('MENU page=0')>=4

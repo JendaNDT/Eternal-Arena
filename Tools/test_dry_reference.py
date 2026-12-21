@@ -1,7 +1,6 @@
 """Static dry checks and isolated planning arithmetic. Nothing imported by the game."""
 from pathlib import Path
 import csv
-import hashlib
 import heapq
 import json
 import math
@@ -20,7 +19,7 @@ class DryReference(unittest.TestCase):
     def test_hashes_and_inputs(self):
         base=json.loads((BASE/'summary.json').read_text(encoding='utf-8'))
         for name,value in base['hashes'].items():
-            self.assertEqual(value,hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),name)
+            self.assertEqual(value,priliv.dry_hash(ROOT/name),name)
         tape=DRY['read_tape'](BASE/'steps.csv')
         self.assertEqual(set(base['runs']),set(tape))
         for job in DRY['jobs'](priliv.build(*priliv.load()),tape):

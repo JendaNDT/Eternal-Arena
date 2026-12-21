@@ -172,6 +172,11 @@ void FDuel::BotIntent(int I,FIntent& C)
     {
         for (int K=0;K<Sites;++K)
         {
+            if (Submerged(K,State.ActiveSteps))
+            {
+                B.Depleted[K]=S.Tick+Basin.Boundary[4]-Basin.Step(State.ActiveSteps);
+                continue;
+            }
             const bool Mine=Collected && P.LastSite==K;
             if (!Mine && (FVector::Dist(S.Feet,Site[K].Pos)>2000 || !Visible(Site[K].Pos+FVector(0,0,65)))) continue;
             const bool Empty=State.Ready[K]>S.Tick;

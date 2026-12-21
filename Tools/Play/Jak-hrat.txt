@@ -1,4 +1,4 @@
-ETERNAL ARENA   /   PŘÍLIV 0.7 A
+ETERNAL ARENA   /   PŘÍLIV 0.7 B
 Windows  •  Týmový souboj a každý proti všem pro 2–8 hráčů
 
 Spusť EternalArena.exe. Výchozí volbou Spustit zápas začneš se třemi
@@ -7,6 +7,14 @@ se můžeš rozcvičit, dokud nepřijde druhý hráč. Trénink má 9 startů.
 V nabídce funguje myš nebo šipky, Tab a Enter. Esc zavře nápovědu
 nebo otevře nabídku odchodu. Síťová hra běží dál. Když hostitel
 opustí zápas, relace skončí všem. Po návratu lze založit další hru.
+
+Voda v jímce
+Výchozí Cyklus trvá dvě minuty. V 55. sekundě zazní výstraha.
+Vydej se po šipkách na rampu R1 nebo R2. Od 60. sekundy voda
+stoupá do 3 m. Běh ve vodě míří k 5 m/s. Nad 1,2 m od chodidel
+proud odebírá 10 životů za sekundu i přes brnění. Po dvou minutách
+je dno zase suché. Sucho v nabídce vypne cyklus pro celý zápas.
+Volitelné spouštěče .cmd a trénink zůstávají suché.
 
 Týmový souboj
 Vlna má modré kruhy, Žár oranžové trojúhelníky. Tab zobrazí týmové
@@ -85,7 +93,7 @@ Hra po LAN přes volitelný spouštěč
 Na každém PC potřebuješ stejnou celou složku Windows. Spusť LAN.cmd.
 První hráč vybere 1 a zadá místní IPv4. Enter ponechá hru bez botů.
 Může také přidat 1–6 botů a zvolit jejich úroveň. Ostatním sdělí
-adresu a kód. Používejte stejnou verzi 0.7 A, dohromady nejvýš 8 hráčů.
+adresu a kód. Používejte stejnou verzi 0.7 B, dohromady nejvýš 8 hráčů.
 Každý další vybere 2 a zadá vlastní IPv4, IPv4 hostitele a dvanáctimístný kód.
 Používej jen důvěryhodnou privátní síť se shodnými prvními třemi čísly
 adres a už povoleným UDP 28742. Přenos je nešifrovaný. Spouštěče

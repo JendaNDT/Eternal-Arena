@@ -148,7 +148,7 @@ void ARunner::Touch(double Impact)
     if (Impact>200) Tone(Impact>950?4:3);
 }
 
-void ARunner::Step(double Dt,FVector Wish,bool Hold)
+void ARunner::Step(double Dt,FVector Wish,bool Hold,Tide::FWaterStep Water)
 {
     constexpr double Eps=1.e-7;
     bool Boost=Fire && Ready();
@@ -167,7 +167,7 @@ void ARunner::Step(double Dt,FVector Wish,bool Hold)
         // Velocity is stored in the horizontal plane. Speed along an incline is the run speed.
         FVector Tangent=Wish;
         Tangent.Z=-FVector::DotProduct(Wish,FloorN)/FloorN.Z;
-        const FVector Change=Tangent.GetSafeNormal()*T.Speed-Speed;
+        const FVector Change=Tangent.GetSafeNormal()*Water.Target(Feet(),T.Speed)-Speed;
         const double Rate=Wish.IsZero()?T.Braking:T.Acceleration;
         const double Moving=FMath::Min(Dt,Change.Size()/Rate);
         FVector NewV=Speed+Change.GetClampedToMaxSize(Rate*Dt);
@@ -260,14 +260,14 @@ void ARunner::Step(double Dt,FVector Wish,bool Hold)
     if (!Duel && Pos.Z<T.Kill) ResetRun();
 }
 
-void ARunner::Advance(double Dt,FVector Wish,bool Hold)
+void ARunner::Advance(double Dt,FVector Wish,bool Hold,Tide::FWaterStep Water)
 {
     if (Waiting && Wish.IsNearlyZero() && !Hold) return;
     Waiting=false;
     while (Dt>1.e-8)
     {
         double Slice=FMath::Min(Dt,T.MaxDt);
-        Step(Slice,Wish,Hold);
+        Step(Slice,Wish,Hold,Water);
         Dt-=Slice;
     }
     SetActorLocation(Pos,false);

@@ -1,6 +1,8 @@
 """Generate a deterministic metric greybox manifest. Python standard library only."""
 from dataclasses import dataclass
+import hashlib
 import json
+import re
 from math import cos, sin, radians, dist, sqrt
 from pathlib import Path
 
@@ -183,6 +185,39 @@ def build(data, m):
     return out
 
 
+def dry_hash(path):
+    """Match the byte reference from 0.7 A, excluding only the new flat rules block."""
+    raw=path.read_bytes()
+    if path.name=='Priliv.json':
+        raw=re.sub(rb'^  "tide_cycle": \{[^{}]+\},\n',b'',raw,count=1,flags=re.M)
+    return hashlib.sha256(raw).hexdigest()
+
+
+def tide(data):
+    """Independent check of FBasin::Load. No changes to the baked dry manifest."""
+    c=data['tide_cycle']
+    phases=c['phases_s']
+    if (c['schema']!=1 or len(phases)!=5 or sum(phases)!=120 or
+            not all(type(t) is int and t>0 for t in phases) or
+            not 0<c['deep_m']<c['height_m']<=3 or not 0<c['slow_m_s']<=8 or
+            not 0<c['lookahead_s']<=sum(phases[:2]) or
+            type(c['damage_hp_s']) is not int or not 1<=c['damage_hp_s']<=60):
+        raise ValueError('invalid tide rules')
+    boxes=[data['arena']['pit_xyxy']]
+    for name in ('R1','R2'):
+        r=data['ramps'][name]
+        x,y,z=r['low']
+        u,v,w=r['high']
+        d=r['width']/2
+        if z!=0 or w!=4 or y!=v or d<=0:
+            raise ValueError(name)
+        boxes.append([min(x,u),y-d,max(x,u),y+d])
+    return dict(boundaries=[60*sum(phases[:i+1]) for i in range(5)],
+                top_cm=round(100*c['height_m']),deep_cm=round(100*c['deep_m']),
+                run_cm_s=100*c['slow_m_s'],lead=round(60*c['lookahead_s']),
+                drain=c['damage_hp_s'],boxes_cm=[[-100*b,100*x,-100*y,100*a] for x,y,a,b in boxes])
+
+
 def length(path):
     return sum(dist(p,q) for p,q in zip(path,path[1:]))
 
@@ -194,6 +229,7 @@ def serialize(data, m):
 
 if __name__ == "__main__":
     data, movement = load()
+    print('Design/Priliv.json:',tide(data))
     payload = serialize(data, movement)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(payload,encoding="utf-8",newline="\n")

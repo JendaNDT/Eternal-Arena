@@ -82,7 +82,7 @@ void FHarbor::Paint(AFlowHUD& H,UCanvas& Canvas)
     Box(-ExtraX,-ExtraY,615+ExtraX,810+ExtraY*2,Deep);
     for (int I=0;I<36;++I) Box(615+I*4,-ExtraY,4.2f,810+ExtraY*2,C(.003f,.012f,.024f,.94f*(36-I)/36));
     Logo(60,58);
-    Text(TEXT("0.7 A"),552,55,18,Muted,1);
+    Text(TEXT("0.7 B"),552,55,18,Muted,1);
     Box(58,121,496,1,Rule);
     Text(Tab==2?TEXT("Připojení"):TEXT("Nový zápas"),58,141,37,Ice);
     Seg(Route,0,58,204,161,TEXT("Na tomto PC"),Tab==0);
@@ -148,6 +148,17 @@ void FHarbor::Paint(AFlowHUD& H,UCanvas& Canvas)
     Text(TEXT("Šipky    výběr a změna        Enter    potvrdit"),58,770,17,Muted);
 
     const float Y=Details?455:590;
+    if (Tab!=2)
+    {
+        const float Top=Y-145;
+        Box(836,Top,544,134,Deep);
+        Text(TEXT("VODA V JÍMCE"),858,Top+10,16,Muted);
+        Seg(WaterMode,0,858,Top+38,246,TEXT("Sucho"),!Cycling);
+        Seg(WaterMode,1,1110,Top+38,248,TEXT("Cyklus   /   2 min"),Cycling);
+        Text(!Cycling?TEXT("Stálá suchá mapa bez proudu."):
+            !Bots?TEXT("Cyklus začne se soupeřem. Pro sólo přidej bota."):
+            TEXT("Výstraha v 55. sekundě. Unikni přes R1 nebo R2."),858,Top+101,18,Cycling?Gold:Muted);
+    }
     bool HotMap=Zone(Map,0,836,Y,544,156);
     Box(836,Y,544,Details?290:156,Deep);
     Box(836,Y,5,Details?290:156,HotMap?Gold:Sea);

@@ -57,6 +57,7 @@ void FDuel::Spawn(int I)
     for (int J=0;J<14;++J)
     {
         auto D=Flow::At(Starts,*FString::Printf(TEXT("S%d"),J+1));
+        if (State.Cycle && Basin.Closed(State.ActiveSteps,Flow::V(D,TEXT("feet_cm")))) continue;
         FVector A=Flow::V(D,TEXT("center_cm"))+FVector(0,0,.4);
         double Range=100., Clearance=100.;
         if (R.GetWorld()->OverlapBlockingTestByChannel(A,FQuat::Identity,ECC_Pawn,
@@ -113,7 +114,7 @@ void FDuel::Apply(const FPlayer& P)
     R.Waiting=R.Fire=false;
 }
 
-void FDuel::Simulate(int I,FPlayer& P,const FIntent& C)
+void FDuel::Simulate(int I,FPlayer& P,const FIntent& C,uint32 Step)
 {
     if (!P.Alive()) return;
     P.Yaw=C.Yaw; P.Pitch=C.Pitch;
@@ -165,7 +166,8 @@ void FDuel::Simulate(int I,FPlayer& P,const FIntent& C)
     R.Fire=Boosting;
     int Hops=R.Hops;
     auto Wish=FRotator(0,P.Yaw,0).RotateVector(FVector(C.Forward,C.Right,0));
-    R.Advance(StepTime,Wish,(C.Keys&Held)!=0);
+    const FWaterStep FlowStep{&Basin,State.Cycle?Basin.Level(Step):0};
+    R.Advance(StepTime,Wish,(C.Keys&Held)!=0,FlowStep);
     R.Look=Look;
     P.Pos=R.Pos; P.Speed=R.Speed; P.Normal=R.FloorN;
     P.Clock=R.Clock; P.Edge=R.Edge; P.Queue=R.Queue; P.Locked=R.Locked; P.Next=R.NextFire;
@@ -186,18 +188,19 @@ void FDuel::Cue(int Kind,int I,FVector A,FVector B,int Target,int Amount)
     if (Lab) UE_LOG(LogTemp,Display,TEXT("DUEL event stage=%d t=%d kind=%d from=%d to=%d amount=%d"),State.Stage,State.Age,Kind,I,Target,Amount);
 }
 
-bool FDuel::Damage(int I,int Victim,int Amount,FVector From)
+bool FDuel::Damage(int I,int Victim,int Amount,FVector From,bool Electric)
 {
     auto& P=State.P[Victim];
-    if (State.Allies(I,Victim) || !P.Alive() || P.Safe() || Amount<=0) return false;
+    if (State.Allies(I,Victim) || !P.Alive() || (!Electric && P.Safe()) || Amount<=0) return false;
     auto& Record=Reservations[Victim];
     if (I!=Victim) { Record.Source=I; Record.At=State.Frame; }
-    const int Absorbed=FMath::Min(P.Armor,Amount/2);
+    const int Absorbed=Electric?0:FMath::Min(P.Armor,Amount/2);
     P.Armor-=Absorbed;
     P.HP=FMath::Max(0,P.HP-Amount+Absorbed);
     if (Lab && Absorbed)
         UE_LOG(LogTemp,Display,TEXT("DUEL absorbed stage=%d raw=%d plate=%d hp=%d armor=%d"),State.Stage,Amount,Absorbed,P.HP,P.Armor);
-    Cue(Hit,I,From,P.Pos,Victim,Amount);
+    if (Electric) P.LastShock=State.ActiveSteps;
+    else Cue(Hit,I,From,P.Pos,Victim,Amount);
     if (!P.HP)
     {
         P.Return=2; P.Speed=FVector::ZeroVector; Death[Victim]=P.Pos;
@@ -227,6 +230,34 @@ bool FDuel::Damage(int I,int Victim,int Amount,FVector From)
         if (Lab) UE_LOG(LogTemp,Display,TEXT("FFA down source=%d victim=%d credit=%d score=%d"),I,Victim,Credit,State.P[Credit].Score);
     }
     return true;
+}
+
+uint32 FDuel::Forecast(int Ahead) const
+{
+    if (!State.Cycle) return 0;
+    return State.ActiveSteps+(Fighting()?Pending.Num()+Ahead:0);
+}
+
+int FDuel::WaterDepth(FVector Center,uint32 Step) const
+{
+    const FVector Feet=Center-FVector(0,0,R.T.Half+.4);
+    return State.Cycle?Basin.Depth(Basin.Level(Step),Feet):0;
+}
+
+void FDuel::FloodDamage()
+{
+    if (!State.Cycle || !Fighting()) return;
+    for (int I=0;I<Seats;++I)
+    {
+        auto& P=State.P[I];
+        if (!P.Alive() || WaterDepth(P.Pos,State.ActiveSteps)<=Basin.Deep) continue;
+        P.Dose+=Basin.Drain;
+        if (P.Dose>=60)
+        {
+            P.Dose-=60;
+            Damage(I,I,1,P.Pos,true);
+        }
+    }
 }
 
 void FDuel::Shoot(int I,int Kind)

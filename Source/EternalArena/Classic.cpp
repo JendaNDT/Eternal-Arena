@@ -148,6 +148,7 @@ void FDuel::SetPhase(EPhase Next,int Ticks)
 void FDuel::ResetArena(bool Staging)
 {
     ++State.Round;
+    State.ActiveSteps=0;
     Ledger.Reset(); History.Reset();
     State.Points[0]=State.Points[1]=0;
     State.Winners=State.Finalists=0; State.Cancelled=false;

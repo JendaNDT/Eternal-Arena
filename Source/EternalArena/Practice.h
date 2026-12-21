@@ -3,6 +3,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/HUD.h"
 #include "GameFramework/Pawn.h"
+#include "TideCycle.h"
 #include "Practice.generated.h"
 
 UCLASS()
@@ -44,8 +45,8 @@ public:
     void Shortcut(FKey Key);
     void JumpDown();
     void FireDown();
-    void Step(double Dt, FVector Wish, bool Hold);
-    void Advance(double Dt, FVector Wish, bool Hold);
+    void Step(double Dt, FVector Wish, bool Hold, Tide::FWaterStep Water={});
+    void Advance(double Dt, FVector Wish, bool Hold, Tide::FWaterStep Water={});
     void Tone(int32 Type);
     void AudioFrame(float Dt);
     void RunChecks();

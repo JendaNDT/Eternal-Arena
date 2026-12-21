@@ -16,7 +16,7 @@ constexpr int SampleRate=32000;
 // Separate filtered-noise, resonator and swept-sine voices. No samples on disk.
 void Synthesize(USoundWaveProcedural* Wave,int Kind,double Height,double Gain)
 {
-    const double Duration=Kind==6?2.:Kind==2?.59:Kind==0?.14:.29;
+    const double Duration=Kind==25?.74:Kind==6?2.:Kind==2?.59:Kind==0?.14:.29;
     TArray<int16> Samples;
     Samples.Reserve(int(Duration*SampleRate));
     FRandomStream Noise(158+Kind);
@@ -60,6 +60,15 @@ void Synthesize(USoundWaveProcedural* Wave,int Kind,double Height,double Gain)
         case 21: V=.32*(sin(A*659)+sin(A*988))*exp(-8*t); break;
         case 22: V=(Low+.47*sin(A*274)+.24*sin(A*802))*exp(-14*t); break;
         case 23: V=.23*(sin(A*1245)+sin(A*1661))*exp(-17*t); break;
+        case 25:
+        {
+            const double LocalTime=t<.36?t:t-.36;
+            V=LocalTime<.28?(.5*sin(A*(t<.36?660:880))+.13*sin(A*1320))*sin(UE_PI*LocalTime/.28):0;
+            break;
+        }
+        case 26: V=.44*sin(A*1100)*exp(-9*t); break;
+        case 27: V=(.48*sin(A*128)+Low*2.7)*exp(-15*t); break;
+        case 28: V=Low*.34*sin(UE_PI*t/.29); break;
         case 24: V=.4*sin(A*(514-585*t))*exp(-7*t)+.35*sin(A*288)*exp(-11*t); break;
         default:
             V=(.13*sin(A*53)+.07*sin(A*109)+Slow*2.1+.08*Low)*(.85+.15*sin(A*.5));
@@ -87,7 +96,7 @@ void ARunner::Tone(int32 Type)
     auto* W=Waveform(this);
     Synthesize(W,Type,Feet().Z,Type==0?.35:.51);
     if(auto* Voice=UGameplayStatics::SpawnSound2D(this,W))
-        Voice->StopDelayed(Type==2?.64f:.34f);
+        Voice->StopDelayed(Type==25?.79f:Type==2?.64f:.34f);
 }
 
 void ARunner::AudioFrame(float Dt)
@@ -106,7 +115,7 @@ void ARunner::AudioFrame(float Dt)
         if (W && W->GetAvailableAudioByteCount()<SampleRate) Synthesize(W,6,0,1);
         const double Sea=FMath::Clamp((-Pos.X-3300)/2300.,0.,1.);
         const double Pit=FMath::Clamp((420-Feet().Z)/420.,0.,1.);
-        Voices[0]->SetVolumeMultiplier((.07+.10*Sea+.075*Pit)*(Clock<Locked?.32:1.));
+        Voices[0]->SetVolumeMultiplier((.07+.10*Sea+.075*Pit)*((Clock<Locked || (Duel && Duel->DuckAmbience()))?.32:1.));
     }
 }
 
@@ -185,6 +194,17 @@ void AFlowHUD::DrawHUD()
             Pill(D.Status,CY-25,Aqua,720);
             Pill(TEXT("PŘÍLIV    •    Esc    zpět"),CY+24,White,490);
             return;
+        }
+        const int Wet=D.WaterDepth(P.Pos,D.Forecast());
+        if (S.Cycle && Wet>1600 && P.Alive())
+        {
+            Box(0,0,W,H,Color(.005f,.17f,.17f,.25f));
+            for (int I=0;I<6;++I)
+            {
+                const float B=I*14;
+                const Color Edge(0,.15f,.14f,.22f-.03f*I);
+                Box(B,0,14,H,Edge); Box(W-B-14,0,14,H,Edge);
+            }
         }
         Box(30,26,252,52,Panel); Box(30,26,5,52,S.Teams?Own:Aqua);
         Text(S.Teams?(P.Team==1?TEXT("VLNA"):TEXT("ŽÁR")):TEXT("PŘÍLIV"),50,38,26,S.Teams?Own:White);
@@ -286,6 +306,57 @@ void AFlowHUD::DrawHUD()
             Pill(FString::Printf(TEXT("Návrat za %.1f s"),P.Return),CY+2,White,360);
             return;
         }
+        if (S.Cycle && (S.Phase==Tide::Play || S.Phase==Tide::Extra))
+        {
+            const uint32 N=D.Forecast();
+            const auto Phase=D.Basin.Phase(N);
+            const int Kt=D.Basin.Step(N), Level=D.Basin.Level(N);
+            const bool Danger=Wet>D.Basin.Deep, Warn=Phase==Tide::EWater::Alarm;
+            const Color Signal(1,.79f,.14f), Mint(.44f,1,.75f);
+            const auto Ink=Danger||Warn?Signal:Mint;
+            const int Seconds=(D.Basin.Boundary[int(Phase)]-Kt+59)/60;
+            const TCHAR* Names[]={TEXT("ODLIV"),TEXT("POZOR   /   VZESTUP ZA"),TEXT("STOUPÁ"),TEXT("PŘÍLIV"),TEXT("KLESÁ")};
+            Box(30,86,318,65,Panel); Box(30,86,5,65,Ink);
+            Text(FString::Printf(TEXT("%s   %d s"),Names[int(Phase)],Seconds),48,94,21,Ink);
+            Text(FString::Printf(TEXT("JÍMKA    %.2f m     /     3 m"),Level*.001).Replace(TEXT("."),TEXT(",")),48,123,17,White);
+            Box(30,151,318,4,Shade); Box(30,151,318.f*Level/D.Basin.Top,4,Ink);
+
+            const auto Foot=R->Feet();
+            if (Phase!=Tide::EWater::Low && Foot.Z<394 && D.Basin.Contains(Foot))
+            {
+                const double X=Foot.Y*.01,Y=-Foot.X*.01;
+                const bool West=X<30 || (X<=42 && Y<=28);
+                const FVector Exit=West?FVector(-1900,600,400):FVector(-3700,6600,400);
+                FVector Goal=Exit;
+                // Turn around the turbine before pointing at the mouth.
+                if (West && X>19 && Y>22) Goal=FVector(-1900,2600,0);
+                if (West && X<24.5 && Y>30) Goal=FVector(-3100,2600,0);
+                if (!West && X<53 && Y<34) Goal=FVector(-3700,4700,0);
+                if (!West && X>49.5 && Y<21) Goal=FVector(-2000,4700,0);
+                const double A=FMath::DegreesToRadians((Goal-Foot).Rotation().Yaw-R->Look.Yaw);
+                const float U=sin(A),V=-cos(A),X0=CX-193,Y0=H-209;
+                Box(CX-225,H-239,450,60,Panel);
+                for (int J:{-1,1})
+                    Line(X0+17*U,Y0+17*V,X0-10*U+J*13*V,Y0-10*V-J*13*U,5,Signal);
+                Line(X0+13*U,Y0+13*V,X0-16*U,Y0-16*V,5,Signal);
+                Text(West?TEXT("R1   /   ZÁPAD"):TEXT("R2   /   VÝCHOD"),CX-158,H-224,22,White);
+                const FString Info=Warn?TEXT("OPUSŤ JÍMKU"):Wet?
+                    FString::Printf(TEXT("%s   %.2f m"),Danger?TEXT("PROUD"):TEXT("VODA"),Wet*.001).Replace(TEXT("."),TEXT(",")):
+                    FString(TEXT("K VÝJEZDU"));
+                Text(Info,CX+205,H-224,22,Ink,1);
+                for (int J=0;J<25;++J)
+                    Line(CX-224+18*J,H-176,CX-216+18*J,H-182,3,Ink);
+            }
+            if (Danger)
+            {
+                Box(CX-146,H-116,292,34,Shade);
+                Text(TEXT("PROUD     −10 HP/s"),CX,H-112,19,Signal,.5);
+                Line(CX-119,H-112,CX-129,H-99,3,Signal);
+                Line(CX-129,H-99,CX-115,H-99,3,Signal);
+                Line(CX-115,H-99,CX-126,H-85,3,Signal);
+                Box(0,H-15,W,6,Signal);
+            }
+        }
         const Color Blue(.3f,.65f,1),Green(.24f,1,.48f),Purple(.85f,.51f,1);
         const Color Tints[]={Aqua,Orange,Green,Purple};
         const Color Accent=Tints[P.Weapon];
@@ -369,6 +440,7 @@ void AFlowHUD::DrawHUD()
             Row(6,TEXT("4   Vřeteno      W3"),TEXT("Přesný paprsek / šipka se zónou"));
             Row(7,TEXT("Tab   /   L   /   Esc"),R->Menu?TEXT("Tabulka / trasy / nabídka"):TEXT("Tabulka / trasy / konec"));
             Row(8,TEXT("Ovladač   •   A / Y"),TEXT("Skok / zbraň    •    RT / LT střelba"));
+            if (S.Cycle) Text(TEXT("Příliv po 2 min   •   únik R1 / R2   •   nad 1,2 m ztrácíš 10 HP/s"),CX,Y+438,18,White,.5);
             Text(TEXT("Předměty seber průchodem. Pro odraz na zemi zamiř alespoň 55° dolů."),CX,Y+473,19,Aqua,.5);
             Text(S.Teams?FString::Printf(TEXT("%d bodů   •   modré kruhy a oranžové trojúhelníky   •   bez palby do vlastních"),S.Goal):FString(TEXT("25 bodů nebo 10 min    •    vlastní smrt −1    •    návrat za 2 s")),CX,Y+514,19,Muted,.5);
         }

@@ -98,6 +98,11 @@ bool Reach(FVector From,FVector To,double& Start)
 }
 }
 
+bool FDuel::Submerged(int K,uint32 Step) const
+{
+    return State.Cycle && Basin.Depth(Basin.Level(Step),Site[K].Pos)>0;
+}
+
 void FDuel::Supplies(const FVector Before[Capacity])
 {
     for (int K=0;K<Sites;++K)
@@ -110,6 +115,7 @@ void FDuel::Supplies(const FVector Before[Capacity])
             Ready=0; ++State.Generation[K];
             if (Lab) UE_LOG(LogTemp,Display,TEXT("DUEL restore site=%s frame=%u gen=%d"),*S.Id,State.Frame,int(State.Generation[K]));
         }
+        if (Submerged(K,State.ActiveSteps)) continue;
         int Winner=-1;
         double Time=2,Distance=1.e10;
         FPlayer Award;

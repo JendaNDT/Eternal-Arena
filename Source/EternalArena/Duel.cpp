@@ -89,6 +89,9 @@ FDuel::FDuel(ARunner& In,const FSession* Options) : R(In)
 #endif
     for (double& U:Used) U=-100;
     Rules.Load();
+    Basin.Load();
+    Out.RulesVersion=Basin.Version;
+    State.Cycle=Server && !Lab && (Options?Options->Cycle:FParse::Param(Args,TEXT("TideCycle")));
     if (State.Teams) Rules.Frags=Rules.TeamGoal;
     State.Goal=Rules.Frags;
     State.Session=NewTicket(); State.Round=1;
@@ -176,6 +179,21 @@ FDuel::FDuel(ARunner& In,const FSession* Options) : R(In)
     DryMetrics=Server && !Embedded && BindIp==0x7f000001 && FParse::Param(Args,TEXT("unattended"))
         && FParse::Param(Args,TEXT("DryMetrics"));
 #endif
+#if !UE_BUILD_SHIPPING
+    TideTest=!Embedded && BindIp==0x7f000001 && !Network && !Lab &&
+        FParse::Param(Args,TEXT("unattended")) && FParse::Param(Args,TEXT("TideTest"));
+    if (TideTest)
+    {
+        TideDriver=FParse::Param(Args,TEXT("TideDriver"));
+        if (!Server)
+        {
+            FParse::Value(Args,TEXT("TideSeat="),TideSeat);
+            Out.Identity=FGuid(7,7,2,TideSeat+1);
+            if (FParse::Param(Args,TEXT("Mismatch"))) Out.RulesVersion^=2;
+            if (FParse::Param(Args,TEXT("Previous"))) Out.Tag=0x45410601;
+        }
+    }
+#endif
     if (Server) ConfigureBots(Options);
     Open=true;
 #if !UE_BUILD_SHIPPING
@@ -204,7 +222,12 @@ FDuel::~FDuel()
 
 void FDuel::Accept(const FInputPacket& In,const TSharedRef<FInternetAddr>& Addr)
 {
-    if (In.Room!=Out.Room || In.Bye>1 || In.Tag!=Protocol || !In.Nonce || In.Test!=Out.Test || !In.Identity.IsValid()) return;
+    if (In.Room!=Out.Room || In.Bye>1 || !In.Nonce || In.Test!=Out.Test || !In.Identity.IsValid()) return;
+    if (In.Tag!=Protocol || In.RulesVersion!=Basin.Version)
+    {
+        if (!In.Ticket && !In.Bye) Reject(In,*Addr,true);
+        return;
+    }
     int I=-1, Free=-1, Returning=-1;
     for (int J=Seats-1;J>=0;--J)
     {
@@ -390,6 +413,10 @@ void FDuel::HostFrame()
     if (!State.Frozen())
     {
         ++State.Frame;
+        if (Fighting() && !Legacy()) ++State.ActiveSteps;
+#if !UE_BUILD_SHIPPING
+        if (TideTest && TideDriver && Fighting()) TideFixture();
+#endif
 #if !UE_BUILD_SHIPPING
         if (DryMetrics && Fighting()) SampleStarts();
 #endif
@@ -415,7 +442,7 @@ void FDuel::HostFrame()
                 C=Q[0]; Q.RemoveAt(0,1,EAllowShrinking::No);
                 P.Ack=C.Seq;
             }
-            Simulate(I,P,C);
+            Simulate(I,P,C,State.ActiveSteps);
 #if !UE_BUILD_SHIPPING
             // Capture the opening of a real network round, after server input validation.
             if (DryMetrics && State.Phase==Play && State.Remaining>Rules.Time-300)
@@ -431,6 +458,7 @@ void FDuel::HostFrame()
         ResolveHits();
         Projectiles();
         Traps();
+        FloodDamage();
         Supplies(Before);
         if (Bots && Bots->Trace) TraceBots();
         if (!Legacy()) EndStep();
@@ -442,6 +470,12 @@ void FDuel::HostFrame()
         History.Add(State);
         if (History.Num()>17) History.RemoveAt(0,1,EAllowShrinking::No);
     }
+#if !UE_BUILD_SHIPPING
+    if (Bots && Bots->Trace && State.Cycle && Fighting() && State.ActiveSteps%600==0)
+        UE_LOG(LogTemp,Display,TEXT("BOT water n=%u level=%d"),State.ActiveSteps,Basin.Level(State.ActiveSteps));
+    if (TideTest && Fighting())
+        for (int I=0;I<Seats;++I) if (Peers[I].Confirmed && !State.P[I].Bot) TraceTide(State,I);
+#endif
     Send();
 }
 
@@ -451,7 +485,7 @@ void FDuel::Read(const FState& S)
     Me=S.Slot;
     Out.Ticket=S.Ticket; Out.Echo=S.Tick;
     const auto& P=S.P[Me];
-    const bool Fresh=Local.Life!=P.Life;
+    const bool Fresh=Local.Life!=P.Life || State.Round!=S.Round || State.Session!=S.Session;
     if (!Ever && !P.Active) return;
     if (!Ever)
     {
@@ -508,9 +542,13 @@ void FDuel::Read(const FState& S)
     Local=P;
     Pending.RemoveAll([&](const FIntent& C){return C.Seq<=P.Ack;});
     Silent=true;
-    for (auto& C:Pending) Simulate(Me,Local,C);
+    uint32 ReplayStep=State.ActiveSteps;
+    for (auto& C:Pending) Simulate(Me,Local,C,Fighting()?++ReplayStep:0);
     Silent=false;
     Correction=Fresh?0:FVector::Dist(Before,Local.Pos);
+#if !UE_BUILD_SHIPPING
+    if (TideTest && P.Active && Fighting()) TraceTide(S,Me);
+#endif
 #if !UE_BUILD_SHIPPING
     // Several snapshots can arrive in one frame. Sample each reconciliation
     // before the next packet replaces the value displayed by the HUD.
@@ -600,13 +638,14 @@ void FDuel::ClientFrame()
 #if !UE_BUILD_SHIPPING
         if (Legacy()) Script(C);
         else if (Trial) FireTrial(C);
+        else if (TideTest) DriveTide(C);
         else if (BotProbe) DriveProbe(C);
         else if (WalkTest) SingleClient(C);
 #endif
         for (int K=0;K<3;++K) Out.Input[K]=Out.Input[K+1];
         Out.Input[3]=C;
         Pending.Add(C);
-        Simulate(Me,Local,C);
+        Simulate(Me,Local,C,Forecast());
     }
     Jump=Alt=Primary=false;
     Datagram(Socket,Out,*Host);
@@ -619,6 +658,13 @@ void FDuel::Tick(float Dt)
 #endif
     if (!Open || !Socket || !Host) return;
 #if !UE_BUILD_SHIPPING
+    if (Server && TideTest && FParse::Param(FCommandLine::Get(),TEXT("TideChecks")))
+    {
+        Open=false;
+        CheckTide();
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
     if (Server && State.Teams && !Embedded && !Lab && BindIp==0x7f000001 &&
         FParse::Param(FCommandLine::Get(),TEXT("TeamChecks")) && FParse::Param(FCommandLine::Get(),TEXT("unattended")))
     {
@@ -671,6 +717,7 @@ void FDuel::Tick(float Dt)
     if (!Refused && Last-Heard>(Ever?3.:10.)) Status=Ever?TEXT("Spojení přerušeno   /   čekám na server"):TEXT("Bez spojení   /   ověř adresu serveru a kód");
     else if (Ever) Status=TEXT("");
 #if !UE_BUILD_SHIPPING
+    if (TideTest && Refused) { FPlatformMisc::RequestExit(false); return; }
     if (Trial && Refused) { FPlatformMisc::RequestExit(false); return; }
     if (Probe && !Ever && Last-Start>=4.)
     {
@@ -687,7 +734,11 @@ void FDuel::Tick(float Dt)
     R.GetController()->SetControlRotation(R.Look);
     R.AudioFrame(Dt);
     ReceiptTime-=Delta;
+    if (State.Cycle) WaterView(Delta);
     Visuals(Delta);
+#if !UE_BUILD_SHIPPING
+    if (TideTest) SurveyTide();
+#endif
 #if !UE_BUILD_SHIPPING
     if (BotProbe) WatchProbe();
     else if (Trial || LongRun || OutageTest) WatchMatch();

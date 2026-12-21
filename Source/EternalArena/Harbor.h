@@ -17,7 +17,7 @@ public:
     void Close();
 private:
     enum class EPage { Home, Game, Leave };
-    enum EChoice { Route, Mode, Count, Level, LocalIp, Address, Pass, Start, Training, Exit, Map, Back, Home };
+    enum EChoice { Route, Mode, Count, Level, WaterMode, LocalIp, Address, Pass, Start, Training, Exit, Map, Back, Home };
     struct FTarget { int Row, Value; float X,Y,W,H; };
     ARunner& R;
     Tide::FRules Settings;
@@ -25,7 +25,7 @@ private:
     TSharedPtr<FDuel> Host;
     EPage Page=EPage::Home;
     int Tab=0, Focus=Start, Bots=3, Skill=3, Port=28742;
-    bool Teams=true, LocalJoin=false, Details=false, Replace=false, UsingMouse=false;
+    bool Teams=true, Cycling=true, LocalJoin=false, Details=false, Replace=false, UsingMouse=false;
     FString Local, Remote, Room, Shared, Note;
     TArray<FTarget> Targets;
     FVector2D Pointer=FVector2D(-1,-1);

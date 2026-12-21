@@ -92,6 +92,7 @@ TArray<int> FHarbor::Rows() const
     }
     if (Tab==1 || (Tab==2 && !LocalJoin)) List.Add(LocalIp);
     if (Tab==2 && !LocalJoin) {List.Add(Address); List.Add(Pass);}
+    if (Tab!=2) List.Add(WaterMode);
     List.Append({Start,Training,Exit,Map});
     return List;
 }
@@ -125,6 +126,7 @@ void FHarbor::Begin()
     S.Local=Local;
     S.Destination=Joining?Remote:Local;
     S.Teams=Teams;
+    S.Cycle=Cycling && !Joining;
     S.Bots=Bots; S.Level=Skill;
     if (S.Network)
     {
@@ -161,6 +163,7 @@ void FHarbor::Begin()
     }
     if (Tab==1) Shared=Local+TEXT("    /    ")+S.Code;
     ChoosePage(EPage::Game);
+    if (Host) UE_LOG(LogTemp,Display,TEXT("MENU cycle=%d"),Host->State.Cycle);
     UE_LOG(LogTemp,Display,TEXT("MENU play host=%d teams=%d bots=%d level=%d lan=%d"),Host.IsValid(),Teams,Bots,Skill,S.Network);
 }
 
@@ -181,6 +184,7 @@ void FHarbor::Choose(int Row,int Value)
             if (Tab!=2) Teams=Value==0;
             else { LocalJoin=Value!=0; if (!LocalJoin) ConfigureNetwork(); }
             break;
+        case WaterMode: Cycling=Value==1; break;
         case Count: Bots=FMath::Clamp(Bots+Value,0,Tab?6:7); break;
         case Level: Skill=FMath::Clamp(Skill+Value,1,5); break;
         case Start: Begin(); break;
@@ -232,6 +236,7 @@ void FHarbor::Handle(FKey Key)
     if (!Select && Key!=EKeys::Right && Key!=EKeys::Left) return;
     if (Focus==Route) Choose(Route,(Tab+3+Dir)%3);
     else if (Focus==Mode) Choose(Mode,Tab==2?!LocalJoin:Teams);
+    else if (Focus==WaterMode) Choose(WaterMode,!Cycling);
     else if (Focus==Count || Focus==Level) Choose(Focus,Dir);
     else if (Select) Choose(Focus,0);
 }
