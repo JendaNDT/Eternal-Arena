@@ -1,0 +1,108 @@
+﻿param(
+    [ValidateSet('Souboj','Pripojit','LAN','Host')][string]$Mode = 'Souboj',
+    [string]$Windows = $PSScriptRoot,
+    [switch]$Verify
+)
+$ErrorActionPreference = 'Stop'
+$game = (Resolve-Path -LiteralPath (Join-Path $Windows 'EternalArena\Binaries\Win64\EternalArena.exe')).Path
+$common = @('-NoMessaging','-nosplash','-NoSaveConfig','-NoScreenMessages','-NoSteam')
+$children = [System.Collections.Generic.List[System.Diagnostics.Process]]::new()
+$server = $Mode -ne 'Pripojit'
+$dual = $Mode -eq 'Souboj'
+$port = 28742
+
+function Read-PrivateIp([string]$Label) {
+    $value = (Read-Host $Label).Trim()
+    $ip = [System.Net.IPAddress]::Parse($value)
+    if ($ip.ToString() -ne $value -or $value -notmatch '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)' -or
+        $value -match '\.(0|255)$') { throw 'Použij soukromou IPv4 adresu počítače v domácí síti.' }
+    return $value
+}
+
+if ($Verify) {
+    if (!$dual) { throw 'Kontrola je určená výhradně pro místní dvojici.' }
+    $udp = [System.Net.Sockets.UdpClient]::new([System.Net.IPEndPoint]::new([System.Net.IPAddress]::Loopback,0))
+    $port = $udp.Client.LocalEndPoint.Port
+    $udp.Dispose()
+    $logs = Join-Path $Windows ('EternalArena\Saved\Launch-' + [guid]::NewGuid().ToString('N'))
+    [void][IO.Directory]::CreateDirectory($logs)
+    $common += @('-unattended','-RenderOffscreen','-NoSound','-FORCELOGFLUSH')
+}
+if ($Mode -eq 'LAN') {
+    Write-Host 'Pouze důvěryhodná domácí síť. Oba počítače musí mít stejné první tři části adresy.'
+    Write-Host '1   Založit a hrát     2   Připojit se'
+    $choice = Read-Host 'Volba'
+    if ($choice -notin '1','2') { throw 'Spuštění zrušeno.' }
+    $server = $choice -eq '1'
+    $local = Read-PrivateIp 'Moje místní IPv4'
+    if ($server) {
+        $remote = $local
+        $bytes = [byte[]]::new(8)
+        $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+        $rng.GetBytes($bytes)
+        $rng.Dispose()
+        $env:EA_DUEL_ROOM = [string](100000000000L + [BitConverter]::ToUInt64($bytes,0) % 900000000000L)
+        Write-Host "Soupeři předej adresu $local a kód $env:EA_DUEL_ROOM"
+    } else {
+        $remote = Read-PrivateIp 'IPv4 hostitele'
+        $env:EA_DUEL_ROOM = (Read-Host 'Dvanáctimístný kód od hostitele').Trim()
+    }
+    if ($env:EA_DUEL_ROOM -notmatch '^[1-9][0-9]{11}$' -or
+        ($local -replace '\.\d+$','') -ne ($remote -replace '\.\d+$','')) { throw 'Zkontroluj místní adresy a kód.' }
+    $common += @("-DuelLAN=$remote","-DuelBind=$local")
+}
+$common += "-DuelPort=$port"
+
+function Start-ArenaProcess([string]$Name,[string[]]$Flags) {
+    $options = $common + $Flags
+    $style = 'Normal'
+    if ($Name -eq 'server' -or $Verify) { $style = 'Hidden' }
+    if ($Verify) {
+        $options += ('-abslog="' + (Join-Path $logs "$Name.log") + '"')
+        if ($Name -ne 'server') { $options += '-DuelProbe' }
+    }
+    $child = Start-Process -FilePath $game -WorkingDirectory $Windows -ArgumentList $options -PassThru -WindowStyle $style
+    $children.Add($child)
+}
+
+try {
+    if ($server) {
+        Start-ArenaProcess 'server' @('-DuelHost','-nullrhi','-NoSound','-unattended','-ExecCmds="t.MaxFPS 120"')
+        Start-Sleep -Milliseconds 900
+        if ($children[0].HasExited) { throw 'Server se nespustil. Ověř adresu a dostupnost portu.' }
+    }
+    if ($dual) {
+        Add-Type -AssemblyName System.Windows.Forms
+        $rect = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+        $half = [math]::Floor($rect.Width/2)
+        $w = [int][math]::Min(1600, $half - 28)
+        $h = [int][math]::Min($rect.Height-90, [math]::Floor($w*9/16))
+        $y = [int]($rect.Top + ($rect.Height-$h)/2)
+        $x = [int]($rect.Left + ($half-$w)/2)
+        $view = @('-DuelJoin','-windowed','-ForceRes',"-ResX=$w","-ResY=$h","-WinY=$y",'-ExecCmds="t.MaxFPS 60"')
+        Start-ArenaProcess 'right' ($view + @("-WinX=$($x+$half)",'-DuelPad'))
+        Start-Sleep -Milliseconds 400
+        Start-ArenaProcess 'left' ($view + @("-WinX=$x"))
+    } else {
+        Start-ArenaProcess 'player' @('-DuelJoin','-windowed','-ResX=1600','-ResY=900')
+    }
+    if ($Verify) {
+        foreach ($child in $children) {
+            if (!$child.WaitForExit(60000) -or $child.ExitCode -ne 0) { throw "Proces selhal. Logy v $logs" }
+        }
+        foreach ($name in 'left','right') {
+            if (!(Select-String -LiteralPath (Join-Path $logs "$name.log") -Pattern 'DUEL normal ammo=5 weapon=0')) {
+                throw "Chybí výsledek klienta $name v $logs"
+            }
+        }
+        Write-Host "LAUNCH PASS   $logs"
+    } elseif ($Mode -eq 'LAN' -and $server) {
+        [void](Read-Host 'Hra běží samostatně. Po předání kódu zavři toto okno klávesou Enter')
+    }
+} finally {
+    if ($Verify) {
+        foreach ($child in $children) {
+            if (!$child.HasExited) { $child.Kill(); $child.WaitForExit() }
+        }
+    }
+}

@@ -1,4 +1,5 @@
 #include "Practice.h"
+#include "Duel.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "CanvasItem.h"
@@ -41,6 +42,15 @@ void Synthesize(USoundWaveProcedural* Wave,int Kind,double Height,double Gain)
             if (Height>760) V+=.25*sin(A*726)*exp(-16*t);
             break;
         case 5: V=.45*sin(A*144)*exp(-20*t)+.34*sin(A*310)*exp(-80*t); break;
+        case 7: V=(.5*sin(A*(594-1250*t))+Low*2.7)*exp(-35*t); break;
+        case 8: V=.5*sin(A*(358+1650*t))*exp(-9*t)+.21*sin(A*727)*exp(-15*t); break;
+        case 9: V=(.8*sin(A*(164-282*t))+Low*1.7)*exp(-12*t); break;
+        case 10: V=(Low*2.1+.6*sin(A*(331-488*t)))*exp(-14*t); break;
+        case 11: V=(sin(A*1319)+sin(A*1976))*.32*exp(-19*t); break;
+        case 12: V=(Low*2.8+.58*sin(A*91))*exp(-16*t); break;
+        case 13: V=(.72*sin(A*(103-190*t))+Low*2.6)*exp(-8*t); break;
+        case 14: V=.5*(sin(A*495)+sin(A*745))*exp(-10*t); break;
+        case 15: V=.54*sin(A*(285-450*t))*exp(-6*t); break;
         default:
             V=(.13*sin(A*53)+.07*sin(A*109)+Slow*2.1+.08*Low)*(.85+.15*sin(A*.5));
         }
@@ -63,7 +73,7 @@ USoundWaveProcedural* Waveform(UObject* Owner)
 
 void ARunner::Tone(int32 Type)
 {
-    if (Checking || ViewShot || !GetWorld()->AllowAudioPlayback()) return;
+    if ((Duel && Duel->Silent) || Checking || ViewShot || !GetWorld()->AllowAudioPlayback()) return;
     auto* W=Waveform(this);
     Synthesize(W,Type,Feet().Z,Type==0?.35:.51);
     if(auto* Voice=UGameplayStatics::SpawnSound2D(this,W))
@@ -117,6 +127,119 @@ void AFlowHUD::DrawHUD()
     };
     auto Line=[&](float x,float y,float u,float v,float Width,Color c)
         { DrawLine(x*K,y*K,u*K,v*K,c,Width*K); };
+
+    if (R->Duel)
+    {
+        const FDuel& D=*R->Duel;
+        const auto& P=D.Local;
+        const auto& Enemy=D.Other;
+        const Color Red(1,.17f,.12f), Coral(1,.32f,.22f);
+        if (D.Server) return;
+        auto Pill=[&](const FString& S,float Y,Color Ink,float Width=400)
+        {
+            Box(CX-Width/2,Y,Width,42,Panel);
+            Text(S,CX,Y+9,21,Ink,.5);
+        };
+        if (!P.Active)
+        {
+            Box(0,0,W,H,Shade);
+            Pill(D.Status,CY-25,Aqua,720);
+            Pill(TEXT("PŘÍLIV    /    souboj    •    Esc    zavřít"),CY+24,White);
+            return;
+        }
+        Box(30,26,252,52,Panel); Box(30,26,5,52,Aqua);
+        Text(TEXT("PŘÍLIV"),50,38,26,White);
+        Text(FString::Printf(TEXT("HRÁČ   %02d"),D.Me+1),259,42,18,Aqua,1);
+        Box(CX-106,24,212,59,Panel);
+        Text(FString::FromInt(P.Score),CX-61,33,35,Aqua,.5);
+        Text(TEXT("DUEL"),CX,46,16,Muted,.5);
+        Text(Enemy.Active?FString::FromInt(Enemy.Score):TEXT("–"),CX+61,33,35,Coral,.5);
+        Box(W-305,26,275,44,Panel);
+        Text(D.Pad?TEXT("A   skok       Y   zbraň       Start   pomoc"):TEXT("1 / 2   zbraň       H / F1   nápověda"),W-167,38,18,White,.5);
+        if (!D.Status.IsEmpty()) Pill(D.Status,102,Orange,720);
+        else if (P.Safe()) Pill(TEXT("OCHRANA   /   palbou končí"),102,Aqua,322);
+        else if (D.Kill>0) Pill(TEXT("SOUPEŘ VYŘAZEN"),102,Orange,246);
+        if (R->Detail)
+        {
+            Box(30,88,252,87,Panel);
+            Text(FString::Printf(TEXT("Odezva    %.0f ms"),D.State.Ping[D.Me]),49,99,19,Aqua);
+            Text(FString::Printf(TEXT("Korekce    %.1f cm"),D.Correction),49,123,18,White);
+            Text(FString::Printf(TEXT("Server    60 Hz    /    %u"),D.State.Frame),49,146,17,Muted);
+        }
+        if (!P.Alive())
+        {
+            Box(0,0,W,H,Color(.08f,.005f,.015f,.50f));
+            Pill(TEXT("VYŘAZEN"),CY-47,Coral,360);
+            Pill(FString::Printf(TEXT("Návrat za %.1f s"),P.Return),CY+2,White,360);
+            return;
+        }
+        Box(30,H-117,277,88,Panel);
+        Text(FString::FromInt(P.HP),49,H-113,48,P.HP>30?White:Coral);
+        Text(P.Safe()?TEXT("OCHRANA"):TEXT("ZDRAVÍ"),287,H-93,19,P.Safe()?Aqua:Muted,1);
+        Box(49,H-53,238,7,Color(.17f,.18f,.22f));
+        Box(49,H-53,2.38f*P.HP,7,P.HP>30?Aqua:Red);
+        for (int I=1;I<10;++I) Box(49+23.8f*I,H-53,2,7,Panel);
+        Box(CX-81,H-77,162,48,Panel);
+        Text(FString::Printf(TEXT("%.1f m/s"),P.Speed.Size2D()*.01).Replace(TEXT("."),TEXT(",")),CX,H-67,24,White,.5);
+        Box(W-346,H-117,316,88,Panel);
+        Text(P.Weapon?TEXT("02   PÍST"):TEXT("01   SPONA"),W-327,H-109,27,White);
+        Text(P.Weapon?FString::Printf(TEXT("%02d / 08"),P.Ammo):TEXT("BEZ LIMITU"),W-51,H-105,20,P.Weapon?Orange:Aqua,1);
+        const TCHAR* Modes=P.Weapon?(R->Ready()?TEXT("Výbuch    /    Odraz připraven"):TEXT("Výbuch    /    Tlaková vlna")):TEXT("Automat    /    Odrazný kotouč");
+        Text(Modes,W-327,H-76,18,Muted);
+        Box(W-327,H-49,276,4,Color(.11f,.18f,.22f));
+        Box(W-327,H-49,276*FMath::Clamp(1.-(P.Next-P.Clock)/.95,0.,1.),4,P.Weapon?Orange:Aqua);
+        if (R->Feedback>0) Pill(R->Message,H-141,Aqua);
+        for (int I:{-1,1})
+        {
+            for (float L:{4.f,2.f})
+            {
+                auto Ink=L>2?Shade:White;
+                Line(CX+I*6,CY,CX+I*14,CY,L,Ink);
+                Line(CX,CY+I*6,CX,CY+I*14,L,Ink);
+            }
+            if (D.Mark>0) for (int J:{-1,1}) Line(CX+I*10,CY+J*10,CX+I*20,CY+J*20,3,Orange);
+        }
+        Box(CX-1,CY-1,2,2,White);
+        if (D.Mark>0)
+        {
+            Box(CX+29,CY-50,44,32,Shade);
+            Text(FString::FromInt(D.Points),CX+51,CY-48,24,Orange,.5);
+        }
+        if (D.Hurt>0)
+        {
+            double Angle=FMath::DegreesToRadians(D.Bearing-R->Look.Yaw);
+            Color Warning(1,.035f,.018f,D.Hurt);
+            for (int J=-10;J<10;J++)
+            {
+                double A=Angle+J*.044;
+                Line(CX+92*sin(A),CY-92*cos(A),CX+92*sin(A+.044),CY-92*cos(A+.044),8,Warning);
+            }
+            Box(0,H-8,W,8,Warning);
+        }
+        if (R->Help)
+        {
+            Box(0,0,W,H,Color(0,0,0,.4f));
+            float X=CX-353,Y=CY-253;
+            Box(X,Y,706,506,Color(.006f,.02f,.034f,.97f)); Box(X,Y,706,4,Aqua);
+            Text(TEXT("PŘÍLIV    /    SOUBOJ"),X+36,Y+27,30,Aqua);
+            Text(TEXT("H   /   F1   zavřít"),X+667,Y+34,19,Muted,1);
+            auto Row=[&](int J,const TCHAR* Key,const TCHAR* Hint)
+            {
+                Text(Key,X+36,Y+87+J*39,20,Orange);
+                Text(Hint,X+270,Y+87+J*39,20,White);
+            };
+            Row(0,TEXT("WASD   /   myš"),TEXT("Pohyb a pohled    •    + / − citlivost"));
+            Row(1,TEXT("Mezerník"),TEXT("Skok, držením navazuješ další"));
+            Row(2,TEXT("1 / 2   •   Q   •   kolečko"),TEXT("Volba nebo střídání zbraní"));
+            Row(3,TEXT("Levé   /   pravé"),TEXT("Spona    •    automat / odrazný kotouč"));
+            Row(4,TEXT("Levé   /   pravé"),TEXT("Píst    •    výbuch / tlaková vlna"));
+            Row(5,TEXT("Píst   •   pravé dolů"),TEXT("Na zemi pod úhlem 55° a víc se odrazíš"));
+            Row(6,TEXT("Tab   /   L   /   Esc"),TEXT("Síťové údaje / trasy / konec"));
+            Row(7,TEXT("Ovladač   •   A / Y"),TEXT("Skok / zbraň    •    RT / LT střelba"));
+            Text(TEXT("Po smrti se vrátíš za 2 s. Ochrana končí palbou nebo po 3 m."),CX,Y+438,20,Aqua,.5);
+        }
+        return;
+    }
 
     static const TCHAR* Names[]={TEXT("Rozběh"),TEXT("Skok na rovině"),TEXT("R1  /  8 m/s"),
         TEXT("R1  /  11 m/s"),TEXT("Řetězení"),TEXT("Píst od W1"),TEXT("Odraz na ochoz"),

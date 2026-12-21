@@ -1,4 +1,5 @@
 #include "Practice.h"
+#include "Duel.h"
 #include "PrilivArena.h"
 #include "FlowData.h"
 #include "Camera/CameraComponent.h"
@@ -68,11 +69,15 @@ void ARunner::BeginPlay()
     FParse::Value(FCommandLine::Get(),TEXT("ArenaPhoto="),ViewShot);
     FParse::Value(FCommandLine::Get(),TEXT("ArenaBench="),Bench);
     Select(0);
+    if (GetWorld()->WorldType==EWorldType::Game && (FParse::Param(FCommandLine::Get(),TEXT("DuelHost"))
+        || FParse::Param(FCommandLine::Get(),TEXT("DuelJoin"))))
+        Duel=MakeShared<FDuel>(*this);
     UE_LOG(LogTemp,Display,TEXT("PRILIV PLAY map=%s pawn=%s feet=%s camera=%.1f FOV=%.1f"),*GetWorld()->GetMapName(),*GetName(),*Feet().ToString(),T.Half+T.Eye,Eyes->FieldOfView);
 }
 
 void ARunner::Select(int32 Index)
 {
+    if (Duel) return;
     static const TCHAR* Keys[]={TEXT("run"),TEXT("flat"),TEXT("gap"),TEXT("gap_fast"),TEXT("chain"),
         TEXT("piston_run"),TEXT("piston"),TEXT("loop_low"),TEXT("bridge")};
     const auto D=Flow::At(Flow::At(Plant->Data,TEXT("drills")),Keys[Index]);
@@ -92,8 +97,8 @@ void ARunner::Select(int32 Index)
 }
 
 void ARunner::ResetRun(){ if (Plant) Select(IndexNow); }
-void ARunner::JumpDown(){ Queue=Clock; Waiting=false; }
-void ARunner::FireDown(){ Fire=true; Waiting=false; }
+void ARunner::JumpDown(){ if (Duel) { Duel->Jump=true; return; } Queue=Clock; Waiting=false; }
+void ARunner::FireDown(){ if (Duel) { Duel->Alt=true; return; } Fire=true; Waiting=false; }
 bool ARunner::Ready() const { return Grounded && -Look.Pitch>=T.MinDown && Clock>=NextFire && HP>T.Cost && Ammo>=T.Charge; }
 FVector ARunner::Feet() const { return Pos-FVector(0,0,T.Half+.4); }
 
@@ -239,7 +244,7 @@ void ARunner::Step(double Dt,FVector Wish,bool Hold)
             if (Stride>238) { Tone(0); Stride-=238; }
         }
     }
-    if (Pos.Z<T.Kill) ResetRun();
+    if (!Duel && Pos.Z<T.Kill) ResetRun();
 }
 
 void ARunner::Advance(double Dt,FVector Wish,bool Hold)
@@ -280,6 +285,7 @@ void ARunner::Tick(float Dt)
     if (!Plant || !Controller) return;
     ++Frames;
     Feedback-=Dt;
+    if (Duel) { Duel->Tick(Dt); return; }
     if (Checking) { RunChecks(); return; }
     if (ViewShot || Bench) { CaptureFrame(); return; }
     Controls(FMath::Min(.08f,Dt));

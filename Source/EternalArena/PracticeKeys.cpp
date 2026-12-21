@@ -1,4 +1,5 @@
 #include "Practice.h"
+#include "Duel.h"
 #include "PrilivArena.h"
 #include "Components/InputComponent.h"
 #include "Engine/Console.h"
@@ -80,6 +81,7 @@ void ARunner::EndPlay(const EEndPlayReason::Type Reason)
 {
     if (ViewportKeys && FSlateApplication::IsInitialized())
         FSlateApplication::Get().UnregisterInputPreProcessor(ViewportKeys);
+    Duel.Reset();
     ViewportKeys.Reset();
     Super::EndPlay(Reason);
 }
@@ -89,7 +91,11 @@ void ARunner::Shortcut(FKey Key)
     if (!Plant) return;
     const auto& Keys=Starts();
     for (int32 I=0; I<UE_ARRAY_COUNT(Keys.Row); ++I)
-        if (Key==Keys.Row[I] || Key==Keys.Pad[I]) { Select(I); return; }
+        if (Key==Keys.Row[I] || Key==Keys.Pad[I]) {
+            if (!Duel) Select(I);
+            else if (I<2) Duel->Weapon=I;
+            return;
+        }
     if (Key==EKeys::F1 || Key==EKeys::H) Help=!Help;
     else if (Key==EKeys::Tab) Detail=!Detail;
     else if (Key==EKeys::L)

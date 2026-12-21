@@ -58,6 +58,7 @@ public:
     UPROPERTY() TObjectPtr<class UCameraComponent> Eyes;
     UPROPERTY() TObjectPtr<class APrilivArena> Plant;
     UPROPERTY() TArray<TObjectPtr<class UAudioComponent>> Voices;
+    TSharedPtr<class FDuel> Duel;
     FFlowTuning T;
     FVector Pos,Speed,FloorN;
     FRotator Look;

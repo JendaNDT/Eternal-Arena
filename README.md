@@ -1,8 +1,51 @@
-# Eternal Arena • Příliv
+# Eternal Arena • Příliv 0.2
 
-Pohybový prototyp arénové FPS pro Windows v Unreal Engine 5.9. Oběhni zapuštěnou turbínu, přeskoč výřez nad rampou a zkus zkratku na ochoz. V této verzi trénuješ sám. Čtyři rampy, dvě barevné trasy a devět startů používají stejnou fyziku. Značky budoucí výbavy zatím slouží k orientaci.
+Na pobřežní elektrárně se potkají dva hráči se stejnou výbavou. Sponou drž otevřenou chodbu, kotouč pošli od zdi za roh. Pístem vyžeň protivníka z krytu nebo se odraz na ochoz. Skóre se počítá průběžně. Pohyb, tři výšky mapy a devět tréninkových startů zůstávají z verze 0.1.
 
-## První minuta
+## Hraní ve Windows
+
+V sestavené složce **Windows** spusť **Souboj.cmd**. Otevře dvě okna a samostatný místní server. Klikni do levého okna pro myš a klávesnici. Pravé umí současně číst první ovladač XInput. Bez ovladače přepínej okna přes Alt + Tab. Číslo hráče určí pořadí připojení. Server skončí šest sekund po odchodu obou hráčů, při výpadku klienta připočti pět sekund. Před novým spuštěním počkej na uvolnění portu.
+
+| Spuštění | K čemu slouží |
+|---|---|
+| `Souboj.cmd` | Dva pohledy na jednom počítači, každý s limitem 60 FPS |
+| `Host.cmd` a poté `Pripojit.cmd` | Místní server s jedním hráčem a samostatné přidání nebo návrat druhého |
+| `LAN.cmd` | Dvě PC v důvěryhodné domácí síti podle postupu níže |
+| `EternalArena.exe` nebo Play v editoru | Sólový trénink |
+
+Spouštěče používají PowerShell 7 (`pwsh.exe`). Pro ruční místní spuštění lze ve složce Windows otevřít Příkazový řádek a použít přímo hru.
+
+```bat
+start "" EternalArena.exe -DuelHost -nullrhi -NoSound -unattended -NoMessaging
+start "" EternalArena.exe -DuelJoin -windowed -ResX=960 -ResY=540 -WinX=0 -WinY=80 -NoMessaging
+start "" EternalArena.exe -DuelJoin -windowed -ResX=960 -ResY=540 -WinX=970 -WinY=80 -DuelPad -NoMessaging
+```
+
+## První souboj
+
+Dojděte oba k turbíně. Červená silueta se světlým hledím je soupeř. Postavte se proti sobě na rovné chodbě. Vyzkoušejte automat, přesun za kryt a odražený kotouč. Pak přepněte na Píst a zkuste odraz z pruhu u W1 k ochozu W3.
+
+| Akce | Klávesnice a myš | Ovladač v pravém okně |
+|---|---|---|
+| Běh a pohled | WASD a myš | Levá a pravá páčka |
+| Skok nebo navazování | Mezerník krátce nebo držet | A |
+| Spona / Píst | 1 / 2 bez Shiftu i na české řadě, NumPad s Num Lock, Q nebo kolečko | Y střídá zbraně |
+| Primární režim | Levé, lze držet | RT |
+| Alternativní režim | Pravé, jednotlivý stisk | LT |
+| Nápověda | H nebo F1 | Start |
+| Síťové údaje / šipky / citlivost | Tab / L / numerické + a − | Použij klávesnici |
+| Zavřít nápovědu nebo skončit | Esc | Zavři okno |
+
+Každý život začíná se 100 zdraví, Sponou bez omezení a osmi náložemi Pístu. V souboji čísla 3 až 9 a R nevyvolají trénink. Zásah potvrzuje zvuk, křížek a číslo. Červený oblouk ukazuje směr příchozího poškození. Po smrti následuje nový život za dvě sekundy. Tyrkysová ochrana trvá nejvýše 0,9 s a skončí i výstřelem nebo vzdálením o více než 3 m od startu.
+
+### Dva počítače v domácí síti
+
+1. Přenes celou složku Windows na druhý počítač se stejnou verzí. Na obou zjisti místní IPv4 aktivního adaptéru přes `ipconfig`. Spouštěč přijme soukromé adresy se stejnými prvními třemi čísly, například `192.168.1.20` a `192.168.1.21`.
+2. Na prvním PC spusť **LAN.cmd**, vyber **1** a zadej svou místní adresu. Otevře se hra. Soupeři sděl adresu a vygenerovaný dvanáctimístný kód. Okno s kódem pak můžeš zavřít klávesou Enter.
+3. Na druhém PC spusť **LAN.cmd**, vyber **2**, zadej vlastní adresu, adresu prvního PC a kód. Oba hrajete myší a klávesnicí. Pro návrat zopakuj tento krok, dokud hostitel hraje.
+4. Přenos používá UDP 28742. Kód omezuje náhodné připojení, přenos je nešifrovaný. Používej výhradně v důvěryhodné síti s již povoleným provozem. Spouštěč nemění firewall ani směrovač. Při blokovaném spojení zůstává dostupná místní dvojice. Dvě fyzická zařízení zatím nebyla ověřena.
+
+## První minuta v tréninku
 
 1. **Rozběh.** Pohybuj se myší a WASD. Po žlutých šipkách vede dlouhý obvod, tyrkysové vedou jímkou. Mezerník podrž pro opakované skoky. Rozhýbej pohled a boční vstup ve vzduchu.
 2. **Přes R1.** Stiskni 3, potom mezerník. Zkus totéž po stisku 4. Místo je stejné, rychlost se liší. Start 5 umožní získat rychlost vlastními vstupy.
@@ -44,18 +87,20 @@ Po prvním sestavení editorového cíle spusť ve stejném prostředí následu
 ```powershell
 $out = Join-Path (Get-Location) 'Artifacts'
 & "$ue\Build\BatchFiles\RunUAT.bat" BuildCookRun "-project=$p" -nop4 -utf8output -unattended -platform=Win64 -clientconfig=Development -build -cook -map=/Game/Maps/L_Priliv -stage -pak -iostore -archive "-archivedirectory=$out" -nocompileeditor -nosign
-& "$out\Windows\EternalArena.exe"
+Copy-Item -Path .\Tools\Play\* -Destination "$out\Windows"
+& "$out\Windows\Souboj.cmd"
 ```
 
 ## Podklady a ověření
 
 - [Jak se mapa skládá a jak ji aktualizovat](Docs/Import.md)
-- [Výsledky, reprodukce a meze měření](Docs/Tests.md)
+- [Pravidla, architektura a testy souboje 0.2](Docs/Duel.md)
+- [Výsledky původního tréninku 0.1](Docs/Tests.md)
 - [Geometrie, body a trasy](Design/Priliv.json) a [parametry pohybu](Design/Movement.json)
 - [Pohyb](Source/EternalArena/Practice.cpp), [klávesy](Source/EternalArena/PracticeKeys.cpp), [výtvarná vrstva](Source/EternalArena/Station.cpp), [HUD a zvuk](Source/EternalArena/Instruments.cpp)
 
 Mapa už obsahuje data. Pro běžné hraní ani první sestavení není třeba Python. Hra generuje vlastní geometrii a zvuky. Používá vestavěný plugin Procedural Mesh Component a písmo enginu. Žádné externí herní balíky.
 
-### Další milník
+### Rozsah verze
 
-Nejdřív změřit oběhy s lidmi a doladit čitelnost odrazu. Před síťovým FFA oddělit testovací starty od pravidel zápasu a převést vstupy a krok simulace do síťově předvídaného pohybu. Server musí autorizovat stejnou akci odrazu i její cenu jednou. Teprve poté přidat skóre, boj a další režimy zbraní.
+Hra je určena pro dva živé hráče nebo individuální trénink. Značky budoucí výbavy zatím slouží k orientaci. Další zbraně, sbírání předmětů a časově omezený zápas FFA patří do dalších verzí.
