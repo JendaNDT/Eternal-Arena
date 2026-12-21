@@ -1,4 +1,5 @@
 #include "Harbor.h"
+#include "HudStroke.h"
 #include "Practice.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -22,7 +23,7 @@ void FHarbor::Paint(AFlowHUD& H,UCanvas& Canvas)
     };
     auto Line=[&](float X,float Y,float U,float V,float D,C Tint)
     {
-        H.DrawLine(OffsetX+X*Scale,OffsetY+Y*Scale,OffsetX+U*Scale,OffsetY+V*Scale,Tint,Scale*D);
+        PrilivHUD::Stroke(*Canvas.Canvas,OffsetX+X*Scale,OffsetY+Y*Scale,OffsetX+U*Scale,OffsetY+V*Scale,Scale*D,Tint);
     };
     auto Text=[&](FString Label,float X,float Y,float Size,C Tint,float Align=0.f)
     {

@@ -44,6 +44,17 @@ void ARunner::SampleCurrent()
             const int Count=Data.Num();
             double Total=0.;
             for(auto Value:Data) Total+=Value;
+            if (FCString::Strcmp(Label,TEXT("frame"))==0)
+            {
+                auto Above=[&](float Limit)
+                {
+                    int I=Count;
+                    while(I && Data[I-1]>Limit) --I;
+                    return Count-I;
+                };
+                UE_LOG(LogTemp,Display,TEXT("REVIEW tail period=%u p999=%.3f over12_5=%d over25=%d over50=%d"),
+                    Period,Data[FMath::CeilToInt(Count*.999)-1],Above(12.5f),Above(25.f),Above(50.f));
+            }
             UE_LOG(LogTemp,Display,TEXT("WHITE_STATS period=%u %dx%d %s samples=%d total=%.1f mean=%.3f p50=%.3f p95=%.3f p99=%.3f worst=%.3f"),
                 Period,Res.X,Res.Y,Label,Count,Total,Total/Count,Data[Count/2],
                 Data[FMath::CeilToInt(Count*.95)-1],Data[FMath::CeilToInt(Count*.99)-1],Data.Last());

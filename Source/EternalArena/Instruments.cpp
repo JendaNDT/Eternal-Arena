@@ -1,6 +1,7 @@
 #include "Practice.h"
 #include "Duel.h"
 #include "Harbor.h"
+#include "HudStroke.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "CanvasItem.h"
@@ -39,7 +40,7 @@ void AFlowHUD::DrawHUD()
     };
     auto Line=[&](float x,float y,float u,float v,float Width,Color c)
     {
-        if(c.A>=.999f){DrawLine(x*K,y*K,u*K,v*K,c,Width*K);return;}
+        if(c.A>=.999f){PrilivHUD::Stroke(*Canvas->Canvas,x*K,y*K,u*K,v*K,Width*K,c);return;}
         // UE canvas line primitives ignore alpha. Translucent strips keep the
         // water light and reduced damage indicators away from full white.
         const FVector2D Delta(u-x,v-y);
