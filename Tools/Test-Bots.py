@@ -71,6 +71,10 @@ def run(args):
         else:
             options+=['-windowed','-RenderOffscreen','-ForceRes',f'-DuelShots={folder}',
                       '-ResX=960' if args.split else '-ResX=1920','-ResY=540' if args.split else '-ResY=1080']
+        if name=='c0' and getattr(args,'profile',False):
+            options=[x for x in options if not x.startswith(('-ExecCmds=','-DuelShots='))]
+            options+=['-ExecCmds=t.MaxFPS 0,r.Vsync 0,r.ScreenPercentage 100,r.DynamicRes.OperationMode 0',
+                      '-MeasureCurrent']
         procs[name]=subprocess.Popen(game+options,cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW,
                                      stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
         wait(name,'DUEL ready' if server else ('FFA declined full' if name=='full' else 'DUEL connected'))
@@ -138,7 +142,10 @@ def arguments():
     parser.add_argument('--read',type=Path)
     for k in ('rejoin','impaired','render','split','endurance','complete','exercise','teams','dry','cycle'):
         parser.add_argument('--'+k,action='store_true')
+    parser.add_argument('--profile',action='store_true',help='Uncapped real-time cycle, no screenshots during timing')
     a=parser.parse_args()
+    if a.profile and (not a.render or not a.cycle or a.exercise or a.clients!=1):
+        parser.error('Use --profile with --cycle --render and one client')
     if not __debug__ or a.clients+a.bots>8 or a.seconds<15 or (a.clients<2 and a.rejoin):
         parser.error('Require asserts, 2..8 players, >=15 seconds and >=2 clients for rejoin')
     if not a.bots and (a.clients<2 or not a.dry or a.exercise):
@@ -286,6 +293,10 @@ def verify(folder,args):
                     assert max(map(int,re.findall(r'FFA final id=\d+ score=(-?\d+) ',server)))>=25
             print('regulation steps',after-begin)
     assert not bad,bad
+    if getattr(args,'profile',False):
+        metrics=re.findall(r'WHITE_STATS .*',(folder/'c0.log').read_text(encoding='utf-8',errors='replace'))
+        assert len(metrics)>=5,metrics
+        print(*metrics,sep='\n')
     print('BOTS PASS')
 
 

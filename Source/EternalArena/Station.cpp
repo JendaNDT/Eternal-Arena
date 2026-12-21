@@ -33,9 +33,14 @@ void APrilivArena::ShowTrails(bool Show)
 
 void APrilivArena::Dress()
 {
+    Current=!FParse::Param(FCommandLine::Get(),TEXT("ClassicLook"));
+    if(Current)
+    {
+        if(FApp::CanEverRender()) WhiteCurrent();
+        return;
+    }
     using namespace Flow;
     FPrilivMesh G,L;
-    FRandomStream Random(4191);
     auto Stripe=[&](V3 A,V3 B,double W,C Color){ L.Bar(A,B,W,1.3,Color); };
     auto FaceWall=[&](V3 P,V3 N,double Width,double Height,bool Rotor,bool Border,bool Warm)
     {
@@ -231,6 +236,16 @@ void APrilivArena::Dress()
         for(int J:{0,6}) Stripe(A-AxisX*(100*J),A-AxisX*(100*J)+AxisY*1200,12,Gold);
     }
 
+    Mesh(G,false); Mesh(L,true);
+    LegacyCoast();
+    MarkRoutes();
+}
+
+void APrilivArena::MarkRoutes()
+{
+    using namespace Flow;
+    FPrilivMesh G,L;
+    auto Stripe=[&](V3 A,V3 B,double W,C Color){ L.Bar(A,B,W,1.3,Color); };
     // Landing and training marks: broken concentric bands do not obstruct the player.
     if (!FParse::Param(FCommandLine::Get(),TEXT("DuelJoin")) && !FParse::Param(FCommandLine::Get(),TEXT("DuelHost")))
     for(const auto& KV:At(Data,TEXT("markers"))->Values)
@@ -255,6 +270,16 @@ void APrilivArena::Dress()
                 Stripe(B+Q*(J*152)-U*(44*K),B+Q*(J*173)-U*(44*K),6,Gold);
         }
     }
+    Mesh(G,false); Mesh(L,true);
+    MakeTrails();
+}
+
+void APrilivArena::LegacyCoast()
+{
+    using namespace Flow;
+    FPrilivMesh G,L;
+    FRandomStream Random(4191);
+    auto Stripe=[&](V3 A,V3 B,double W,C Color){ L.Bar(A,B,W,1.3,Color); };
     // Service hatch ribs, scale bars and shock absorbers facing the sump.
     for (double J:{12.,44.})
     {
@@ -352,6 +377,12 @@ void APrilivArena::Dress()
         L.Plate(B,V3::CrossProduct(AxisZ,-N)*Random.FRandRange(1500,12400),AxisZ*Random.FRandRange(50,550),
             RGB(I%2?0x546a7a:0x7892a2));
     }
+    Mesh(G,false); Mesh(L,true);
+}
+
+void APrilivArena::MakeTrails()
+{
+    using namespace Flow;
     // Yellow short dashes on the outer circuit, cyan in the sump. No blocking geometry.
     FPrilivMesh Guidance;
     for (const TCHAR* Name:{TEXT("outer"),TEXT("inner")})
@@ -371,5 +402,4 @@ void APrilivArena::Dress()
     }
     Trails=Mesh(Guidance,true);
     ShowTrails(true);
-    Mesh(G,false); Mesh(L,true);
 }

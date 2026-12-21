@@ -63,6 +63,11 @@ UMaterial* Paint(const FString& Name, bool Glow, bool Surface=false)
 int32 UMakePrilivCommandlet::Main(const FString& Params)
 {
 #if WITH_EDITOR
+    if (FParse::Param(*Params,TEXT("WhiteCurrent")))
+    {
+        extern int32 BakeWhiteCurrent(bool Refresh);
+        return BakeWhiteCurrent(FParse::Param(*Params,TEXT("RefreshWhite")));
+    }
     if (FParse::Param(*Params,TEXT("WaterOnly")))
         return Paint(TEXT("M_Tide"),true,true)?0:4;
     FString Manifest;

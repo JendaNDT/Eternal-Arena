@@ -1,0 +1,11 @@
+float2 q=posM.xy;
+float t=Sec;
+float2 waves=coast.sea(q*.28,t);
+float crest=coast.f(q*float2(.21,.17)+waves*.31+float2(-t*.24,0));
+float3 normal=normalize(float3(waves*1.7,1));
+float3 r=reflect(ray,normal);
+float spec=pow(saturate(dot(sunDir,r)),90.);
+float froth=smoothstep(.625,.812,crest+waves.x*.26);
+float3 c=lerp(float3(.012,.068,.135),float3(.009,.135,.188),crest);
+c+=coast.horizon(r)*(.022+.16*saturate(r.z))*(.2+.65*abs(waves.y));
+return lerp(c,float3(.46,.64,.78),froth)+spec*1.7;

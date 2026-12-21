@@ -16,6 +16,7 @@ void FPeerModel::Clear()
 // Remove only the runtime pieces created for this client, leaving the station intact.
 void FDuel::ClearView()
 {
+    if (IsValid(R.Plant)) R.Plant->FloodView(0.,false);
     for (auto& M:Models) M.Clear();
     for (auto* V:WeaponBody) if (IsValid(V)) V->DestroyComponent();
     if (IsValid(FX)) FX->DestroyComponent();

@@ -80,6 +80,14 @@ private:
     void Touch(double Impact);
     void Controls(float Dt);
     void CaptureFrame();
+    void CurrentStudy(double Now);
+    Tide::FBasin StudyBasin;
+#if !UE_BUILD_SHIPPING
+    void SampleCurrent();
+    bool MeasureCurrent=false;
+    uint32 NextPeriod=1;
+    TArray<float> FrameTimes,DrawTimes,GameTimes,GpuTimes,WaterTimes;
+#endif
     int32 Bench=0;
     double StartTime=0;
     TArray<double> Intervals;

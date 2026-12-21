@@ -8,7 +8,7 @@ public class EternalArena : ModuleRules
         bUseUnity = false;
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "InputCore", "SlateCore", "Json", "ProceduralMeshComponent" });
-        PrivateDependencyModuleNames.AddRange(new[] { "Slate", "Sockets" });
+        PrivateDependencyModuleNames.AddRange(new[] { "Slate", "Sockets", "RenderCore", "RHI" });
         RuntimeDependencies.Add("$(ProjectDir)/Design/Priliv.json", StagedFileType.UFS);
         RuntimeDependencies.Add("$(ProjectDir)/Design/Classic.json", StagedFileType.UFS);
         RuntimeDependencies.Add("$(ProjectDir)/Design/Priliv.nav.json", StagedFileType.UFS);

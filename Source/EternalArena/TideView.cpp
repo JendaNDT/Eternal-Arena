@@ -47,6 +47,11 @@ void FDuel::WaterView(double Dt)
         R.Tone(28); Wash=.27;
     }
     if (!FApp::CanEverRender()) return;
+    if (R.Plant->Current)
+    {
+        R.Plant->FloodView(Basin.Level(N)*.1,PhaseNow==EWater::Alarm);
+        return;
+    }
     if (!Water)
     {
         FPrilivMesh Sheet,Streak,Guide;

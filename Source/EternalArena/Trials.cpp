@@ -311,6 +311,11 @@ void ARunner::Photo(int32 View)
 void ARunner::CaptureFrame()
 {
     const double Now=FPlatformTime::Seconds();
+    if(ViewShot==7 || ViewShot==8)
+    {
+        CurrentStudy(Now);
+        return;
+    }
     if (Bench)
     {
         if (Frames==1) { Select(8); StartTime=Now; }

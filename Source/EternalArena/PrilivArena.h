@@ -19,6 +19,18 @@ public:
     virtual void PostRegisterAllComponents() override;
     void Assemble();
     void Dress();
+    void WhiteCurrent();
+    bool Current=false;
+    void FloodView(double Cm,bool Warn);
+    UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> Shell;
+    UPROPERTY(Transient) TObjectPtr<class UProceduralMeshComponent> Beacons;
+    UPROPERTY(Transient) TObjectPtr<class UProceduralMeshComponent> Pool;
+    void MakeWheel(FVector Center,FVector Outward,double Radius);
+    void Coast();
+    void MarkRoutes();
+    void LegacyCoast();
+    void MakeTrails();
+    class UProceduralMeshComponent* Finish(class FPrilivMesh& G);
     class UProceduralMeshComponent* Mesh(class FPrilivMesh& Geometry, bool Glow);
     virtual void Tick(float Dt) override;
     void ShowTrails(bool Show);

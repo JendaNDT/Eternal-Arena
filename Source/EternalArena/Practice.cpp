@@ -66,6 +66,10 @@ void ARunner::BeginPlay()
         PC->bShowMouseCursor=false;
     }
     CheckInputs=FParse::Param(FCommandLine::Get(),TEXT("ArenaInput"));
+#if !UE_BUILD_SHIPPING
+    MeasureCurrent=FApp::CanEverRender() && FParse::Param(FCommandLine::Get(),TEXT("MeasureCurrent"))
+        && FParse::Param(FCommandLine::Get(),TEXT("unattended"));
+#endif
     Checking=FParse::Param(FCommandLine::Get(),TEXT("ArenaTest"));
     FParse::Value(FCommandLine::Get(),TEXT("ArenaPhoto="),ViewShot);
     FParse::Value(FCommandLine::Get(),TEXT("ArenaBench="),Bench);
@@ -299,7 +303,14 @@ void ARunner::Tick(float Dt)
     ++Frames;
     Feedback-=Dt;
     if (Menu && Menu->Tick(Dt)) return;
-    if (Duel) { Duel->Tick(Dt); return; }
+    if (Duel)
+    {
+        Duel->Tick(Dt);
+#if !UE_BUILD_SHIPPING
+        if(MeasureCurrent && Duel) SampleCurrent();
+#endif
+        return;
+    }
     if (Checking) { RunChecks(); return; }
     if (ViewShot || Bench) { CaptureFrame(); return; }
     Controls(FMath::Min(.08f,Dt));

@@ -67,6 +67,12 @@ def launch(args):
                    '-ResY=540' if args.small else '-ResY=1080']
         else:
             opts+=['-nullrhi','-nosound']
+        if name=='c0' and getattr(args,'profile',False):
+            opts.remove('-ExecCmds=t.MaxFPS 60')
+            opts+=['-ExecCmds=t.MaxFPS 0,r.Vsync 0,r.ScreenPercentage 100,r.DynamicRes.OperationMode 0',
+                   '-MeasureCurrent']
+            if args.legacy:
+                opts+=['-ClassicLook']
         procs[name]=subprocess.Popen([str(args.game.resolve(strict=True)),*opts],cwd=ROOT,
             creationflags=subprocess.CREATE_NO_WINDOW,stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
         marker={'old':'TIDE incompatible','wrong':'TIDE incompatible','ninth':'FFA declined full','server':'DUEL ready'}.get(name,'DUEL connected')
@@ -266,7 +272,11 @@ def arguments():
     parser.add_argument('--clients',type=int,choices=[2,4,8],default=2)
     for k in ['teams','late','pause','render','small','impaired','checks']:
         parser.add_argument('--'+k,action='store_true')
+    parser.add_argument('--profile',action='store_true',help='Uncapped offscreen Win64 frames during the real 120 s trial')
+    parser.add_argument('--legacy',action='store_true',help='0.7 C appearance in a profiled run')
     a=parser.parse_args()
+    if (a.profile and (not a.render or a.checks)) or (a.legacy and not a.profile):
+        parser.error('Use --profile with --render. --legacy requires --profile')
     if not __debug__ or ((a.late or a.pause) and a.clients!=2) or (a.late and a.pause):
         parser.error('Use asserts. Late and pause require independent two-client runs.')
     return a
@@ -275,3 +285,7 @@ if __name__=='__main__':
     args=arguments()
     folder=args.read or launch(args)
     verify(folder,args)
+    if args.profile:
+        metrics=re.findall(r'WHITE_STATS .*',(folder/'c0.log').read_text(encoding='utf-8',errors='replace'))
+        assert len(metrics)>=5,metrics
+        print(*metrics,sep='\n')

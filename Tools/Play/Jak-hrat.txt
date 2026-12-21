@@ -1,5 +1,8 @@
-ETERNAL ARENA   /   PŘÍLIV 0.7 C
+ETERNAL ARENA   /   PŘÍLIV 0.7 D
 Windows  •  Týmový souboj a každý proti všem pro 2–8 hráčů
+
+Prohlidka.cmd spustí 30 sekund pohledů z enginu bez souboje. Esc ji ukončí.
+Hladina v prohlídce se pro srovnání mění zrychleně.
 
 Spusť EternalArena.exe. Výchozí volbou Spustit zápas začneš se třemi
 boty na úrovni 3. Zvol režim, počet 0–7 a obtížnost 1–5. Bez botů
@@ -99,7 +102,7 @@ Hra po LAN přes volitelný spouštěč
 Na každém PC potřebuješ stejnou celou složku Windows. Spusť LAN.cmd.
 První hráč vybere 1 a zadá místní IPv4. Enter ponechá hru bez botů.
 Může také přidat 1–6 botů a zvolit jejich úroveň. Ostatním sdělí
-adresu a kód. Používejte stejnou verzi 0.7 C, dohromady nejvýš 8 hráčů.
+adresu a kód. Používejte stejnou verzi 0.7 D, dohromady nejvýš 8 hráčů.
 Každý další vybere 2 a zadá vlastní IPv4, IPv4 hostitele a dvanáctimístný kód.
 Používej jen důvěryhodnou privátní síť se shodnými prvními třemi čísly
 adres a už povoleným UDP 28742. Přenos je nešifrovaný. Spouštěče
