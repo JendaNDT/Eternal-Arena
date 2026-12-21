@@ -204,6 +204,21 @@ FDuel::FDuel(ARunner& In,const FSession* Options) : R(In)
 #endif
     if (Server) ConfigureBots(Options);
 #if !UE_BUILD_SHIPPING
+    Review=!Lab && !TideTest && !Network && BindIp==0x7f000001 &&
+        FParse::Param(Args,TEXT("unattended")) && FParse::Param(Args,TEXT("NoSound")) &&
+        FParse::Param(Args,TEXT("PrilivReview")) && (Server || Embedded || Probe);
+    if(Review && Server)
+    {
+        Rules.Frags=State.Goal=1000;
+        StepCosts.Reserve(7200);
+    }
+    if(Review && Embedded && !Server)
+    {
+        BotProbe=true;
+        ProbeLength=28920;
+    }
+#endif
+#if !UE_BUILD_SHIPPING
     if (DryMetrics && !Bots && FParse::Param(Args,TEXT("BotEndurance")))
         Rules.Frags=State.Goal=1000;
 #endif
@@ -428,6 +443,7 @@ void FDuel::HostFrame()
         if (Fighting() && !Legacy()) ++State.ActiveSteps;
 #if !UE_BUILD_SHIPPING
         if (TideTest && TideDriver && Fighting()) TideFixture();
+        if (Review && State.Phase==Play && State.ActiveSteps%7200==1200) ReviewLine();
 #endif
 #if !UE_BUILD_SHIPPING
         if (DryMetrics && Fighting()) SampleStarts();
@@ -454,6 +470,17 @@ void FDuel::HostFrame()
                 C=Q[0]; Q.RemoveAt(0,1,EAllowShrinking::No);
                 P.Ack=C.Seq;
             }
+#if !UE_BUILD_SHIPPING
+            if (Review && State.Phase==Play)
+            {
+                const int PhaseStep=State.ActiveSteps%7200;
+                if(PhaseStep>=1200 && PhaseStep<1420)
+                {
+                    C.Keys=(PhaseStep==1260 || PhaseStep==1326)?Alternate:0;
+                    C.Forward=C.Right=0; C.Yaw=180; C.Pitch=7; C.Weapon=2;
+                }
+            }
+#endif
             Simulate(I,P,C,State.ActiveSteps);
 #if !UE_BUILD_SHIPPING
             // Capture the opening of a real network round, after server input validation.
@@ -739,7 +766,17 @@ void FDuel::Tick(float Dt)
     while (Total>=StepTime)
     {
         Total-=StepTime;
-        if (Server) HostFrame(); else if (!Refused) ClientFrame();
+        if (Server)
+        {
+#if !UE_BUILD_SHIPPING
+            const double Stamp=Review?FPlatformTime::Seconds():0.;
+#endif
+            HostFrame();
+#if !UE_BUILD_SHIPPING
+            if(Review && State.Phase==Play && State.ActiveSteps) ReviewStep(Stamp);
+#endif
+        }
+        else if (!Refused) ClientFrame();
     }
     if (Server) return;
     if (!Refused && Last-Heard>(Ever?3.:10.)) Status=Ever?TEXT("Spojení přerušeno   /   čekám na server"):TEXT("Bez spojení   /   ověř adresu serveru a kód");
@@ -761,6 +798,10 @@ void FDuel::Tick(float Dt)
     R.SetActorLocation(Local.Pos+Smooth);
     R.GetController()->SetControlRotation(R.Look);
     ReceiptTime-=Delta;
+#if !UE_BUILD_SHIPPING
+    TGuardValue<FRotator> RestoreLook(R.Look,R.Look);
+    if (Review && State.Phase==Play && FApp::CanEverRender()) ReviewView();
+#endif
     if (State.Cycle) WaterView(Delta);
     Footfalls(Delta);
     R.AudioFrame(Dt);

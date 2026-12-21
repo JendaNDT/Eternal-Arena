@@ -94,6 +94,9 @@ private:
     void SampleCurrent();
     bool MeasureCurrent=false;
     uint32 NextPeriod=1;
+    TArray<float> DrawCounts,PrimitiveCounts;
+    float WorstMs=0;
+    uint32 WorstAt=0;
     TArray<float> FrameTimes,DrawTimes,GameTimes,GpuTimes,WaterTimes;
 #endif
     int32 Bench=0;

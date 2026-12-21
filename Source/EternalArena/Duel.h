@@ -238,6 +238,14 @@ public:
 #if !UE_BUILD_SHIPPING
     TSharedPtr<struct FDrySurvey> Survey;
     FString Contact;
+    // Development capture only, selected locally before opening a loopback session.
+    bool Review=false;
+    void ReviewView();
+    void ReviewLine();
+    void ReviewStep(double StartAt);
+    TArray<float> StepCosts;
+    int PeakBurst=0;
+    int ReviewSegment=0;
     friend struct FDrySurvey;
 #endif
 private:

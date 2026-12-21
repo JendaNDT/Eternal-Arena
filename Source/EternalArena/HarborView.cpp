@@ -104,7 +104,9 @@ void FHarbor::Paint(AFlowHUD& H,UCanvas& Canvas)
     Box(-ExtraX,-ExtraY,615+ExtraX,810+ExtraY*2,Deep);
     for (int I=0;I<36;++I) Box(615+I*4,-ExtraY,4.2f,810+ExtraY*2,C(.003f,.012f,.024f,.94f*(36-I)/36));
     Logo(60,58);
-    Text(TEXT("0.7 H"),552,55,18,Muted,1);
+    Text(TEXT("0.7 I"),552,55,18,Muted,1);
+    if(FParse::Param(FCommandLine::Get(),TEXT("NoSound")))
+        Text(TEXT("BEZ ZVUKU"),552,86,16,Gold,1);
     Box(58,121,496,1,Rule);
     Text(Tab==2?TEXT("Připojení"):TEXT("Nový zápas"),58,141,37,Ice);
     Seg(Route,0,58,204,161,TEXT("Na tomto PC"),Tab==0);
@@ -167,7 +169,7 @@ void FHarbor::Paint(AFlowHUD& H,UCanvas& Canvas)
     Button(Start,0,58,613,496,67,Tab==2?TEXT("Připojit se"):Tab==1?TEXT("Založit hru v LAN"):TEXT("Spustit zápas"),true);
     Button(Training,0,58,694,245,51,TEXT("Trénink"));
     Button(Exit,0,309,694,245,51,TEXT("Ukončit hru"));
-    Text(TEXT("Šipky    výběr a změna        Enter    potvrdit"),58,770,17,Muted);
+    Text(TEXT("↑ ↓    výběr       ← →    změna       Enter    potvrdit"),58,768,19,Muted);
 
     const float Y=Details?455:590;
     Options(836,Tab==2?Y-155:Y-300);
@@ -175,33 +177,52 @@ void FHarbor::Paint(AFlowHUD& H,UCanvas& Canvas)
     {
         const float Top=Y-145;
         Box(836,Top,544,134,Deep);
-        Text(TEXT("VODA V JÍMCE"),858,Top+10,16,Muted);
+        Text(TEXT("VODA V JÍMCE"),858,Top+10,17,Muted);
+        Text(Cycling?TEXT("R1  /  R2    ↑    ÚNIK"):TEXT("STÁLÉ PODMÍNKY"),1354,Top+10,17,Cycling?Gold:Muted,1);
         Seg(WaterMode,0,858,Top+38,246,TEXT("Sucho"),!Cycling);
         Seg(WaterMode,1,1110,Top+38,248,TEXT("Cyklus   /   2 min"),Cycling);
         Text(!Cycling?TEXT("Stálá suchá mapa bez proudu."):
             !Bots?TEXT("Cyklus začne se soupeřem. Pro sólo přidej bota."):
-            TEXT("Výstraha v 55. sekundě. Unikni přes R1 nebo R2."),858,Top+101,18,Cycling?Gold:Muted);
+            TEXT("Po 55 s přijde výstraha. Na únik máš 5 s."),858,Top+101,18,Cycling?Gold:Muted);
     }
     bool HotMap=Zone(Map,0,836,Y,544,156);
     Box(836,Y,544,Details?290:156,Deep);
     Box(836,Y,5,Details?290:156,HotMap?Gold:Sea);
-    Text(TEXT("ARÉNA    /    01"),869,Y+19,17,Sea);
+    Text(TEXT("01    /    BÍLÝ PROUD"),869,Y+19,17,Sea);
     Text(TEXT("PŘÍLIV"),867,Y+44,46,Ice);
     Text(Details?TEXT("Zavřít   −"):TEXT("O mapě   +"),1346,Y+23,19,HotMap?Gold:Muted,1);
     Text(TEXT("Pobřežní elektrárna    /    3 patra    /    72 × 56 m"),869,Y+112,20,Muted);
     if (Details)
     {
-        Box(869,Y+155,475,1,Rule);
-        Text(TEXT("Ochoz     •     Vřeteno na horní lávce"),869,Y+171,20,Ice);
-        Text(TEXT("Obvod    •     Píst na východě a severozápadě"),869,Y+207,20,Ice);
-        Text(TEXT("Jímka     •     Hřeben u turbíny"),869,Y+243,20,Ice);
+        const float X=869,W=474;
+        const int Ticks[]={55,5,10,40,10};
+        const C Tones[]={Sea,Gold,Ice,C(.15f,.52f,1),Ice};
+        float At=X;
+        for(int I=0;I<5;++I)
+        {
+            float Span=Ticks[I]*W/120.f;
+            Box(At,Y+145,Span-2,6,Tones[I]); At+=Span;
+        }
+        Text(TEXT("0 s   odliv"),X,Y+159,18,Sea);
+        Text(TEXT("55 s   výstraha"),X+218,Y+159,18,Gold,.5f);
+        Text(TEXT("120 s"),X+W,Y+159,18,Ice,1);
+        Text(TEXT("Při výstraze vyběhni po šipkách R1 nebo R2."),X,Y+192,19,Ice);
+        Text(TEXT("Voda zpomaluje. Nad 1,2 m ztrácíš 10 HP/s."),X,Y+221,19,Ice);
+        Text(TEXT("Most   /   Vřeteno       •       Jímka   /   Hřeben"),X,Y+252,18,Muted);
     }
     if (Tab!=2 && Teams)
     {
         Box(963,47,417,55,Deep);
-        Text(TEXT("VLNA"),986,63,21,C(.14f,.73f,1));
-        Text(TEXT("×"),1061,63,21,Muted);
-        Text(TEXT("ŽÁR"),1090,63,21,C(1,.37f,.09f));
-        Text(TEXT("Spojenci jsou chránění"),1358,65,17,Ice,1);
+        const C Blue(.14f,.73f,1),Amber(1,.37f,.09f);
+        for(int J=0;J<20;J++)
+        {
+            const float A=J*UE_PI*.1f,B=(J+1)*UE_PI*.1f;
+            Line(988+10*cos(A),74+10*sin(A),988+10*cos(B),74+10*sin(B),3,Blue);
+        }
+        Box(986,72,4,4,Blue);
+        Line(1081,84,1092,64,3,Amber);Line(1092,64,1103,84,3,Amber);Line(1081,84,1103,84,3,Amber);
+        Text(TEXT("VLNA"),1007,63,21,Blue);
+        Text(TEXT("ŽÁR"),1111,63,21,Amber);
+        Text(TEXT("Spojenci jsou chránění"),1361,65,17,Ice,1);
     }
 }

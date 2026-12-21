@@ -26,6 +26,14 @@ FHarbor::FHarbor(ARunner& In) : R(In)
         FParse::Value(Args,TEXT("DuelPort="),Port);
         Due=.7;
     }
+    int ReviewPort=0;
+    if(FParse::Param(Args,TEXT("unattended")) && FParse::Param(Args,TEXT("NoSound")) &&
+       FParse::Param(Args,TEXT("PrilivReview")) && FParse::Param(Args,TEXT("ReviewHost")) &&
+       FParse::Value(Args,TEXT("DuelPort="),ReviewPort) && ReviewPort>=1024 && ReviewPort<=65535)
+    {
+        Port=ReviewPort; Bots=7; Teams=false; Cycling=true; Tab=0;
+        Begin();
+    }
 #endif
 }
 
@@ -64,9 +72,9 @@ void FHarbor::ChoosePage(EPage To)
         R.TrailsOn=false;
         R.Plant->ShowTrails(false);
         R.Plant->TrainingMarks(false);
-        R.Pos=FVector(-4410,3830,1090);
+        R.Pos=FVector(-3820,1742,563);
         R.SetActorLocation(R.Pos);
-        R.Look=FRotator(-14,-36,0);
+        R.Look=FRotator(-9,29,0);
         if (PC) PC->SetControlRotation(R.Look);
     }
     UE_LOG(LogTemp,Display,TEXT("MENU page=%d"),int(To));
@@ -216,7 +224,7 @@ void FHarbor::Handle(FKey Key)
         if (R.Help) { R.Help=false; return; }
         if (Page==EPage::Game) ChoosePage(EPage::Leave);
         else if (Page==EPage::Leave) ChoosePage(EPage::Game);
-        else { Note.Reset(); Details=false; Focus=Start; }
+        else { Note.Reset(); Details=false; Focus=Start; Replace=false; }
         return;
     }
     if (!Showing()) return;
@@ -318,7 +326,7 @@ bool FHarbor::Tick(float Dt)
     }
     if (Page==EPage::Home)
     {
-        R.Look.Yaw=R.Steady?-36:-36+3*FMath::Sin(Time*.12);
+        R.Look.Yaw=R.Steady?29:29+2*FMath::Sin(Time*.12);
         PC->SetControlRotation(R.Look);
         R.AudioFrame(Dt);
         return true;

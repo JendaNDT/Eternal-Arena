@@ -127,7 +127,20 @@ void AFlowHUD::DrawHUD()
             }
         }
         Box(30,26,252,52,Panel); Box(30,26,5,52,S.Teams?Own:Aqua);
-        Text(S.Teams?(P.Team==1?TEXT("VLNA"):TEXT("ŽÁR")):TEXT("PŘÍLIV"),50,38,26,S.Teams?Own:White);
+        if (S.Teams && P.Team==1)
+        {
+            for(int J=0;J<20;J++)
+            {
+                const float A=J*UE_PI*.1f,B=(J+1)*UE_PI*.1f;
+                Line(58+11*cos(A),52+11*sin(A),58+11*cos(B),52+11*sin(B),3,Own);
+            }
+            Box(56,50,4,4,Own);
+        }
+        else if (S.Teams)
+        {
+            Line(46,62,58,40,3,Own);Line(58,40,70,62,3,Own);Line(70,62,46,62,3,Own);
+        }
+        Text(S.Teams?(P.Team==1?TEXT("VLNA"):TEXT("ŽÁR")):TEXT("PŘÍLIV"),S.Teams?80:50,38,25,S.Teams?Own:White);
         Text(FString::Printf(TEXT("HRÁČ   %02d"),P.Number),259,42,18,S.Teams?Own:Aqua,1);
         Box(CX-209,24,418,67,Panel);
         if (S.Teams)
@@ -402,7 +415,7 @@ void AFlowHUD::DrawHUD()
             Row(6,TEXT("4   Vřeteno      W3"),TEXT("Přesný paprsek / šipka se zónou"));
             Row(7,TEXT("Tab   /   L   /   Esc"),R->Menu?TEXT("Tabulka / trasy / nabídka"):TEXT("Tabulka / trasy / konec"));
             Row(8,TEXT("Ovladač   •   A / Y"),TEXT("Skok / zbraň    •    RT / LT střelba"));
-            if (S.Cycle) Text(TEXT("Příliv po 2 min   •   únik R1 / R2   •   nad 1,2 m ztrácíš 10 HP/s"),CX,Y+438,18,White,.5);
+            if (S.Cycle) Text(TEXT("Výstraha po 55 s   •   únik R1 / R2   •   nad 1,2 m ztrácíš 10 HP/s"),CX,Y+438,18,White,.5);
             Text(TEXT("Předměty seber průchodem. Pro odraz na zemi zamiř alespoň 55° dolů."),CX,Y+473,19,Aqua,.5);
             Text(S.Teams?FString::Printf(TEXT("%d bodů   •   modré kruhy a oranžové trojúhelníky   •   bez palby do vlastních"),S.Goal):FString(TEXT("25 bodů nebo 10 min    •    vlastní smrt −1    •    návrat za 2 s")),CX,Y+514,19,Muted,.5);
         }

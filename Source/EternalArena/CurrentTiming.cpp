@@ -3,6 +3,7 @@
 #include "Duel.h"
 #include "RenderTimer.h"
 #include "DynamicRHI.h"
+#include "RHIStats.h"
 #include "Engine/GameViewportClient.h"
 #include "UnrealClient.h"
 
@@ -17,6 +18,12 @@ void ARunner::SampleCurrent()
     if(LastTime>0 && MS>0)
     {
         FrameTimes.Add(MS);
+        if(Duel->Review)
+        {
+            if (MS>WorstMs){ WorstMs=MS; WorstAt=S.ActiveSteps; }
+            DrawCounts.Add(float(GNumDrawCallsRHI[0]));
+            PrimitiveCounts.Add(float(GNumPrimitivesDrawnRHI[0]));
+        }
         GameTimes.Add(float(FPlatformTime::ToMilliseconds(GGameThreadTime)));
         DrawTimes.Add(float(FPlatformTime::ToMilliseconds(GRenderThreadTime)));
         GpuTimes.Add(float(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles())));
@@ -42,6 +49,13 @@ void ARunner::SampleCurrent()
     Report(GameTimes,TEXT("game"));
     Report(DrawTimes,TEXT("draw"));
     Report(GpuTimes,TEXT("gpu"));
+    if(Duel->Review)
+    {
+        Report(DrawCounts,TEXT("drawcalls"));
+        Report(PrimitiveCounts,TEXT("primitives"));
+        UE_LOG(LogTemp,Display,TEXT("REVIEW worst period=%u step=%u ms=%.3f"),NextPeriod,WorstAt,WorstMs);
+        WorstMs=0;
+    }
     ++NextPeriod;
 }
 #endif
