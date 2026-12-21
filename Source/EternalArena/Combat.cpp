@@ -100,6 +100,7 @@ void FDuel::Simulate(int I,FPlayer& P,const FIntent& C)
     if (C.Weapon!=P.Weapon)
     {
         P.Weapon=C.Weapon;
+        if (!Silent) R.Feedback=0;
         P.Next=FMath::Max(P.Clock+.30,P.Next);
     }
     const bool B=(C.Keys&Alternate)!=0;

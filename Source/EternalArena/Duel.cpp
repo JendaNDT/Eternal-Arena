@@ -321,6 +321,9 @@ void FDuel::Read(const FState& S)
         {
             R.Look=P.Aim();
             Hurt=Mark=Kick=Kill=0;
+            R.Feedback=0;
+            R.Message.Reset();
+            Flashes.Reset();
             UE_LOG(LogTemp,Display,TEXT("DUEL life slot=%d id=%u hp=%d ammo=%d"),Me,P.Life,P.HP,P.Ammo);
         }
     }

@@ -199,6 +199,7 @@ def verify(logs, args):
     assert re.search(r'event stage=11 t=\d+ kind=0 ', server) and 'ammo=0,8' in results['12']
     waves = [int(t) for t in re.findall(r'event stage=12 t=(\d+) kind=3 ', server)]
     assert len(waves) == 4 and all(b-a >= 57 for a, b in zip(waves, waves[1:])), waves
+    assert 'DUEL fresh hud=1' in first, 'stale ammo prompt after a new life'
     assert 'DUEL protected hp=100 shooter_safe=0 target_safe=1' in server
     assert len(re.findall(r'event stage=13 t=\d+ kind=0 ', server)) == 2
     assert 'live_hit=0 past_hit=1' in server, 'moving hitscan must actually require rewind'

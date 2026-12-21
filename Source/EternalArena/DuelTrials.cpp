@@ -155,6 +155,8 @@ void FDuel::Observe()
     {
         if (Phase) UE_LOG(LogTemp,Display,TEXT("DUEL observed slot=%d stage=%d apex=%.1f travel=%.1f"),Me,Phase,Highest,Furthest);
         Phase=State.Stage; Highest=Furthest=0;
+        if (Phase==13 && !Me)
+            UE_LOG(LogTemp,Display,TEXT("DUEL fresh hud=%d"),R.Feedback<=0 && R.Message.IsEmpty());
     }
     if ((State.Stage==14 && Me==1) || State.Stage==15)
     {
