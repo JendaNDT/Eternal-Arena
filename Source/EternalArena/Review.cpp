@@ -16,10 +16,15 @@ void FDuel::ReviewLine()
     {
         auto& P=State.P[I];
         if(!P.Active)continue;
-        P.Life=++Life; P.Ack=0; P.Clock=P.Next=P.Locked=P.Return=0;
+        // Reset the whole life, including ammunition of discarded weapons.
+        // The network receiver rejects an unowned weapon with a nonzero stock.
+        const FStats Stats=P;
+        const uint8 Level=P.Bot;
+        P=FPlayer{};
+        static_cast<FStats&>(P)=Stats;
+        P.Bot=Level; P.Active=1; P.Life=++Life;
         P.Pos=P.Spawn=Flow::P(42.85+.9*I,28.,0)+FVector(0,0,R.T.Half+.4);
-        P.Speed=FVector::ZeroVector; P.Ground=1; P.Normal=FVector::UpVector;
-        P.HP=100; P.Armor=0; P.Shield=0; P.Edge=P.Queue=-100;
+        P.Shield=0;
         P.Weapon=2; P.Yaw=180; P.Pitch=7; P.Owned=5; P.Comb=10;
         Peers[I].Queue.Reset();
     }

@@ -2,6 +2,7 @@
 #if !UE_BUILD_SHIPPING
 #include "Duel.h"
 #include "RenderTimer.h"
+#include "Async/Async.h"
 #include "DynamicRHI.h"
 #include "RHIStats.h"
 #include "Engine/GameViewportClient.h"
@@ -35,14 +36,20 @@ void ARunner::SampleCurrent()
     auto Report=[&](TArray<float>& Values,const TCHAR* Label)
     {
         if(Values.Num()<2) return;
-        Values.Sort();
-        const int Count=Values.Num();
-        double Total=0.;
-        for(auto Value:Values) Total+=Value;
-        UE_LOG(LogTemp,Display,TEXT("WHITE_STATS period=%u %dx%d %s samples=%d total=%.1f mean=%.3f p50=%.3f p95=%.3f p99=%.3f worst=%.3f"),
-            NextPeriod,Res.X,Res.Y,Label,Count,Total,Total/Count,Values[Count/2],
-            Values[FMath::CeilToInt(Count*.95)-1],Values[FMath::CeilToInt(Count*.99)-1],Values.Last());
-        Values.Reset();
+        // Never bill the next frame for sorting the previous 120 seconds.
+        // The background job owns the samples and does not touch the actor.
+        auto Summarise=[Data=MoveTemp(Values),Label,Period=NextPeriod,Res]() mutable
+        {
+            Data.Sort();
+            const int Count=Data.Num();
+            double Total=0.;
+            for(auto Value:Data) Total+=Value;
+            UE_LOG(LogTemp,Display,TEXT("WHITE_STATS period=%u %dx%d %s samples=%d total=%.1f mean=%.3f p50=%.3f p95=%.3f p99=%.3f worst=%.3f"),
+                Period,Res.X,Res.Y,Label,Count,Total,Total/Count,Data[Count/2],
+                Data[FMath::CeilToInt(Count*.95)-1],Data[FMath::CeilToInt(Count*.99)-1],Data.Last());
+        };
+        if (Duel->Review) AsyncTask(ENamedThreads::AnyBackgroundThreadNormalTask,MoveTemp(Summarise));
+        else Summarise();
     };
     Report(FrameTimes,TEXT("frame"));
     Report(WaterTimes,TEXT("flood"));

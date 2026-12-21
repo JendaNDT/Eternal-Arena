@@ -769,11 +769,12 @@ void FDuel::Tick(float Dt)
         if (Server)
         {
 #if !UE_BUILD_SHIPPING
+            const uint32 PreviousStep=State.ActiveSteps;
             const double Stamp=Review?FPlatformTime::Seconds():0.;
 #endif
             HostFrame();
 #if !UE_BUILD_SHIPPING
-            if(Review && State.Phase==Play && State.ActiveSteps) ReviewStep(Stamp);
+            if(Review && State.Phase==Play && State.ActiveSteps>PreviousStep) ReviewStep(Stamp);
 #endif
         }
         else if (!Refused) ClientFrame();
