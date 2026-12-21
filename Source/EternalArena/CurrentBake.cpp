@@ -104,6 +104,15 @@ bool CurrentMaterial(const FString& Name, bool Refresh)
         if (Water || Glass) D->Opacity.Connect(1,H);
         FAssetRegistryModule::AssetCreated(M);
     }
+    if(Water && !H->Inputs.ContainsByPredicate([](const auto& Slot){return Slot.InputName==TEXT("FlowSign");}))
+    {
+        auto* Dir=NewObject<UMaterialExpressionScalarParameter>(M);
+        Dir->ParameterName=TEXT("FlowSign");
+        M->GetExpressionCollection().AddExpression(Dir);
+        auto& Value=H->Inputs.AddDefaulted_GetRef();
+        Value.InputName=TEXT("FlowSign");
+        Value.Input.Connect(0,Dir);
+    }
     H->Code=Common+TEXT("\n")+Program;
     M->PostEditChange();
     const auto Filename=FPackageName::LongPackageNameToFilename(Path,FPackageName::GetAssetPackageExtension());
@@ -117,6 +126,7 @@ int32 BakeWhiteCurrent(bool Refresh)
 {
     for (const TCHAR* Name:{TEXT("Shell"),TEXT("Lagoon"),TEXT("Sky"),TEXT("Ocean"),TEXT("Glass")})
     {
+        if(FParse::Param(FCommandLine::Get(),TEXT("TidalOnly")) && FCString::Strcmp(Name,TEXT("Lagoon")) && FCString::Strcmp(Name,TEXT("Shell")))continue;
         if (!CurrentMaterial(Name,Refresh))
         {
             UE_LOG(LogTemp,Error,TEXT("WHITE: material not written: %s"),Name);

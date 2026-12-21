@@ -109,6 +109,42 @@ void FDuel::CheckEscapes()
             Flow::P(49.5,21.5,0),Flow::P(20,30.6,0),Flow::P(42.6,26,0),
             Flow::P(29.5,33.8,0),Flow::P(53.4,12.6,0),Flow::P(18.6,43.4,0)})
         Run(7,++Id,V,-1,4200,23);
+    // Dry landings. At the seam the capsule can still be supported by
+    // the slope even though the runner has reached the endpoint in XY.
+    // Reconstruct the R3 retreat and mirror across the bridge at R4.
+    for (int Side=0;Side<2;++Side)
+    for (int K=0;K<8;++K)
+    {
+        State=FState{}; State.Phase=Play; State.Cycle=true; State.Round=2;
+        State.Frame=495; State.ActiveSteps=191;
+        auto& P=State.P[I]; auto& B=Bots->Mind[I];
+        B=FBotBrain{}; Bots->ClosedExit=-1;
+        P.Active=1; P.Bot=Bots->Level; P.Life=12; P.Shield=0; P.HP=16;
+        P.Yaw=45*K; P.Ground=true;
+        const double Sign=Side?-1.:1.;
+        P.Pos=P.Spawn=Flow::P(K%2?46.4:46.8,Side?43.99:12.01,4.05)+Offset;
+        P.Speed=FVector(0,K<4?245.:-245.,0);
+        int Flat=0,Heal=0,Drawn=0,Locked=0,First=-1;
+        for (int Step=1;Step<=420;++Step)
+        {
+            ++State.Frame; ++State.ActiveSteps;
+            FVector Before[Capacity]{}; Before[I]=P.Pos;
+            FIntent Input;
+            BotIntent(I,Input);
+            if (Step==1) First=B.Goal;
+            if (P.Normal.Z<.999) ++Drawn;
+            if (B.RampExit==(Side?56:53)) ++Locked;
+            P.Ack=Input.Seq;
+            Simulate(I,P,Input,State.ActiveSteps);
+            Supplies(Before);
+            if (!Flat && P.Ground && P.Normal.Z>.999 && (P.Pos.X-(Side?-4400.:-1200.))*Sign>50) Flat=Step;
+            if (P.HP>16) { Heal=Step; break; }
+        }
+        const bool Ok=Drawn>0 && Flat>0 && Flat<=75 &&
+            (Side || (First==9 && Heal>0 && Heal<240 && Site[P.LastSite].Id==TEXT("H2")));
+        UE_LOG(LogTemp,Display,TEXT("ESC seam %d %d %d %d %d %d %d %d %d %d %.1f %.1f"),
+            Bots->Level,Side+3,K,First,Flat,Heal,Drawn,Locked,B.Recoveries,int(Ok),P.Pos.Y,-P.Pos.X);
+    }
     UE_LOG(LogTemp,Display,TEXT("ESC trials=%d errors=%d skill=%d"),Trials,Errors,Bots->Level);
 }
 #endif

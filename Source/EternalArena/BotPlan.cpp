@@ -228,6 +228,24 @@ FAction FBotBrain::Decide(const FBotCourse& Map,const FSkill& Skill,const FPlaye
     {
         A.Travel=ETravel::Ramp;
         Dest=Map.Nodes[RampExit].Feet;
+        // A bridge ramp meets the deck along a concave seam. At its graph
+        // endpoint the capsule is still on the slope. Aim past that seam
+        // until we get flat contact, otherwise steering reverses in place.
+        for (const auto& Pair:Map.Slopes)
+        {
+            if (Map.Nodes[Pair.X].Low() || (RampExit!=Pair.X && RampExit!=Pair.Y)) continue;
+            const FVector Base=Map.Nodes[Pair.X].Feet;
+            const FVector Out=(Base-Map.Nodes[Pair.Y].Feet).GetSafeNormal2D();
+            if (Index>=0 && Path[Index].Via==ETravel::Run && FVector::Dist(S.Feet,Base)<=Map.Arrival)
+            {
+                // A lateral skid at the foot must not send a runner back up
+                // when the next leg of the planned route leaves the bridge.
+                const FVector Leg=Map.Nodes[Path[Index].To].Feet-Base;
+                if (FMath::Abs(Leg.Z)<1. && (Leg|Out)>0) RampExit=Pair.X;
+            }
+            if (RampExit==Pair.X) Dest=Base+Out*Map.Arrival;
+            break;
+        }
     }
     else if (Now<EscapeUntil)
     {

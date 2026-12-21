@@ -19,6 +19,9 @@ FHarbor::FHarbor(ARunner& In) : R(In)
         Guest=FParse::Param(Args,TEXT("MenuGuest"));
         Paired=FParse::Param(Args,TEXT("MenuPair"));
         Test=Guest?40:1;
+        FString Root;
+        if(FParse::Param(Args,TEXT("OptionTrial")) && FParse::Value(Args,TEXT("UserDir="),Root))
+            Test=FParse::Param(Args,TEXT("ReadOptions"))?70:50;
         FParse::Value(Args,TEXT("DuelShots="),Shots);
         FParse::Value(Args,TEXT("DuelPort="),Port);
         Due=.7;
@@ -83,7 +86,7 @@ void FHarbor::ConfigureNetwork()
 
 TArray<int> FHarbor::Rows() const
 {
-    if (Page==EPage::Leave) return {Back,Home,Exit};
+    if (Page==EPage::Leave) return {Back,Home,Exit,Volume,Gentle};
     TArray<int> List{Route,Mode};
     if (Tab!=2)
     {
@@ -93,7 +96,7 @@ TArray<int> FHarbor::Rows() const
     if (Tab==1 || (Tab==2 && !LocalJoin)) List.Add(LocalIp);
     if (Tab==2 && !LocalJoin) {List.Add(Address); List.Add(Pass);}
     if (Tab!=2) List.Add(WaterMode);
-    List.Append({Start,Training,Exit,Map});
+    List.Append({Start,Training,Exit,Map,Volume,Gentle});
     return List;
 }
 
@@ -187,6 +190,12 @@ void FHarbor::Choose(int Row,int Value)
         case WaterMode: Cycling=Value==1; break;
         case Count: Bots=FMath::Clamp(Bots+Value,0,Tab?6:7); break;
         case Level: Skill=FMath::Clamp(Skill+Value,1,5); break;
+        case Volume:
+            R.WarningLevel=FMath::Clamp(R.WarningLevel+Value,0,10);
+            R.SaveOptions();
+            if(Page==EPage::Home && R.WarningLevel) R.Tone(26);
+            break;
+        case Gentle:R.Steady=!R.Steady; R.SaveOptions();break;
         case Start: Begin(); break;
         case Map: Details=!Details; break;
         case Training:
@@ -237,7 +246,7 @@ void FHarbor::Handle(FKey Key)
     if (Focus==Route) Choose(Route,(Tab+3+Dir)%3);
     else if (Focus==Mode) Choose(Mode,Tab==2?!LocalJoin:Teams);
     else if (Focus==WaterMode) Choose(WaterMode,!Cycling);
-    else if (Focus==Count || Focus==Level) Choose(Focus,Dir);
+    else if (Focus==Count || Focus==Level || Focus==Volume || Focus==Gentle) Choose(Focus,Dir);
     else if (Select) Choose(Focus,0);
 }
 
@@ -308,10 +317,11 @@ bool FHarbor::Tick(float Dt)
     }
     if (Page==EPage::Home)
     {
-        R.Look.Yaw=-36+3*FMath::Sin(Time*.12);
+        R.Look.Yaw=R.Steady?-36:-36+3*FMath::Sin(Time*.12);
         PC->SetControlRotation(R.Look);
         R.AudioFrame(Dt);
         return true;
     }
+    if(Page==EPage::Leave && !R.Duel) R.AudioFrame(Dt);
     return Page==EPage::Leave && !R.Duel;
 }

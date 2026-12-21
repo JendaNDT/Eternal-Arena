@@ -213,7 +213,10 @@ float across=abs(posM.x+(posM.y<36.?19.:37.));
 if(along>-.55 && along<11. && across<=3.06 && posM.z<4.)
 {
     float h=posM.z-along/3.;
-    float lightPulse=FloodCm<0.?smoothstep(.2,1.,.5+.5*sin(Sec*7.-along*1.15)):0.;
+    // The same 60 Hz warning clock as the sound. -7 selects steady lighting.
+    float w=max(0.,-FloodCm-1.);
+    float lightPulse=FloodCm<=-7.?.68:FloodCm<0.?
+        .17+.52*smoothstep(.22,.96,.5+.5*sin(w*6.283-along*1.15))+.38*smoothstep(4.4,4.55,w):0.;
     float led=exp(-abs(across-3.)*4.-abs(h-.18)*3.1)*pow(abs(sin(along*2.618)),3.);
     bloom+=float3(1.,.34,.009)*led*((FloodCm==0.)?.04:.41+lightPulse*1.12);
     if(floorPanel) Grain=max(.18,Grain-.14);

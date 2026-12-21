@@ -84,6 +84,7 @@ void ARunner::EndPlay(const EEndPlayReason::Type Reason)
 {
     if (ViewportKeys && FSlateApplication::IsInitialized())
         FSlateApplication::Get().UnregisterInputPreProcessor(ViewportKeys);
+    AudioEnd();
     if (Menu) Menu->Close();
     Menu.Reset();
     Duel.Reset();

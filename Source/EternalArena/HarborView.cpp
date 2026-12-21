@@ -63,10 +63,31 @@ void FHarbor::Paint(AFlowHUD& H,UCanvas& Canvas)
         Text(TEXT("ETERNAL"),X+70,Y-13,45,Ice);
         Text(TEXT("ARENA"),X+238,Y-13,45,Sea);
     };
+    auto Options=[&](float x,float y)
+    {
+        Box(x,y,544,Page==EPage::Home?140:124,Deep);
+        Box(x,y,4,Page==EPage::Home?140:124,Sea);
+        Text(TEXT("VÝSTRAHY"),x+22,y+21,19,Muted);
+        for(int I=0;I<10;I++) Box(x+158+I*15,y+26,11,12,I<R.WarningLevel?Gold:Rule);
+        Text(R.WarningLevel?FString::Printf(TEXT("%d %%"),R.WarningLevel*10):TEXT("Ticho"),x+390,y+17,22,Ice,1);
+        for(int D:{-1,1})
+        {
+            float U=x+(D<0?409:468);
+            bool Hovered=Zone(Volume,D,U,y+9,52,43);
+            Box(U,y+9,52,43,Hovered?Hot:Tile);
+            Box(U+16,y+29,20,3,Ice);
+            if(D>0)Box(U+24,y+20,3,21,Ice);
+        }
+        bool Over=Zone(Gentle,0,x+18,y+61,502,45);
+        Box(x+18,y+61,502,45,Over?Hot:Tile);
+        Text(TEXT("Šetrný obraz"),x+28,y+70,22,Ice);
+        Text(R.Steady?TEXT("Zapnuto"):TEXT("Vypnuto"),x+502,y+70,21,R.Steady?Sea:Muted,1);
+        if(Page==EPage::Home)Text(TEXT("Stálá světla, méně záblesků a pohybu kamery"),x+22,y+112,17,Muted);
+    };
     if (Page==EPage::Leave)
     {
         Box(-ExtraX,-ExtraY,1440+2*ExtraX,810+2*ExtraY,C(.001f,.005f,.011f,.77f));
-        Box(399,148,642,514,Sheet); Box(399,148,642,4,Sea);
+        Box(399,148,642,620,Sheet); Box(399,148,642,4,Sea);
         Logo(459,206);
         Text(!R.Duel?TEXT("Trénink je pozastavený"):Host?TEXT("Zápas běží. Odchod hostitele ukončí hru všem."):
             TEXT("Zápas běží dál i při otevřené nabídce."),459,280,21,Ice);
@@ -75,14 +96,15 @@ void FHarbor::Paint(AFlowHUD& H,UCanvas& Canvas)
         Button(Back,0,459,371,522,66,TEXT("Pokračovat"),true);
         Button(Home,0,459,450,522,60,TEXT("Zpět do hlavní nabídky"));
         Button(Exit,0,459,523,522,60,TEXT("Ukončit hru"));
-        Text(TEXT("Esc    /    zpět do hry"),720,609,17,Muted,.5f);
+        Options(448,595);
+        Text(TEXT("Esc    /    zpět do hry"),720,730,18,Muted,.5f);
         return;
     }
     Box(-ExtraX,-ExtraY,1440+ExtraX*2,810+ExtraY*2,C(.005f,.02f,.034f,.17f));
     Box(-ExtraX,-ExtraY,615+ExtraX,810+ExtraY*2,Deep);
     for (int I=0;I<36;++I) Box(615+I*4,-ExtraY,4.2f,810+ExtraY*2,C(.003f,.012f,.024f,.94f*(36-I)/36));
     Logo(60,58);
-    Text(TEXT("0.7 E"),552,55,18,Muted,1);
+    Text(TEXT("0.7 F"),552,55,18,Muted,1);
     Box(58,121,496,1,Rule);
     Text(Tab==2?TEXT("Připojení"):TEXT("Nový zápas"),58,141,37,Ice);
     Seg(Route,0,58,204,161,TEXT("Na tomto PC"),Tab==0);
@@ -148,6 +170,7 @@ void FHarbor::Paint(AFlowHUD& H,UCanvas& Canvas)
     Text(TEXT("Šipky    výběr a změna        Enter    potvrdit"),58,770,17,Muted);
 
     const float Y=Details?455:590;
+    Options(836,Tab==2?Y-155:Y-300);
     if (Tab!=2)
     {
         const float Top=Y-145;

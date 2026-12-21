@@ -5,119 +5,7 @@
 #include "Engine/Engine.h"
 #include "CanvasItem.h"
 #include "Engine/Font.h"
-#include "Components/AudioComponent.h"
-#include "Sound/SoundWaveProcedural.h"
-#include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
-
-namespace
-{
-constexpr int SampleRate=32000;
-// Separate filtered-noise, resonator and swept-sine voices. No samples on disk.
-void Synthesize(USoundWaveProcedural* Wave,int Kind,double Height,double Gain)
-{
-    const double Duration=Kind==25?.74:Kind==6?2.:Kind==2?.59:Kind==0?.14:.29;
-    TArray<int16> Samples;
-    Samples.Reserve(int(Duration*SampleRate));
-    FRandomStream Noise(158+Kind);
-    double Low=0, Slow=0;
-    for(int I=0;I<int(Duration*SampleRate);I++)
-    {
-        const double t=double(I)/SampleRate;
-        const double White=Noise.FRandRange(-1,1);
-        Low+=.16*(White-Low);
-        Slow+=.008*(White-Slow);
-        const double A=t*2*UE_PI;
-        double V=0;
-        switch(Kind)
-        {
-        case 0:
-            V=(.46*sin(A*(119-180*t))+.88*Low)*exp(-32*t);
-            if (Height>760) V+=.28*sin(A*1730)*exp(-29*t);
-            else if (Height<25) V+=.8*Slow*sin(A*540);
-            break;
-        case 1: V=exp(-12*t)*(.32*sin(A*(200+790*t))+1.6*Low); break;
-        case 2: V=.88*sin(A*(107-77*t))*exp(-5*t)+Low*2.7*exp(-7*t)+.18*sin(A*(386+220*t))*exp(-7*t); break;
-        case 3: case 4:
-            V=(.9*sin(A*(87-88*t))+Low*1.35)*exp(-19*t)*(Kind==3?.6:1.);
-            if (Height>760) V+=.25*sin(A*726)*exp(-16*t);
-            break;
-        case 5: V=.45*sin(A*144)*exp(-20*t)+.34*sin(A*310)*exp(-80*t); break;
-        case 7: V=(.5*sin(A*(594-1250*t))+Low*2.7)*exp(-35*t); break;
-        case 8: V=.5*sin(A*(358+1650*t))*exp(-9*t)+.21*sin(A*727)*exp(-15*t); break;
-        case 9: V=(.8*sin(A*(164-282*t))+Low*1.7)*exp(-12*t); break;
-        case 10: V=(Low*2.1+.6*sin(A*(331-488*t)))*exp(-14*t); break;
-        case 11: V=(sin(A*1319)+sin(A*1976))*.32*exp(-19*t); break;
-        case 12: V=(Low*2.8+.58*sin(A*91))*exp(-16*t); break;
-        case 13: V=(.72*sin(A*(103-190*t))+Low*2.6)*exp(-8*t); break;
-        case 14: V=.5*(sin(A*495)+sin(A*745))*exp(-10*t); break;
-        case 15: V=.54*sin(A*(285-450*t))*exp(-6*t); break;
-        case 16: V=(3.3*Low+.8*sin(A*(132-170*t)))*exp(-17*t)+1.4*White*exp(-88*t); break;
-        case 17: V=(.5*sin(A*(364-415*t))+.42*sin(A*(438-550*t))+1.7*Low)*exp(-12*t); break;
-        case 18: V=.5*sin(A*(1450-2000*t))*exp(-14*t)+.64*sin(A*202)*exp(-28*t); break;
-        case 19: V=(.44*sin(A*(640+1780*t))+.7*Low)*exp(-10*t); break;
-        case 20: V=.47*sin(A*(523+682*t))*exp(-10*t)+.22*sin(A*1046)*exp(-15*t); break;
-        case 21: V=.32*(sin(A*659)+sin(A*988))*exp(-8*t); break;
-        case 22: V=(Low+.47*sin(A*274)+.24*sin(A*802))*exp(-14*t); break;
-        case 23: V=.23*(sin(A*1245)+sin(A*1661))*exp(-17*t); break;
-        case 25:
-        {
-            const double LocalTime=t<.36?t:t-.36;
-            V=LocalTime<.28?(.5*sin(A*(t<.36?660:880))+.13*sin(A*1320))*sin(UE_PI*LocalTime/.28):0;
-            break;
-        }
-        case 26: V=.44*sin(A*1100)*exp(-9*t); break;
-        case 27: V=(.48*sin(A*128)+Low*2.7)*exp(-15*t); break;
-        case 28: V=Low*.34*sin(UE_PI*t/.29); break;
-        case 24: V=.4*sin(A*(514-585*t))*exp(-7*t)+.35*sin(A*288)*exp(-11*t); break;
-        default:
-            V=(.13*sin(A*53)+.07*sin(A*109)+Slow*2.1+.08*Low)*(.85+.15*sin(A*.5));
-        }
-        const double Fade=FMath::Min(1.,FMath::Min(t,Duration-t)*(Kind==6?12.:500.));
-        Samples.Add(int16(FMath::Clamp(V*Gain*Fade,-1.,1.)*31000));
-    }
-    Wave->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()),Samples.Num()*2);
-}
-
-USoundWaveProcedural* Waveform(UObject* Owner)
-{
-    auto* W=NewObject<USoundWaveProcedural>(Owner);
-    W->SetSampleRate(SampleRate);
-    W->NumChannels=1;
-    W->Duration=INDEFINITELY_LOOPING_DURATION;
-    W->SoundGroup=SOUNDGROUP_Effects;
-    return W;
-}
-}
-
-void ARunner::Tone(int32 Type)
-{
-    if ((Duel && Duel->Silent) || Checking || ViewShot || !GetWorld()->AllowAudioPlayback()) return;
-    auto* W=Waveform(this);
-    Synthesize(W,Type,Feet().Z,Type==0?.35:.51);
-    if(auto* Voice=UGameplayStatics::SpawnSound2D(this,W))
-        Voice->StopDelayed(Type==25?.79f:Type==2?.64f:.34f);
-}
-
-void ARunner::AudioFrame(float Dt)
-{
-    if (!GetWorld()->AllowAudioPlayback()) return;
-    if (!Voices.Num())
-    {
-        auto* W=Waveform(this);
-        Synthesize(W,6,0,1);
-        auto* Voice=UGameplayStatics::SpawnSound2D(this,W,.08f);
-        if(Voice) Voices.Add(Voice);
-    }
-    if (!Voices.IsEmpty() && IsValid(Voices[0]))
-    {
-        auto* W=Cast<USoundWaveProcedural>(Voices[0]->GetSound());
-        if (W && W->GetAvailableAudioByteCount()<SampleRate) Synthesize(W,6,0,1);
-        const double Sea=FMath::Clamp((-Pos.X-3300)/2300.,0.,1.);
-        const double Pit=FMath::Clamp((420-Feet().Z)/420.,0.,1.);
-        Voices[0]->SetVolumeMultiplier((.07+.10*Sea+.075*Pit)*((Clock<Locked || (Duel && Duel->DuckAmbience()))?.32:1.));
-    }
-}
 
 void AFlowHUD::DrawHUD()
 {
@@ -150,7 +38,18 @@ void AFlowHUD::DrawHUD()
         Canvas->DrawItem(Item);
     };
     auto Line=[&](float x,float y,float u,float v,float Width,Color c)
-        { DrawLine(x*K,y*K,u*K,v*K,c,Width*K); };
+    {
+        if(c.A>=.999f){DrawLine(x*K,y*K,u*K,v*K,c,Width*K);return;}
+        // UE canvas line primitives ignore alpha. Translucent strips keep the
+        // water light and reduced damage indicators away from full white.
+        const FVector2D Delta(u-x,v-y);
+        FCanvasTileItem Stroke(FVector2D(x*K,(y-Width*.5f)*K),
+            FVector2D(Delta.Size()*K,Width*K),c);
+        Stroke.BlendMode=SE_BLEND_Translucent;
+        Stroke.PivotPoint=FVector2D(0,.5);
+        Stroke.Rotation=FRotator(0,FMath::RadiansToDegrees(atan2(Delta.Y,Delta.X)),0);
+        Canvas->DrawItem(Stroke);
+    };
 
     if (R->Duel)
     {
@@ -197,14 +96,34 @@ void AFlowHUD::DrawHUD()
             return;
         }
         const int Wet=D.WaterDepth(P.Pos,D.Forecast());
-        if (S.Cycle && Wet>1600 && P.Alive())
+        if (S.Cycle && D.Immersion>.001 && P.Alive())
         {
-            Box(0,0,W,H,Color(.005f,.17f,.17f,.25f));
-            for (int I=0;I<6;++I)
+            const float V=D.Immersion;
+            Box(0,0,W,H,Color(.003f,.139f,.18f,.24f*V));
+            for (int I=0;I<7;++I)
             {
                 const float B=I*14;
-                const Color Edge(0,.15f,.14f,.22f-.03f*I);
+                const Color Edge(0,.15f,.14f,(.20f-.026f*I)*V);
                 Box(B,0,14,H,Edge); Box(W-B-14,0,14,H,Edge);
+            }
+            if(!R->Steady)
+            {
+                const double T=R->GetWorld()->GetTimeSeconds();
+                for(int I=0;I<22;++I)
+                {
+                    const double Q=FMath::Frac(T*(.19+.016*(I%7))+I*.547);
+                    float X=25+I*89.f+33*sin(Q*4.8+I*1.7);
+                    float Fade=V*(.025f+.027f*sin(Q*UE_PI));
+                    Line(X,0,X-176,H*.48,9+12*(I%3),Color(.52f,1,.95f,Fade));
+                }
+            }
+        }
+        if(!R->Steady && D.AirWash>0 && !D.Under)
+        {
+            for(int I=0;I<13;++I)
+            {
+                float X=(I+.3f)*W/13,Y=(.48f-float(D.AirWash))*(70+I*8);
+                Line(X,Y,X+6,Y+18+I%4*11,3,Color(.54f,.86f,1,D.AirWash*.4));
             }
         }
         Box(30,26,252,52,Panel); Box(30,26,5,52,S.Teams?Own:Aqua);
@@ -234,7 +153,12 @@ void AFlowHUD::DrawHUD()
         Text(S.Phase==Tide::Warmup?(S.Teams?TEXT("TDM"):TEXT("FFA")):FString::Printf(TEXT("%02d:%02d"),Time/60,Time%60),CX,26,34,White,.5);
         Text(FString::Printf(TEXT("%d / 8    •    CÍL %d"),D.Population(),S.Goal),CX,68,15,Muted,.5);
         Box(W-344,26,314,44,Panel);
-        Text(D.Pad?TEXT("A skok   Y zbraň   Start pomoc"):TEXT("Tab  pořadí      H / F1  pomoc"),W-187,38,18,White,.5);
+        Text(R->Listen?TEXT("POSLECH    /    Esc  ukončit"):D.Pad?TEXT("A skok   Y zbraň   Start pomoc"):TEXT("Tab  pořadí      H / F1  pomoc"),W-187,38,18,White,.5);
+        if(R->Listen && !D.Listening.IsEmpty())
+        {
+            Box(W-444,82,414,48,Panel);
+            Text(D.Listening,W-237,93,22,White,.5f);
+        }
         if (End || (R->Detail && !R->Help))
         {
             const Color Board(.005f,.016f,.029f,.97f);
@@ -346,7 +270,18 @@ void AFlowHUD::DrawHUD()
                     FString(TEXT("K VÝJEZDU"));
                 Text(Info,CX+205,H-224,22,Ink,1);
                 for (int J=0;J<25;++J)
-                    Line(CX-224+18*J,H-176,CX-216+18*J,H-182,3,Ink);
+                    Line(CX-224+18*J,H-176,CX-216+18*J,H-182,4,J%2?White:Signal);
+            }
+            if(Warn)
+            {
+                const float X=CX-174,Y=155;
+                Box(X,Y,348,52,Shade);
+                for(int I=0;I<17;++I) Line(X+20*I+4,Y+3,X+20*I+14,Y-4,5,I%2?White:Signal);
+                Line(X+37,Y+9,X+23,Y+27,4,Signal);
+                Line(X+23,Y+27,X+38,Y+27,4,Signal);
+                Line(X+38,Y+27,X+27,Y+43,4,Signal);
+                Text(FString::Printf(TEXT("VZESTUP VODY   /   %d s"),Seconds),CX+15,Y+12,24,White,.5);
+                Box(X,Y+50,348.f*(D.Basin.Boundary[1]-Kt)/(D.Basin.Boundary[1]-D.Basin.Boundary[0]),4,Signal);
             }
             if (Danger)
             {
@@ -412,7 +347,7 @@ void AFlowHUD::DrawHUD()
         if (D.Hurt>0)
         {
             double Angle=FMath::DegreesToRadians(D.Bearing-R->Look.Yaw);
-            Color Warning(1,.035f,.018f,D.Hurt);
+            Color Warning(1,.035f,.018f,D.Hurt*(R->Steady?.52:1.));
             for (int J=-10;J<10;J++)
             {
                 double A=Angle+J*.044;

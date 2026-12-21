@@ -107,6 +107,12 @@ FDuel::FDuel(ARunner& In,const FSession* Options) : R(In)
         return; // Local collision survey never opens a socket.
     }
 #endif
+    if(R.Listen && !Server)
+    {
+        State.Cycle=true; State.Teams=true; State.Phase=Play;
+        State.Session=1; State.Round=1;
+        return; // Local presentation only. Never open a socket for the listening walk.
+    }
     int Port=28742;
     if (Options) Port=Options->Port;
     else FParse::Value(Args,TEXT("DuelPort="),Port);
@@ -660,6 +666,7 @@ void FDuel::ClientFrame()
 
 void FDuel::Tick(float Dt)
 {
+    if(R.Listen && !Server){ SoundWalk(Dt); return; }
 #if !UE_BUILD_SHIPPING
     if (Survey) { Survey->Tick(*this); return; }
 #endif
@@ -746,9 +753,10 @@ void FDuel::Tick(float Dt)
     Smooth*=FMath::Exp(-22*Delta);
     R.SetActorLocation(Local.Pos+Smooth);
     R.GetController()->SetControlRotation(R.Look);
-    R.AudioFrame(Dt);
     ReceiptTime-=Delta;
     if (State.Cycle) WaterView(Delta);
+    Footfalls(Delta);
+    R.AudioFrame(Dt);
     Visuals(Delta);
 #if !UE_BUILD_SHIPPING
     if (TideTest) SurveyTide();

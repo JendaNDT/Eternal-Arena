@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "SoundEdges.h"
 #include "TideCycle.h"
 
 class ARunner;
@@ -175,7 +176,25 @@ public:
     bool Submerged(int K,uint32 Step) const;
     void FloodDamage();
     void WaterView(double Dt);
-    bool DuckAmbience() const { return State.Cycle && (Duck>0 || WaterDepth(Local.Pos,Forecast())>1600); }
+    double Immersion=0, AirWash=0;
+    bool Under=false;
+    FString Listening;
+    void Footfalls(double Dt);
+    void DrawSpray(class FPrilivMesh& G);
+    void SoundWalk(double Dt);
+    struct FContact
+    {
+        FVector Foot=FVector::ZeroVector;
+        double Distance=0,Down=0,Cool=0;
+        uint32 Life=0;
+        bool Ground=false,Wet=false,Active=false;
+    };
+    FContact Track[Tide::Capacity];
+    struct FWake { FVector Point,Direction; double Age,Scale; bool Drop; };
+    TArray<FWake> Wakes;
+    int WalkMarker=-1;
+    double WalkBegin=0;
+    uint32 WalkCues=0;
     bool Refused=false;
     int Population() const;
     bool Server=false, Silent=false, Jump=false, Alt=false, Primary=false, Pad=false;
@@ -281,9 +300,9 @@ private:
     double Drift=0;
     bool Damage(int I,int Victim,int Amount,FVector From,bool Electric=false);
     UProceduralMeshComponent *Water=nullptr, *Foam=nullptr, *Signs=nullptr;
-    uint32 AlarmSession=0, AlarmRound=0;
-    int LastAlarm=-1, LastPulse=-1;
-    double SoundGap=0, Duck=0, Wash=0;
+    FSoundEdges Alarm;
+    uint32 ShockLife=0;
+    double SoundGap=0;
     uint32 ShockSeen=0;
 #if !UE_BUILD_SHIPPING
     bool TideTest=false, TideDriver=false;

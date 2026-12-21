@@ -26,6 +26,29 @@ void FDuel::TideFixture()
     if (N==4550) Place(54,37,0);
     if (N==4800) Place(42.4,35.2,8);
     if (N==5100) Place(25,19,0);
+#if WITH_EDITOR
+    // Optional sight and masking fixture. Editor-only unattended loopback host.
+    // Two unmodified game clients get ordinary snapshots and hit confirmation.
+    if (N>=3290 && N<=4670 && State.P[1].Alive() && FParse::Param(FCommandLine::Get(),TEXT("TideSight")))
+    {
+        auto& Guest=State.P[1];
+        auto SetTarget=[&](double X,double Y,double Z)
+        {
+            Guest.Pos=Flow::P(X,Y,Z)+FVector(0,0,R.T.Half+.4);
+            Guest.Speed=FVector::ZeroVector;Guest.Ground=1;Guest.Normal=FVector::UpVector;
+        };
+        if(N==3290)SetTarget(14,19,4./3);
+        if(N==3880)SetTarget(28.1,24.363,0);
+        if(N==3990 || N==4500 || N==4670)SetTarget(14,19,4./3);
+        if(N==4290)SetTarget(13.45,20.36,4.55/3.);
+        if(N==4540)SetTarget(59.45,35.67,5.45/3.);
+        if(N==3309 || N==3936)
+        {
+            Shoot(0,Beam);
+            UE_LOG(LogTemp,Display,TEXT("TIDE sight step=%d queued=%d"),N,Hits.Num());
+        }
+    }
+#endif
     if (N==6900 && State.P[1].Alive())
     {
         auto& Second=State.P[1];

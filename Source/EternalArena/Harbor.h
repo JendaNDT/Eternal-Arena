@@ -17,7 +17,7 @@ public:
     void Close();
 private:
     enum class EPage { Home, Game, Leave };
-    enum EChoice { Route, Mode, Count, Level, WaterMode, LocalIp, Address, Pass, Start, Training, Exit, Map, Back, Home };
+    enum EChoice { Route, Mode, Count, Level, WaterMode, LocalIp, Address, Pass, Start, Training, Exit, Map, Back, Home, Volume, Gentle };
     struct FTarget { int Row, Value; float X,Y,W,H; };
     ARunner& R;
     Tide::FRules Settings;

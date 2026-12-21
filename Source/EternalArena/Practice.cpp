@@ -73,8 +73,9 @@ void ARunner::BeginPlay()
     Checking=FParse::Param(FCommandLine::Get(),TEXT("ArenaTest"));
     FParse::Value(FCommandLine::Get(),TEXT("ArenaPhoto="),ViewShot);
     FParse::Value(FCommandLine::Get(),TEXT("ArenaBench="),Bench);
+    LoadOptions();
     Select(0);
-    if (GetWorld()->WorldType==EWorldType::Game && (FParse::Param(FCommandLine::Get(),TEXT("DuelHost"))
+    if (GetWorld()->WorldType==EWorldType::Game && (Listen || FParse::Param(FCommandLine::Get(),TEXT("DuelHost"))
         || FParse::Param(FCommandLine::Get(),TEXT("DuelJoin"))))
         Duel=MakeShared<FDuel>(*this);
     else if (GetWorld()->WorldType==EWorldType::Game && !Checking && !CheckInputs && !Bench && !ViewShot &&

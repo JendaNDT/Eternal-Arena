@@ -61,10 +61,14 @@ def launch(args):
             opts+=['-DuelJoin',f'-TideSeat={seat}',f'-TideUntil={until}']
             if name in ('wrong','old'):
                 opts.append('-Mismatch' if name=='wrong' else '-Previous')
-        if name=='c0' and args.render:
+        if name in ('c0','late1','return') and args.render:
             opts+=['-windowed','-RenderOffscreen','-ForceRes','-NoScreenMessages',
-                   f'-TideShots={folder}','-ResX=960' if args.small else '-ResX=1920',
+                   '-SoundStats','-ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1.0',
+                   '-ResX=960' if args.small else '-ResX=1920',
                    '-ResY=540' if args.small else '-ResY=1080']
+            if name=='c0':
+                opts.append(f'-TideShots={folder}')
+            if getattr(args,'quiet',False):opts+=['-Gentle','-WarningLevel=0']
         else:
             opts+=['-nullrhi','-nosound']
         if name=='c0' and getattr(args,'profile',False):
@@ -73,7 +77,14 @@ def launch(args):
                    '-MeasureCurrent']
             if args.legacy:
                 opts+=['-ClassicLook']
-        procs[name]=subprocess.Popen([str(args.game.resolve(strict=True)),*opts],cwd=ROOT,
+        program=[str(args.game.resolve(strict=True))]
+        if args.sight_host:
+            if server:
+                program=[str(args.sight_host.resolve(strict=True)),str(ROOT/'EternalArena.uproject'),'-game',
+                         '-ini:EditorPerProjectUserSettings:[/Script/ModelContextProtocol.ModelContextProtocolSettings]:bAutoStartServer=False',
+                         '-TideSight']
+            if name=='c0': opts+=['-SoundCheck']
+        procs[name]=subprocess.Popen([*program,*opts],cwd=ROOT,
             creationflags=subprocess.CREATE_NO_WINDOW,stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
         marker={'old':'TIDE incompatible','wrong':'TIDE incompatible','ninth':'FFA declined full','server':'DUEL ready'}.get(name,'DUEL connected')
         wait(name,lambda s:marker in s)
@@ -106,7 +117,7 @@ def launch(args):
         if args.late:
             for i,n in enumerate([580,3310,3670,4600,6670]):
                 after(n)
-                start('late'+str(i),i+2,n+196)
+                start('late'+str(i),i+2,n+(274 if i==1 and args.render else 196))
                 finish('late'+str(i),20)
         if args.pause:
             finish('c1',100)
@@ -155,6 +166,14 @@ def verify(folder,args):
         assert checks and int(checks[1])>=150000 and 'TIDE safe selections=1800' in server
         print(checks[0])
         return
+    if getattr(args,'sight_host',None):
+        assert re.findall(r'TIDE sight step=(\d+) queued=1',server)==['3309','3936']
+        observer=log('c0')
+        assert observer.count('SOUND event=11 ')==2
+        a,b=[m.start() for m in re.finditer('SOUND event=11 ',observer)]
+        assert observer.index('SOUND event=25 ')<a<observer.index('SOUND event=26 ')
+        assert observer.index('SOUND under=1')<b<observer.index('SOUND under=0')
+        print('Two confirmed hits, one during the warning, one underwater')
     for name in ('wrong','old'):
         assert 'TIDE incompatible' in log(name) and 'DUEL connected' not in log(name)
     if args.clients==8:
@@ -239,6 +258,15 @@ def verify(folder,args):
         else:
             assert lo<1000 and hi>=7350
         assert data.count('TIDE alarm ')==int(lo<3600 and hi>=3300),name
+        if 'SOUND options ' in data:
+            # One edge on an ordinary client, one short cue on an entrant.
+            if name in ('late1','return'):
+                assert re.search(r'TIDE alarm .*type=35',data) and 'TIDE pulse' not in data,name
+            if name=='c0':
+                assert re.search(r'TIDE alarm .*type=25',data) and data.count('TIDE pulse ')==1,name
+            if args.render and name in ('c0','late1','return'):
+                assert re.search(r'SOUND bus .*peak=0\.[0-9]*[1-9].*clipped=0',data),name
+                if getattr(args,'quiet',False): assert 'warning=0 steady=1' in data
         previous=-1
         for r in rows:
             assert r[0]>previous and ticks.get((r[0],r[3]))==r[:23],(name,r,ticks.get((r[0],r[3])))
@@ -268,13 +296,16 @@ def verify(folder,args):
 def arguments():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('game',type=Path)
+    parser.add_argument('--sight-host',type=Path,help='Editor executable as extra offline sight fixture host')
     parser.add_argument('--read',type=Path,help='Recheck an existing captured log folder')
     parser.add_argument('--clients',type=int,choices=[2,4,8],default=2)
-    for k in ['teams','late','pause','render','small','impaired','checks']:
+    for k in ['teams','late','pause','render','small','impaired','checks','quiet']:
         parser.add_argument('--'+k,action='store_true')
     parser.add_argument('--profile',action='store_true',help='Uncapped offscreen Win64 frames during the real 120 s trial')
     parser.add_argument('--legacy',action='store_true',help='0.7 C appearance in a profiled run')
     a=parser.parse_args()
+    if a.sight_host and (not a.render or a.teams or a.clients!=2 or a.checks or a.pause or a.late):
+        parser.error('Sight requires two rendered-test FFA participants and --render')
     if (a.profile and (not a.render or a.checks)) or (a.legacy and not a.profile):
         parser.error('Use --profile with --render. --legacy requires --profile')
     if not __debug__ or ((a.late or a.pause) and a.clients!=2) or (a.late and a.pause):

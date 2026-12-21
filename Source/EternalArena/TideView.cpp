@@ -12,44 +12,42 @@ void FDuel::WaterView(double Dt)
     // One audible edge per authoritative round and period, even when prediction
     // rolls back through the same warning or a duplicate snapshot arrives.
     const uint32 N=Forecast();
-    const int K=Basin.Step(N), Period=int(N)/Basin.Boundary[4];
     const auto PhaseNow=Basin.Phase(N);
-    if (AlarmSession!=State.Session || AlarmRound!=State.Round)
+    const int CueId=Alarm.Advance(Basin,State.Session,State.Round,N,Fighting());
+    if(CueId)
     {
-        AlarmSession=State.Session; AlarmRound=State.Round;
-        LastAlarm=LastPulse=-1; ShockSeen=0;
+        R.Tone(CueId);
+        if(CueId!=26) {
+            UE_LOG(LogTemp,Display,TEXT("TIDE alarm round=%u cycle=%d step=%u audio=%d type=%d volume=%d"),
+                State.Round,N/Basin.Boundary[4],N,R.SoundStage.IsValid() && !R.Voices.IsEmpty(),CueId,R.WarningLevel);
+        } else UE_LOG(LogTemp,Display,TEXT("TIDE pulse round=%u step=%u"),State.Round,N);
     }
-    Duck=FMath::Max(0.,Duck-Dt);
-    SoundGap-=Dt; Wash-=Dt;
-    if (Fighting() && PhaseNow==EWater::Alarm)
+    if(ShockLife!=Local.Life)
     {
-        if (LastAlarm<Period)
-        {
-            LastAlarm=Period;
-            Duck=.8;
-            R.Tone(25);
-            UE_LOG(LogTemp,Display,TEXT("TIDE alarm round=%u cycle=%d step=%u audio=%d"),
-                State.Round,Period,N,R.GetWorld()->AllowAudioPlayback());
-        }
-        if (LastPulse<Period && K>=Basin.Boundary[1]-30)
-        {
-            LastPulse=Period;
-            if (Duck<=0) R.Tone(26);
-        }
+        ShockLife=Local.Life;ShockSeen=0;SoundGap=0;AirWash=0;Under=false;Immersion=0;
     }
-    if (Fighting() && Local.Alive() && Local.LastShock && Local.LastShock!=ShockSeen && SoundGap<=0)
+    const auto Eye=R.GetActorLocation()+AxisZ*R.T.Eye;
+    const bool Now=Local.Alive() && Basin.Level(N)>0 && Basin.Contains(Eye) &&
+        FSoundEdges::Eyes(Under,Basin.Level(N)*.1-Eye.Z);
+    AirWash=FMath::Max(0.,AirWash-Dt);
+    if(Now!=Under)
+    {
+        Under=Now;
+        if(Local.Alive() && Fighting() && AirWash<=0){R.Tone(Under?33:34);AirWash=.48;}
+        if(R.AudioTest) UE_LOG(LogTemp,Display,TEXT("SOUND under=%d step=%u eye=%.1f water=%.1f"),Under,N,Eye.Z,Basin.Level(N)*.1);
+    }
+    Immersion=FMath::FInterpConstantTo(Immersion,Under?1.:0.,Dt,5.);
+    SoundGap-=Dt;
+    if (Fighting() && Local.Alive() && Local.LastShock && Local.LastShock>ShockSeen && SoundGap<=0)
     {
         ShockSeen=Local.LastShock;
         if (N>=ShockSeen && N-ShockSeen<24) { R.Tone(27); SoundGap=.49; }
     }
-    if (Fighting() && Wash<=0 && (PhaseNow==EWater::Rise || PhaseNow==EWater::Fall) && Local.Pos.Z<700)
-    {
-        R.Tone(28); Wash=.27;
-    }
     if (!FApp::CanEverRender()) return;
     if (R.Plant->Current)
     {
-        R.Plant->FloodView(Basin.Level(N)*.1,PhaseNow==EWater::Alarm,PhaseNow==EWater::Fall);
+        R.Plant->FloodView(Basin.Level(N)*.1,PhaseNow==EWater::Alarm,PhaseNow==EWater::Fall,
+            (Basin.Step(N)-Basin.Boundary[0])/60.,R.Steady);
         return;
     }
     if (!Water)

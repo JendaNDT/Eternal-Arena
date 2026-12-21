@@ -21,7 +21,8 @@ public:
     void Dress();
     void WhiteCurrent();
     bool Current=false;
-    void FloodView(double Cm,bool Warn,bool Ebb=false);
+    void FloodView(double Cm,bool Warn,bool Ebb=false,double AlarmTime=0,bool Steady=false);
+    UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> Lagoon;
     UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> Shell;
     UPROPERTY(Transient) TObjectPtr<class UProceduralMeshComponent> Beacons;
     UPROPERTY(Transient) TObjectPtr<class UProceduralMeshComponent> Pool;

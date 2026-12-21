@@ -33,6 +33,7 @@ def verify(folder):
     floor={i for i,p in enumerate(nav['nodes']) if p[2]==0}
     assert len(floor)==48
     rows=[]
+    seams=[]
     for skill in range(1,6):
         data=(folder/f'{skill}.log').read_text(encoding='utf-8',errors='replace')
         assert not re.search('Fatal error|: Error: |Ensure condition failed',data)
@@ -49,6 +50,19 @@ def verify(folder):
             assert {r[2] for r in group if r[1]==k}==floor
         assert sum(r[1]==4 and r[7]==18 for r in group)==1
         rows+=group
+        seam=[list(map(float,row.split())) for row in re.findall('ESC seam (.*)',data)]
+        assert len(seam)==16 and {(r[1],r[2]) for r in seam}=={(s,k) for s in (3,4) for k in range(8)}
+        assert all(r[0]==skill and r[6]>0 for r in seam)
+        seams+=seam
+    with (folder/'landings.csv').open('w',newline='',encoding='utf-8') as f:
+        out=csv.writer(f)
+        out.writerow('skill ramp approach goal flat_tick heal_tick sloped locked recoveries passed x_cm y_cm'.split())
+        out.writerows(seams)
+    failures=[r for r in seams if not r[9] or not 0<r[4]<=75 or
+              (r[1]==3 and (r[3]!=nav['sites']['H2'] or not 0<r[5]<240))]
+    print('Bridge landings',len(seams),'failed',len(failures),'max ticks to flat',max(r[4] for r in seams),
+          'max ticks to H2',max(r[5] for r in seams if r[1]==3))
+    assert not failures,failures[:5]
     with (folder/'escapes.csv').open('w',newline='',encoding='utf-8') as f:
         out=csv.writer(f)
         out.writerow(HEADER)

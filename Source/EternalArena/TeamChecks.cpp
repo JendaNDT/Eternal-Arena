@@ -182,6 +182,20 @@ void FHarbor::Trial()
         case 48: Expect(R.Duel && R.Duel->Local.Active && R.Duel->Local.Number==5 &&
                         R.Duel->Local.Deaths>0 && R.Duel->State.Teams); DelaySeconds=10.; break;
         case 49: Expect(!Host); UE_LOG(LogTemp,Display,TEXT("MENU guest complete")); FPlatformMisc::RequestExit(false); break;
+        case 50: Expect(R.WarningLevel==8 && !R.Steady); Mouse(1265,320); break;
+        case 51: Expect(R.WarningLevel==7 && Focus==Volume);Key(EKeys::Right);break;
+        case 52: Expect(R.WarningLevel==8);Key(EKeys::Left);break;
+        case 53: case 54: case 55: case 56: case 57: case 58: case 59: case 60:
+            Key(EKeys::Left);break;
+        case 61: Expect(R.WarningLevel==0);Mouse(996,370);break;
+        case 62: Expect(R.Steady);Shot(TEXT("Quiet.png"));break;
+        case 63: FPlatformMisc::RequestExit(false);break;
+        case 70: Expect(R.WarningLevel==0 && R.Steady);Shot(TEXT("Restored.png"));break;
+        case 71: Mouse(1325,320);break;
+        case 72: Expect(R.WarningLevel==1);Key(EKeys::Down);break;
+        case 73: Expect(Focus==Gentle);Key(EKeys::Enter);break;
+        case 74: Expect(!R.Steady);UE_LOG(LogTemp,Display,TEXT("SOUND preferences passed"));
+            FPlatformMisc::RequestExit(false);break;
         default: Expect(false); break;
     }
     ++Test;

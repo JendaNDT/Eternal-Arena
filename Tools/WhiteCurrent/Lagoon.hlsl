@@ -46,6 +46,16 @@ float side=min(16.-u.x,18.-u.y);
 float fringe=1.-smoothstep(.0,.54,min(abs(side),edge));
 float swirl=coast.f(q*float2(6.7,5.1)+slope*3.1+float2(-t,t*.4));
 foam=saturate(foam+fringe*smoothstep(.35,.68,swirl));
+// Eddy trains leaving the two side intakes. Reverse on the ebb. The water
+// mesh stays at the simulated height; only normal highlights and foam move.
+float2 vent=float2(abs(q.x+28.)-6.,q.y-36.);
+float fwd=abs(vent.x);
+float plume=(1.-smoothstep(0.,4.7,fwd))*(1.-smoothstep(1.7,5.8,abs(vent.y)));
+float2 current=float2(vent.x*2.7-t*(.19+FlowSign*1.52),vent.y*1.8);
+float lace=coast.f(current+slope*.86+float2(.45*cos(vent.y*3.1+t),t*.24));
+float wetLip=1.-smoothstep(.04,.66,depth);
+foam=saturate(foam+(.19+.55*abs(FlowSign))*plume*smoothstep(.46,.79,lace)
+       +.38*wetLip*abs(FlowSign)*smoothstep(.51,.81,swirl));
 float3 color=lerp(deep,bounced,saturate(.105+fres*.54+slope.y*.13));
 color+=float3(.006,.038,.057)*caustic;
 color+=pow(saturate(dot(r,sunDir)),255.)*float3(6.,5.8,5.4);

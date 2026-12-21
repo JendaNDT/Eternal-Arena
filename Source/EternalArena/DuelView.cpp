@@ -33,12 +33,13 @@ void FDuel::Present(const FCue& Event)
     if ((Event.Kind<=Boost || (Event.Kind>=Fan && Event.Kind<=Dart)) && !Mine)
     {
         Models[Event.Owner].Kick=1;
-        R.Tone(Event.Kind>=Fan?16+Event.Kind-Fan:Event.Kind==Boost?2:7+Event.Kind);
+        R.WorldTone(Event.Kind>=Fan?16+Event.Kind-Fan:Event.Kind==Boost?2:7+Event.Kind,FVector(Event.A));
     }
-    if (Event.Kind==Leap && !Mine) R.Tone(1);
-    if (Event.Kind==Anchor) R.Tone(24);
-    if (Event.Kind==Bounce) R.Tone(14);
-    if (Event.Kind==Burst) R.Tone(13);
+    if (Event.Kind==Leap && !Mine) R.WorldTone(1,FVector(Event.A));
+    if (Event.Kind==Anchor) R.WorldTone(24,FVector(Event.A));
+    if (Event.Kind==Bounce) R.WorldTone(14,FVector(Event.A));
+    if (Event.Kind==Burst) R.WorldTone(13,FVector(Event.A));
+    if (Event.Kind==Collect && !Mine) R.WorldTone(20,FVector(Event.A)+FVector(0,0,65),.52f);
     if (Event.Kind==Hit)
     {
         if (Event.Victim==Me)
@@ -82,17 +83,17 @@ void FDuel::Visuals(double Dt)
     }
     for (int Slot=0;Slot<Seats;++Slot) if (Slot!=Me) DrawPlayer(Slot,Dt);
     const V3 Eye=R.GetActorLocation()+AxisZ*R.T.Eye;
-    const double Bob=Local.Ground?sin(Local.Stride*.0264)*FMath::Min(1.,Local.Speed.Size2D()/600.):0;
+    const double Bob=!R.Steady && Local.Ground?sin(Local.Stride*.0264)*FMath::Min(1.,Local.Speed.Size2D()/600.):0;
     for (int I=0;I<4;++I)
     {
         WeaponBody[I]->SetVisibility(Local.Alive() && I==Local.Weapon);
-        FRotator Aim=R.Look; Aim.Yaw-=8; Aim.Pitch+=5+5*Kick;
-        WeaponBody[I]->SetWorldLocationAndRotation(Eye+R.Look.RotateVector({39-Kick*4,22+Bob,-23+.61*Bob}),Aim);
+        FRotator Aim=R.Look; Aim.Yaw-=8; Aim.Pitch+=5+(R.Steady?1:5)*Kick;
+        WeaponBody[I]->SetWorldLocationAndRotation(Eye+R.Look.RotateVector({39-Kick*(R.Steady?1:4),22+Bob,-23+.61*Bob}),Aim);
     }
     FPrilivMesh G;
     auto Spark=[&](V3 P,double Size,C Color)
     {
-        if (FVector::DistSquared(P,Eye)<38*38) return;
+        if (R.Steady || FVector::DistSquared(P,Eye)<38*38) return;
         G.Box(P,V3(Size*.62),Color);
         for (V3 Axis:{AxisX,AxisY,AxisZ}) G.Bar(P-Axis*Size,P+Axis*Size,Size*.16,Size*.16,Color);
     };
@@ -129,7 +130,7 @@ void FDuel::Visuals(double Dt)
         if (Z.Until<=State.Frame) continue;
         V3 P(Z.Pos);
         C Shade=(Z.Spent&(1u<<Me))?Hull:I==Me?Lilac:Red;
-        double Pulse=.6+.35*sin(Drift*14);
+        double Pulse=R.Steady?.6:.6+.35*sin(Drift*14);
         Spark(P,15+4*Pulse,Shade);
         for (int J=0;J<36;++J)
         {
@@ -189,13 +190,14 @@ void FDuel::Visuals(double Dt)
             double T=Age/.32;
             G.Ring(P,AxisX,AxisY,Size*(.1+.9*T),9*(1-T),Tint,36);
             if (E.Kind==Burst) G.Ring(P,AxisY,AxisZ,Size*T,7*(1-T),Gold,32);
-            for (int J=0;J<16;J++)
+            for (int J=0;J<(R.Steady?2:16);J++)
             {
                 V3 U=FRotator(J*53%117-42,J*137,0).Vector();
                 G.Bar(P+U*Size*T,P+U*Size*(T+.18),5*(1-T),5*(1-T),J%3?Tint:White);
             }
         }
     }
+    DrawSpray(G);
     FX->ClearAllMeshSections();
     if (G.Points.Num()) FX->CreateMeshSection_LinearColor(0,G.Points,G.Indices,G.Normals,{},G.Colors,{},false,false);
 }
@@ -278,7 +280,7 @@ void FDuel::DrawSites(double Dt)
         if (Soon && S.Warned!=Ready && Near)
         {
             S.Warned=Ready;
-            R.Tone(23);
+            R.WorldTone(23,S.Pos+AxisZ*65,.84f);
 #if !UE_BUILD_SHIPPING
             if (Lab) UE_LOG(LogTemp,Display,TEXT("DUEL warning site=%s left=%u"),*S.Id,Ready-State.Frame);
 #endif
@@ -388,7 +390,7 @@ void FDuel::DrawPlayer(int Slot,double Dt)
         M.Hand[Body.Weapon]->SetWorldLocationAndRotation(Grip,Body.Aim());
         M.Field->SetWorldLocationAndRotation(Body.Pos,Yaw);
         UMaterialInterface* Suit=R.Plant->Current?static_cast<UMaterialInterface*>(R.Plant->Shell.Get()):R.Plant->Metal.Get();
-        M.Shell->SetMaterial(0,M.Hit>.5?R.Plant->Beam.Get():Suit);
+        M.Shell->SetMaterial(0,M.Hit>.5 && !R.Steady?R.Plant->Beam.Get():Suit);
         for (int I=0;I<2;++I)
         {
             int S=I?1:-1;

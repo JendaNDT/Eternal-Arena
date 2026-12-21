@@ -15,14 +15,15 @@ UProceduralMeshComponent* APrilivArena::Finish(FPrilivMesh& G)
     return Part;
 }
 
-void APrilivArena::FloodView(double Cm,bool Warn,bool Ebb)
+void APrilivArena::FloodView(double Cm,bool Warn,bool Ebb,double AlarmTime,bool Steady)
 {
     if(!Pool) return;
     // Keep a registered surface at all times. Park it below the solid slab
     // while dry, so the first flood does not need to recreate a render proxy.
     Pool->SetRelativeLocation(AxisZ*(Cm>0.?Cm:-65.));
     Beacons->SetVisibility(Warn||Cm>0.);
-    Shell->SetScalarParameterValue(TEXT("FloodCm"),Warn?-1.f:float(Cm+(Ebb?400.:0.)));
+    Shell->SetScalarParameterValue(TEXT("FloodCm"),Warn?(Steady?-7.f:float(-1.-AlarmTime)):float(Cm+(Ebb?400.:0.)));
+    if(Lagoon)Lagoon->SetScalarParameterValue(TEXT("FlowSign"),Ebb?-1.f:Cm>0. && Cm<300.?1.f:0.f);
 }
 
 namespace
@@ -505,6 +506,8 @@ void APrilivArena::WhiteCurrent()
         WaterPlane.Plate({O.X,O.Y,0},AxisX*WH.X,AxisY*WH.Y,White);
     }
     Pool=CurrentSurface(*this,WaterPlane,TEXT("/Game/Art/M_CurrentLagoon.M_CurrentLagoon"));
+    Lagoon=UMaterialInstanceDynamic::Create(Pool->GetMaterial(0),this);
+    Pool->SetMaterial(0,Lagoon);
     Pool->SetTranslucentSortPriority(-1);
     Pool->SetBoundsScale(1.15f);
     // Keep the 37 solid bodies built by Assemble, including the full-height K13–K16.

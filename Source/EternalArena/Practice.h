@@ -47,8 +47,16 @@ public:
     void FireDown();
     void Step(double Dt, FVector Wish, bool Hold, Tide::FWaterStep Water={});
     void Advance(double Dt, FVector Wish, bool Hold, Tide::FWaterStep Water={});
-    void Tone(int32 Type);
+    void Tone(int32 Type,bool Presented=false);
     void AudioFrame(float Dt);
+    void WorldTone(int Type,FVector Point,float Gain=1.f);
+    void AudioEnd();
+    void LoadOptions();
+    void SaveOptions();
+    void AudioCheck();
+    TSharedPtr<class FPlantAudio> SoundStage;
+    int WarningLevel=8;
+    bool Steady=false,Listen=false,AudioTest=false;
     void RunChecks();
     void InputChecks();
     bool CheckInputs=false, TrailsOn=true;

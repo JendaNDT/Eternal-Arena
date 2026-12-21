@@ -71,6 +71,9 @@ def run(args):
         else:
             options+=['-windowed','-RenderOffscreen','-ForceRes',f'-DuelShots={folder}',
                       '-ResX=960' if args.split else '-ResX=1920','-ResY=540' if args.split else '-ResY=1080']
+        if name=='c0' and getattr(args,'audio',False):
+            options.remove('-nosound')
+            options+=['-SoundStats','-ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1.0']
         if name=='c0' and getattr(args,'profile',False):
             options=[x for x in options if not x.startswith(('-ExecCmds=','-DuelShots='))]
             options+=['-ExecCmds=t.MaxFPS 0,r.Vsync 0,r.ScreenPercentage 100,r.DynamicRes.OperationMode 0',
@@ -142,8 +145,10 @@ def arguments():
     parser.add_argument('--read',type=Path)
     for k in ('rejoin','impaired','render','split','endurance','complete','exercise','teams','dry','cycle'):
         parser.add_argument('--'+k,action='store_true')
+    parser.add_argument('--audio',action='store_true',help='Use the real UE audio device on rendered c0')
     parser.add_argument('--profile',action='store_true',help='Uncapped real-time cycle, no screenshots during timing')
     a=parser.parse_args()
+    if a.audio and not a.render: parser.error('Use --audio with --render')
     if a.profile and (not a.render or not a.cycle or a.exercise or a.clients!=1):
         parser.error('Use --profile with --cycle --render and one client')
     if not __debug__ or a.clients+a.bots>8 or a.seconds<15 or (a.clients<2 and a.rejoin):
@@ -292,11 +297,24 @@ def verify(folder,args):
                 else:
                     assert max(map(int,re.findall(r'FFA final id=\d+ score=(-?\d+) ',server)))>=25
             print('regulation steps',after-begin)
-    assert not bad,bad
+    if getattr(args,'audio',False):
+        rendered=(folder/'c0.log').read_text(encoding='utf-8',errors='replace')
+        bus=re.search(r'SOUND bus .*peak=0\.[0-9]*[1-9].*clipped=0',rendered)
+        voices=re.search(r'SOUND end blocks=(\d+) peakVoices=(\d+).*',rendered)
+        assert bus and voices and int(voices[1])>0 and 6<int(voices[2])<=32
+        print(bus[0],voices[0])
+        if args.endurance and args.cycle:
+            for name,start in [('alarm',3300),('pulse',3570)]:
+                # Count only the five regulation cycles. Overtime may add more.
+                times=[int(t) for t in re.findall(rf'TIDE {name} [^\n]*?step=(\d+)',rendered) if int(t)<36000]
+                print('regulation',name,times)
+                assert len(times)==5 and all(0<=t-(start+i*7200)<=6 for i,t in enumerate(times)),times
     if getattr(args,'profile',False):
         metrics=re.findall(r'WHITE_STATS .*',(folder/'c0.log').read_text(encoding='utf-8',errors='replace'))
         assert len(metrics)>=5,metrics
         print(*metrics,sep='\n')
+    # Keep movement failures fatal, but retain independent audio/profile evidence.
+    assert not bad,bad
     print('BOTS PASS')
 
 

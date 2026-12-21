@@ -1,5 +1,15 @@
-ETERNAL ARENA   /   PŘÍLIV 0.7 E
+ETERNAL ARENA   /   PŘÍLIV 0.7 F
 Windows  •  Týmový souboj a každý proti všem pro 2–8 hráčů
+
+Poslech.cmd předvede zvuk v aréně během 35 sekund. Nech okno hry
+v popředí. Poslouchej kovové kroky nad hlavou, střelbu za turbínou
+po otočení, dvojtón v 11. sekundě a poslední impuls před stoupáním.
+Následuje ponor, dva výjezdy a odtok. Esc prohlídku ukončí.
+
+V hlavní nabídce nebo po Esc vyber Výstrahy a uprav je přes − / +
+nebo šipky. Ticho vypne také varovné praskání proudu. Šetrný obraz
+omezí záblesky i pohyb a nechá výstražná světla svítit bez blikání.
+Obě volby se ukládají. Hru spustíš přes EternalArena.exe.
 
 Prohlidka.cmd spustí 48 sekund pohledů z enginu bez souboje. Esc ji ukončí.
 Hladina v prohlídce se pro srovnání mění zrychleně.
@@ -102,7 +112,7 @@ Hra po LAN přes volitelný spouštěč
 Na každém PC potřebuješ stejnou celou složku Windows. Spusť LAN.cmd.
 První hráč vybere 1 a zadá místní IPv4. Enter ponechá hru bez botů.
 Může také přidat 1–6 botů a zvolit jejich úroveň. Ostatním sdělí
-adresu a kód. Používejte stejnou verzi 0.7 E, dohromady nejvýš 8 hráčů.
+adresu a kód. Používejte stejnou verzi 0.7 F, dohromady nejvýš 8 hráčů.
 Každý další vybere 2 a zadá vlastní IPv4, IPv4 hostitele a dvanáctimístný kód.
 Používej jen důvěryhodnou privátní síť se shodnými prvními třemi čísly
 adres a už povoleným UDP 28742. Přenos je nešifrovaný. Spouštěče
