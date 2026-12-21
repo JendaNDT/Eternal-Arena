@@ -153,7 +153,7 @@ void AFlowHUD::DrawHUD()
         Text(S.Phase==Tide::Warmup?(S.Teams?TEXT("TDM"):TEXT("FFA")):FString::Printf(TEXT("%02d:%02d"),Time/60,Time%60),CX,26,34,White,.5);
         Text(FString::Printf(TEXT("%d / 8    •    CÍL %d"),D.Population(),S.Goal),CX,68,15,Muted,.5);
         Box(W-344,26,314,44,Panel);
-        Text(R->Listen?TEXT("POSLECH    /    Esc  ukončit"):D.Pad?TEXT("A skok   Y zbraň   Start pomoc"):TEXT("Tab  pořadí      H / F1  pomoc"),W-187,38,18,White,.5);
+        Text(R->Listen?(R->ShowArsenal?TEXT("ARZENÁL    /    Esc  ukončit"):TEXT("POSLECH    /    Esc  ukončit")):D.Pad?TEXT("A skok   Y zbraň   Start pomoc"):TEXT("Tab  pořadí      H / F1  pomoc"),W-187,38,18,White,.5);
         if(R->Listen && !D.Listening.IsEmpty())
         {
             Box(W-444,82,414,48,Panel);
@@ -314,7 +314,30 @@ void AFlowHUD::DrawHUD()
         {
             float Left=W-346+Wpn*80;
             bool Have=P.Has(Wpn), Chosen=P.Weapon==Wpn;
-            Box(Left,H-158,76,34,Panel);
+            Box(Left,H-184,76,60,Panel);
+            const Color Icon=Have?(Chosen?Tints[Wpn]:White):Color(.22f,.33f,.39f);
+            const float X=Left+10,Y=H-170;
+            Box(X,Y-4,17,9,Icon);
+            Line(X+11,Y+3,X+7,Y+11,5,Icon);
+            if(Wpn==0)
+            {
+                Box(X+17,Y-6,32,4,Icon); Box(X+17,Y+1,32,4,Icon);
+                Box(X+28,Y-9,11,3,Icon);
+            }
+            if(Wpn==1)
+            {
+                Box(X+17,Y-7,29,14,Icon);Box(X+47,Y-4,5,8,Icon);
+                Box(X+21,Y-10,6,20,Icon); Box(X+36,Y-10,6,20,Icon);
+            }
+            if(Wpn==2)
+            {
+                for(int J=-1;J<=1;++J)Line(X+17,Y+J*3,X+47-FMath::Abs(J)*5,Y+J*8,4,Icon);
+            }
+            if(Wpn==3)
+            {
+                Box(X+16,Y-1,41,3,Icon);
+                for(int J=0;J<3;++J)Box(X+19+10*J,Y-7,5,15,Icon);
+            }
             if (Chosen) Box(Left,H-127,76,3,Tints[Wpn]);
             Text(FString::FromInt(Wpn+1),Left+11,H-153,19,Have?Tints[Wpn]:Muted);
             Text(!Have?TEXT("–"):Wpn?FString::FromInt(P.Count(Wpn)):TEXT("∞"),Left+62,H-153,19,Have?White:Muted,1);
@@ -339,6 +362,9 @@ void AFlowHUD::DrawHUD()
             if (D.Mark>0) for (int J:{-1,1}) Line(CX+I*10,CY+J*10,CX+I*20,CY+J*20,3,Orange);
         }
         Box(CX-1,CY-1,2,2,White);
+        if(D.LastMode==Tide::Boost && D.Mechanism>0)
+            for(int J=0;J<2;++J)
+                for(int Side:{-1,1})Line(CX,CY+25+9*J,CX+Side*10,CY+31+9*J,3,Orange);
         if (D.Mark>0)
         {
             Box(CX+29,CY-50,44,32,Shade);

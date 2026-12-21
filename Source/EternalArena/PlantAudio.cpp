@@ -15,7 +15,7 @@
 
 namespace Inlet
 {
-constexpr int Rate=48000, Beds=6, Channels=26, Kinds=40;
+constexpr int Rate=48000, Beds=6, Channels=26, Kinds=44;
 enum { Steel=29, DeckLand, Splash, Wade, Dive, Breathe, Late, Spare, HighStep, HighLand, Swell };
 bool Alert(int N){return N==25 || N==26 || N==27 || N==Late || N==Spare;}
 bool Impact(int N){return N==11 || N==12 || N==15;}
@@ -78,18 +78,36 @@ void MakeVoice(TArray<float>& Out,int Kind)
         case 5: V=.45*sin(A*144)*exp(-20*t)+.34*sin(A*310)*exp(-80*t); break;
         case 7: V=(.66*sin(A*(674-2250*t))+Low*2.6+.58*White)*exp(-39*t)
            +.44*sin(A*(130-192*t))*exp(-19*t)+.18*Air*exp(-88*fabs(t-.083));break;
-        case 8: V=.5*sin(A*(358+1650*t))*exp(-9*t)+.21*sin(A*727)*exp(-15*t); break;
-        case 9: V=(.8*sin(A*(164-282*t))+Low*1.7)*exp(-12*t); break;
-        case 10: V=(Low*2.1+.6*sin(A*(331-488*t)))*exp(-14*t); break;
+        case 8: // magnetic brake releases, then two rising bearing harmonics
+            V=(.5*sin(A*(358+1650*t))+.21*sin(A*(727+2930*t)))*exp(-9*t)*(.82+.18*cos(A*34))
+                +1.8*Air*exp(-115*t); break;
+        case 9: V=(.8*sin(A*(164-282*t))+Low*1.7)*exp(-12*t)+Air*exp(-37*fabs(t-.052)); break;
+        case 10: V=(Low*2.6+.6*sin(A*(331-488*t)))*exp(-14*t)
+                +.65*(Air-Low)*exp(-16*fabs(t-.095)); break;
         case 11: V=(sin(A*1319)+sin(A*1976))*.32*exp(-19*t); break;
         case 12: V=(Low*2.8+.58*sin(A*91))*exp(-16*t); break;
-        case 13: V=(.72*sin(A*(103-190*t))+Low*2.6)*exp(-8*t); break;
+        case 13: V=(.9*sin(A*(93-119*t))+Low*2.6)*exp(-8*t)+2.6*Slow*exp(-9*fabs(t-.096))
+                +Air*exp(-72*t); break;
         case 14: V=.5*(sin(A*495)+sin(A*745))*exp(-10*t); break;
         case 15: V=.54*sin(A*(285-450*t))*exp(-6*t); break;
-        case 16: V=(3.3*Low+.8*sin(A*(132-170*t)))*exp(-17*t)+1.4*White*exp(-88*t); break;
-        case 17: V=(.5*sin(A*(364-415*t))+.42*sin(A*(438-550*t))+1.7*Low)*exp(-12*t); break;
-        case 18: V=.5*sin(A*(1450-2000*t))*exp(-14*t)+.64*sin(A*202)*exp(-28*t); break;
-        case 19: V=(.44*sin(A*(640+1780*t))+.7*Low)*exp(-10*t); break;
+        case 16: // comb strike: nine tines in one envelope, one voice
+            V=(3.3*Low+.8*sin(A*(132-170*t)))*exp(-17*t)+1.4*White*exp(-88*t);
+            for(int J=0;J<9;++J)V+=.086*sin(A*(431.+J*163.2))*exp(-(16.+J)*t);
+            break;
+        case 17:
+            for(int J=0;J<3;++J)
+            {
+                double d=t-J*.025;
+                if(d>=0) V+=(.53*sin(2*UE_PI*d*(364+J*118-415*d))+Low*1.55)*exp(-22*d);
+            }
+            break;
+        case 18: V=.5*sin(A*(1450-2000*t))*exp(-14*t)+.64*sin(A*202)*exp(-28*t)
+                +.21*sin(A*2320)*exp(-16*t); break;
+        case 19: V=(.44*sin(A*(640+1780*t))+.7*Low)*exp(-10*t)+.72*Air*exp(-39*t); break;
+        case 40: V=(.63*sin(A*2785)+.28*sin(A*3711)+1.3*(White-Air))*exp(-27*t)+.27*sin(A*(1220-1107*t))*exp(-11*t);break;
+        case 41: V=(.57*sin(A*(833-1612*t))+1.3*Air)*exp(-34*t)+.31*sin(A*421)*exp(-12*t);break;
+        case 42: V=.48*sin(A*(1745-1613*t))*exp(-16*t)+1.7*Low*exp(-38*t);break;
+        case 43: V=.33*sin(A*302)*exp(-15*t)+1.6*Air*exp(-19*t);break;
         case 20: V=.47*sin(A*(523+682*t))*exp(-10*t)+.22*sin(A*1046)*exp(-15*t); break;
         case 21: V=.32*(sin(A*659)+sin(A*988))*exp(-8*t); break;
         case 22: V=(Low+.47*sin(A*274)+.24*sin(A*802))*exp(-14*t); break;
@@ -210,6 +228,7 @@ struct FEngineSound
         FVoice& V=Pool[Choice];
         if(V.Priority)++Stolen;
         V=FVoice{};V.Data=E;V.Priority=P;
+        if(E.Type==41)V.Pitch=.87f+.13f*((++PitchSerial)%3);
         if(Foot(E.Type)) V.Pitch=.938f+.021f*((++PitchSerial*3)%7);
         if(E.Type==25 || E.Type==Late || E.Type==Spare) Duck=int(.80*Rate);
         if(Impact(E.Type)) Stress=1;

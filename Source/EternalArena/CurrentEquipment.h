@@ -36,9 +36,60 @@ inline void Stud(FCasing& G,V3 P,double R)
     Sleeve(G,P,P-AxisX*.21,R,R*.82,Titanium,8);
     Sleeve(G,P-AxisX*.22,P-AxisX*.25,R*.48,R*.48,Black,6);
 }
-inline V3 Cuff(int W,int Arm)
+struct FSockets
 {
-    return Arm ? V3(-5.,3.4,-9.) : V3(9,-8.4,W==1?-12.8:-10.4);
+    V3 Trigger, Support, Primary, Secondary, Carrier;
+};
+inline const FSockets& Sockets(int W)
+{
+    static const FSockets Layout[]={
+        {{-5,3.4,-9},{9,-8.4,-10.4},{37,0,1.4},{35.5,0,1.4},{16,0,1.4}},
+        {{-5,3.4,-9},{9,-8.4,-12.8},{36.6,0,.7},{36.6,0,.7},{22,0,.7}},
+        {{-5,3.4,-9},{9,-8.4,-10.4},{33.4,0,1},{33.4,0,1},{14,0,8.2}},
+        {{-5,3.4,-9},{9,-8.4,-10.4},{40,0,.7},{42,0,.7},{14,0,.7}}};
+    return Layout[W];
+}
+inline V3 Cuff(int W,int Arm) { return Arm?Sockets(W).Trigger:Sockets(W).Support; }
+inline V3 Tip(int W,bool Alt,int Lane=0)
+{
+    const auto& S=Sockets(W);
+    return (Alt?S.Secondary:S.Primary)+AxisY*(W==2?Lane*6.64:0.);
+}
+
+// Each carrier moves in bore space independently of the grip. The four moving
+// pieces are rigid meshes; only their transforms need updating during a shot.
+inline void Carrier(FCasing& G,int W)
+{
+    const C Tint=Tints[W];
+    if(W==2)
+    {
+        for(int I=-1;I<=1;++I)
+        {
+            V3 P(I==0?1.8:0,I*6.64,.15);
+            Piece(G,P,{7,5.2,1.3},.54,Rib);
+            Piece(G,P+AxisZ*.72,{5.8,4.4,.62},.3,Paints[W]);
+            for(int J:{-1,1}) G.Bar(P+V3(-2,J*1.6,1.13),P+V3(.2,0,1.13),.64,.29,Tint);
+            Piece(G,P+V3(2.,0,1.),{.94,4.6,.38},.16,Ivory);
+        }
+        return;
+    }
+    const double R=W==1?10.3:W==0?9.25:8.95;
+    const double D=W==1?2.45:1.55;
+    G.Lathe({},AxisY,AxisZ,R,D,R,-D,Titanium,40);
+    for(double X:{D,-D})
+    {
+        V3 P=AxisX*X,V=X>0?AxisY:-AxisY;
+        G.Ring(P,V,AxisZ,R,2.1,Black,40);
+        G.Ring(P*1.012,V,AxisZ,R-.5,.46,Tint,40);
+    }
+    for(int I=0;I<12;++I)
+    {
+        auto Rad=Strait::Radial(AxisY,AxisZ,I*Circle/12.);
+        V3 Tangent=Rad^AxisX;
+        G.Block(Rad*R,AxisX*(D-.15),Tangent*2.15,Rad*.54,I%3?Rib:Paints[W]);
+        G.Block(Rad*(R+.59),AxisX*.49,Tangent*1.74,Rad*.14,I%3?Black:Tint);
+        if(I%3==0)G.Block(Rad*(R+.58)-AxisX*.91,AxisX*.21,Tangent*1.85,Rad*.11,Ivory);
+    }
 }
 inline void Carbine(FCasing& G,int W,bool First,bool Held=false)
 {
@@ -179,15 +230,54 @@ inline void Carbine(FCasing& G,int W,bool First,bool Held=false)
         Piece(G,{-2.,0,7.26},{13,5.9,3.24},1.,Paint);
         G.Ring({-8.8,0,7.21},AxisZ,AxisY,1.35,1.35,Stripe,12);
     }
+    // Construction details on the side seen from the shoulder and from racks.
+    for(double S:{-1.,1.})
+    {
+        const double Y=S*(W==2?10.:W==1?8.:7.4);
+        if(W==1)
+        {
+            Sleeve(G,{10,Y,1.4},{10,1.55*Y,1.4},3.1,2.8,Titanium);
+            Sleeve(G,{10,1.55*Y,1.4},{10,1.65*Y,1.4},2.4,2.5,Black,8);
+            G.Bar({8.4,1.69*Y,1.4},{11.6,1.69*Y,1.4},.64,.62,Stripe);
+        }
+        if(!First)continue;
+        if(W==0 || W==2)
+        {
+            Piece(G,{18.,Y,1.4},{17.,.62,3.6},.26,Black);
+            for(int J=0;J<6;++J)G.Bar({11.+J*2.3,Y+S*.35,.05},{12.+J*2.3,Y+S*.35,2.7},.76,.46,J==0?Stripe:Titanium);
+        }
+        if(W==3)for(int J=0;J<4;++J)
+        {
+            Piece(G,{25.+1.72*J,S*5.25,5.6},{.7,3.5,.38},.16,Black);
+            if(!J) Sleeve(G,{5,Y,0},{37,Y,0},.49,.49,Titanium,8);
+        }
+        G.Bar({-10,6.65*S,-1.2},{-6,6.65*S,-1.2},.64,.59,Stripe);
+        Piece(G,{-9,S*5.7,-2.5},{7.,2.8,2.1},.9,Titanium);
+    }
+    if(!First)
+    {
+        FCasing Locked;
+        Carrier(Locked,W);
+        const int Base=G.Points.Num();
+        for(auto& Q:Locked.Points) Q+=Sockets(W).Carrier;
+        G.Points.Append(Locked.Points); G.Normals.Append(Locked.Normals); G.Colors.Append(Locked.Colors);
+        for(int I:Locked.Indices) G.Indices.Add(Base+I);
+    }
     if(First || Held)
     {
         const V3 Support=Cuff(W,0),Trigger=Cuff(W,1);
         if(First)
         {
             Sleeve(G,{-24,10,-16},Trigger,6.4,4.1,Rubber);
-            Sleeve(G,Support-V3(30,4,3),Support,5.6,4.3,Rib);
-            Sleeve(G,Support-V3(12,1,1),Support-AxisX*5,5.56,5.5,Ivory);
-            Sleeve(G,Support-AxisX*5,Support,5.5,4.9,Black);
+            Sleeve(G,Support-V3(31,13,3),Support,6.4,4.3,Rubber);
+            Sleeve(G,Support-V3(25,10,2.5),Support-V3(14,5,1.4),6.42,5.88,Paint);
+            for(int K=0;K<3;++K)
+            {
+                V3 Q=Support-V3(18+K*2,6.9+K*.84,1.8+.2*K);
+                Sleeve(G,Q,Q+V3(.85,.34,.08),6.37,6.39,K==2?Stripe:Rib);
+            }
+            Sleeve(G,Support-V3(14,5,1.4),Support-V3(5,2,.5),5.56,5.5,Ivory);
+            Sleeve(G,Support-V3(5,2,.5),Support,5.5,4.9,Black);
             Sleeve(G,Support-AxisX*2,Support-AxisX*1.25,5.34,5.32,Stripe);
         }
         Piece(G,Trigger,{9,6,9},2.,Rubber);

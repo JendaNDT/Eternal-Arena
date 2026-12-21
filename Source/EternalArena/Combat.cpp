@@ -144,10 +144,9 @@ void FDuel::Simulate(int I,FPlayer& P,const FIntent& C,uint32 Step)
                 if (Mode==Beam && P.Next>0 && At-P.Next<StepTime) At=P.Next;
                 P.Next=At+Intervals[P.Weapon][B];
                 if (Server) Shoot(I,Mode);
-                else if (!Silent) R.Tone(Mode>=Fan?16+Mode-Fan:7+Mode);
             }
             else if (Server) Cue(Boost,I,P.Pos,P.Pos-FVector(0,0,94));
-            if (!Silent) Kick=1;
+            if (!Silent) Discharge(P.Life,C.Seq,Boosting?Boost:Mode);
         }
         else
         {
@@ -179,7 +178,8 @@ void FDuel::Simulate(int I,FPlayer& P,const FIntent& C,uint32 Step)
 void FDuel::Cue(int Kind,int I,FVector A,FVector B,int Target,int Amount)
 {
     const uint32 Id=++State.LastCue;
-    Events[(Id-1)%UE_ARRAY_COUNT(Events)]={FVector3f(A),FVector3f(B),Id,uint8(Kind),uint8(I),uint8(Target),uint8(FMath::Min(Amount,255))};
+    Events[(Id-1)%UE_ARRAY_COUNT(Events)]={FVector3f(A),FVector3f(B),Id,uint8(Kind),uint8(I),uint8(Target),uint8(FMath::Min(Amount,255)),
+        State.P[I].Life,State.P[I].Ack,State.P[Target].Life,State.Tick};
     for (auto& Peer:Peers) if (Peer.Addr && Id-Peer.Event>UE_ARRAY_COUNT(Events))
     {
         Peer.Event=Id-UE_ARRAY_COUNT(Events);
@@ -303,6 +303,7 @@ void FDuel::Shoot(int I,int Kind)
                 DamageSum[Nearest]+=Kind==Fan?11:Kind==Needle?70:14;
             }
             if (!Ray) Endpoint=A+Dir*Distance;
+            else Cue(Petal,I,Muzzle,A+Dir*Distance,0,Ray);
         }
         for (int J=0;J<Capacity;++J) if (DamageSum[J])
             Hits.Add({I,J,DamageSum[J],A});
@@ -382,7 +383,7 @@ void FDuel::Projectiles()
                 if (Direct)
                 {
                     Damage(I,VictimId,40,A);
-                    Cue(Fizzle,I,Point,A);
+                    Cue(Fizzle,I,Point,A,0,B.Kind);
                 }
                 else
                 {
@@ -395,12 +396,12 @@ void FDuel::Projectiles()
             else if (B.Kind==Shard)
             {
                 if (Direct) Damage(I,VictimId,35,A);
-                Cue(Fizzle,I,Point,A);
+                Cue(Fizzle,I,Point,A,0,B.Kind);
             }
             else if (B.Kind==Disc)
             {
                 if (Direct) Damage(I,VictimId,38,A);
-                Cue(Fizzle,I,Point,A);
+                Cue(Fizzle,I,Point,A,0,B.Kind);
             }
             else
             {

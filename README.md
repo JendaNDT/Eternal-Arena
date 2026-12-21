@@ -1,4 +1,10 @@
-# Eternal Arena • Příliv 0.7 F
+# Eternal Arena • Příliv 0.7 G
+
+**Zbraně a předměty** · [Prohlídka, pravidla odezvy a zkoušky G](Docs/Priliv-zbrane.md)
+
+Spusť `Windows\Zbrane.cmd`. Za 35 sekund si projdeš střelbu A i B u všech čtyř zbraní, vlastní odraz, souboj pod hladinou a sedm typů odměn. Esc prohlídku ukončí. Na konci se zkracuje čekání na velké brnění střihem na poslední sekundu. V zápase trvá obnova B1 celých 30 sekund.
+
+Pro vlastní střelbu spusť `Windows\EternalArena.exe`, nech zvolený zápas a potvrď **Spustit zápas**. Když chceš klid, před spuštěním nastav nula botů. Začínáš se Sponou. Hledej oranžový Píst na W1 nebo W2, zelený Hřeben na W4 nebo dole na W5 a fialové Vřeteno na mostě W3. Zbraně volíš čísly 1–4, Q nebo kolečkem. Levé tlačítko můžeš držet, pravé funguje na stisk. Pod vodou přeškrtnutá vlna označuje dočasně uzavřený stojan.
 
 **Poslechová trasa** · [Zvuk vody, výstrahy a měření](Docs/Priliv-poslech.md)
 
@@ -33,7 +39,7 @@ Z ochozu u Vřetena se rozhlédni po dně kolem turbíny. Pro víc příležitos
 
 ### Připojení bez skriptů
 
-1. Na každém PC spusť stejnou sestavu 0.7 F. Na prvním vyber **Založit LAN**, režim, Sucho nebo Cyklus, 0–6 botů a obtížnost. Zkontroluj místní IPv4 a potvrď. V rozehraném zápase otevři **Esc** a předej spoluhráčům adresu a 12místný kód. Chcete-li začít společně bez rozběhnutého kola, založte hru bez botů.
+1. Na každém PC spusť stejnou sestavu 0.7 G. Na prvním vyber **Založit LAN**, režim, Sucho nebo Cyklus, 0–6 botů a obtížnost. Zkontroluj místní IPv4 a potvrď. V rozehraném zápase otevři **Esc** a předej spoluhráčům adresu a 12místný kód. Chcete-li začít společně bez rozběhnutého kola, založte hru bez botů.
 2. Na dalším PC vyber **Připojit se → Domácí LAN**, zkontroluj vlastní IPv4 a zadej adresu hostitele a kód. Po výběru pole přepíšeš jeho hodnotu číslicemi. Delete vymaže pole. Backspace při zahájení přepisu smaže starou hodnotu, při zadávání odebere poslední číslici. Používej důvěryhodnou privátní síť se stejnými prvními třemi čísly IPv4 a průchozím UDP 28742. Přenos je nešifrovaný. Hra nemění firewall ani nastavení sítě.
 3. Na jednom PC spusť první hru přes **Na tomto PC**. V druhém okně vyber **Připojit se → Na tomto PC**. Celkem je osm míst včetně botů. V oknech můžeš přepínat přes Alt + Tab.
 
@@ -102,7 +108,7 @@ Bedna M doplní munici do všech nesených zbraní. Brnění B pohltí polovinu 
 ### Volitelný spouštěč LAN.cmd pro hru každý proti všem
 
 1. Přenes celou složku Windows na všechny herní počítače. Na každém zjisti místní IPv4 aktivního adaptéru přes `ipconfig`. Spouštěč přijme soukromé adresy se stejnými prvními třemi čísly, například `192.168.1.20` a `192.168.1.21`.
-2. Na prvním PC spusť **LAN.cmd**, vyber **1** a zadej svou místní adresu. Enter zachová hru bez botů. Můžeš také přidat 1–6 botů a zvolit obtížnost. Počítej s nejvýše osmi místy včetně botů a používej všude verzi 0.7 F. Otevře se hra. Ostatním sděl adresu a vygenerovaný dvanáctimístný kód. Okno s kódem pak můžeš zavřít klávesou Enter.
+2. Na prvním PC spusť **LAN.cmd**, vyber **1** a zadej svou místní adresu. Enter zachová hru bez botů. Můžeš také přidat 1–6 botů a zvolit obtížnost. Počítej s nejvýše osmi místy včetně botů a používej všude verzi 0.7 G. Otevře se hra. Ostatním sděl adresu a vygenerovaný dvanáctimístný kód. Okno s kódem pak můžeš zavřít klávesou Enter.
 3. Na každém dalším PC spusť **LAN.cmd**, vyber **2**, zadej vlastní adresu, adresu prvního PC a kód. Všichni hrajete myší a klávesnicí. Pro návrat zopakuj tento krok, dokud hostitel hraje.
 4. Přenos používá UDP 28742. Kód omezuje náhodné připojení, přenos je nešifrovaný. Používej výhradně v důvěryhodné síti s již povoleným provozem. Spouštěč nemění firewall ani směrovač. Při blokovaném spojení zůstává dostupná místní dvojice. Dvě fyzická zařízení zatím nebyla ověřena.
 

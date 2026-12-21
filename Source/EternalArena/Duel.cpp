@@ -98,6 +98,7 @@ FDuel::FDuel(ARunner& In,const FSession* Options) : R(In)
     LoadSites();
     R.TrailsOn=false;
     R.Plant->ShowTrails(false);
+    R.Plant->TrainingMarks(false);
 #if !UE_BUILD_SHIPPING
     FString SurveyPath;
     if (!Embedded && !Server && FParse::Param(Args,TEXT("unattended")) &&
@@ -526,7 +527,9 @@ void FDuel::Read(const FState& S)
         if (Fresh)
         {
             R.Look=P.Aim();
-            Hurt=Mark=Kick=Kill=0;
+            Hurt=Mark=Kick=Kill=Mechanism=Change=0;
+            Equipped=P.Weapon; LastMode=-1;
+            for (auto& V:Predicted) V=FImpulse{};
             R.Feedback=0;
             R.Message.Reset();
             ReceiptTime=0;
@@ -666,7 +669,7 @@ void FDuel::ClientFrame()
 
 void FDuel::Tick(float Dt)
 {
-    if(R.Listen && !Server){ SoundWalk(Dt); return; }
+    if(R.Listen && !Server){ if(R.ShowArsenal) ArsenalWalk(Dt); else SoundWalk(Dt); return; }
 #if !UE_BUILD_SHIPPING
     if (Survey) { Survey->Tick(*this); return; }
 #endif

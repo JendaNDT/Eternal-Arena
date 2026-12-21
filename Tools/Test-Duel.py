@@ -80,6 +80,9 @@ def run(args):
                    '-unattended', '-NoLiveCoding', '-nosplash', '-nop4', '-NoScreenMessages',
                    '-NoSound', '-FORCELOGFLUSH', '-NoMessaging', f'-abslog={folder / name}.log',
                    '-ExecCmds=t.MaxFPS ' + ('120' if server else '60')]
+        if args.audio and not server:
+            options.remove('-NoSound')
+            options+=['-SoundCheck','-ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1.0']
         if args.solo:
             if not server:
                 options += ['-DuelProbe','-DuelWalk']
@@ -278,6 +281,34 @@ def verify(logs, args):
         assert 'warning site=B1' in first and 'warning site=W2' in second
     for client in (first,second):
         assert all(0 < int(t) <= 60 for t in re.findall(r'warning site=\w+ left=(\d+)', client))
+    authoritative=[tuple(map(int,m)) for m in re.findall(
+        r'DUEL event stage=\d+ t=\d+ kind=(\d+) from=(\d+) to=(\d+) amount=(\d+)',server)]
+    for slot,client in enumerate((first,second)):
+        fx=[tuple(map(int,m)) for m in re.findall(
+            r'GEAR accepted id=(\d+) kind=(\d+) owner=(\d+) life=(\d+) seq=(\d+)',client)]
+        ids=[f[0] for f in fx]
+        assert ids and ids==sorted(set(ids)), 'repeated or unordered effect'
+        assert [(k,o) for _,k,o,_,_ in fx]==[(k,o) for k,o,_,_ in authoritative], 'effect stream mismatch'
+        modes={f[1] for f in fx}
+        assert {0,1,2,3,4,5,6,7,8,11,12,13,14,15,16,17}<=modes, modes
+        impulses=[tuple(map(int,m)) for m in re.findall(
+            r'GEAR impulse life=(\d+) seq=(\d+) mode=(\d+)',client)]
+        assert impulses and len(impulses)==len(set(impulses)), 'repeated local shot'
+        discharges=[(life,seq,kind) for _,kind,owner,life,seq in fx
+                    if owner==slot and kind in (0,1,2,3,4,11,12,13,14)]
+        assert set(discharges)<=set(impulses)
+        if args.audio:
+            voices=re.findall(r'SOUND event=(\d+) world=(\d)',client)
+            for mode,voice in ((0,7),(1,8),(2,9),(3,10),(4,2),(11,16),(12,17),(13,18),(14,19)):
+                assert voices.count((str(voice),'0'))==sum(v[-1]==mode for v in impulses)
+                assert voices.count((str(voice),'1'))==sum(k==mode and who!=slot for _,k,who,_,_ in fx)
+            assert voices.count(('11','0'))==sum(k==7 and owner==slot and victim!=slot for k,owner,victim,_ in authoritative)
+            assert voices.count(('12','0'))==sum(k==7 and victim==slot for k,_,victim,_ in authoritative)
+            assert voices.count(('41','1'))==sum(k==10 and amount==12 for k,_,_,amount in authoritative)
+            assert voices.count(('40','1'))==sum(k==5 for _,k,*_ in fx)
+            assert 'clipped=0' in client and 'SOUND checks=10 errors=0' in client
+        print('Presentation',slot,len(ids),'unique events,',len(impulses),'unique pulls,',
+              len(discharges),'confirmed, audio',args.audio)
     choices = [(int(w), int(a)) for w,a in re.findall(r'select step=\d+ wanted=(\d+) active=(\d+)', first)]
     assert choices == [(w,w) for w in [1,2,3,0,3,0,2,3,1,0,1]], choices
     print('ARSENAL PASS: 35 scenarios, 16 restores, zone crossing cm', cross)
@@ -294,6 +325,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('game', type=Path)
     parser.add_argument('--render', action='store_true')
+    parser.add_argument('--audio', action='store_true',help='Check the stereo game bus against accepted network effects')
     parser.add_argument('--split', action='store_true')
     capture = parser.add_mutually_exclusive_group()
     capture.add_argument('--no-shots', action='store_true',
@@ -305,4 +337,7 @@ if __name__ == '__main__':
     parser.add_argument('--impaired', action='store_true')
     if not __debug__:
         raise RuntimeError('Test assertions require Python without -O')
-    run(parser.parse_args())
+    options=parser.parse_args()
+    if options.audio and (not options.render or options.solo or options.normal):
+        parser.error('--audio requires --render and the full arsenal trial')
+    run(options)

@@ -23,7 +23,8 @@ bool OptionsEnabled()
 void ARunner::LoadOptions()
 {
     auto* Args=FCommandLine::Get();
-    Listen=FParse::Param(Args,TEXT("SoundWalk")) && !FParse::Param(Args,TEXT("DuelHost"))
+    ShowArsenal=FParse::Param(Args,TEXT("ArsenalWalk"));
+    Listen=(ShowArsenal || FParse::Param(Args,TEXT("SoundWalk"))) && !FParse::Param(Args,TEXT("DuelHost"))
         && !FParse::Param(Args,TEXT("DuelJoin")) && GetWorld()->WorldType==EWorldType::Game;
     FString Data;
     if(OptionsEnabled() && FFileHelper::LoadFileToString(Data,*OptionFile()))

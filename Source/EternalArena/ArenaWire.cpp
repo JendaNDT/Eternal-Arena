@@ -69,12 +69,13 @@ struct FCueRecord
     uint32 Id;
     FVec A,B;
     uint8 Kind,Owner,Victim,Amount;
+    uint32 Life,Input,TargetLife,At;
 };
 struct FEffects
 {
     FHeader H;
     uint32 Count;
-    FCueRecord List[56];
+    FCueRecord List[32];
 };
 static_assert(sizeof(FBoard)<=MaxBytes && sizeof(FWorld)<=MaxBytes && sizeof(FEffects)<=MaxBytes
     && sizeof(FInputPacket)<=MaxBytes && (ProjectilesMax+PerPage-1)/PerPage<=16);
@@ -91,6 +92,7 @@ bool Valid(const FPlayer& P)
 void FDuel::Reject(const FInputPacket& In,const FInternetAddr& Addr,bool Version)
 {
     Wire::FHeader H;
+    if (Version && In.Tag==0x45410701) H.Tag=In.Tag;
     H.Nonce=In.Nonce; H.Session=State.Session; H.Type=Wire::Full; H.Page=Version?1:0;
     int32 Size;
     Socket->SendTo(reinterpret_cast<const uint8*>(&H),sizeof(H),Size,Addr);
@@ -180,7 +182,7 @@ void FDuel::Encode(int I,bool Inspect)
     for (uint32 N=Peer.Event+1;N<=State.LastCue && E.Count<UE_ARRAY_COUNT(E.List);++N)
     {
         const auto& V=Events[(N-1)%UE_ARRAY_COUNT(Events)];
-        E.List[E.Count++]={V.Id,FVec::Pack(FVector(V.A)),FVec::Pack(FVector(V.B)),V.Kind,V.Owner,V.Victim,V.Amount};
+        E.List[E.Count++]={V.Id,FVec::Pack(FVector(V.A)),FVec::Pack(FVector(V.B)),V.Kind,V.Owner,V.Victim,V.Amount,V.Life,V.Input,V.TargetLife,V.At};
     }
     if (E.Count) Put(&E,offsetof(FEffects,List)+E.Count*sizeof(FCueRecord),Effects);
 }
@@ -194,13 +196,13 @@ void FDuel::Decode(const uint8* Data,int Size)
     if (H.Nonce!=Out.Nonce || !H.Session || H.Slot>=Seats || Refused) return;
     auto Incompatible=[this]()
     {
-        Status=TEXT("Jiná verze hry nebo pravidel. Použij stejnou sestavu 0.7 F.");
+        Status=TEXT("Jiná verze hry nebo pravidel. Použij stejnou sestavu 0.7 G.");
         Refused=true;
         UE_LOG(LogTemp,Display,TEXT("TIDE incompatible"));
     };
     if (H.Tag!=Protocol)
     {
-        if (H.Tag==0x45410601 && !Out.Ticket) Incompatible();
+        if ((H.Tag==0x45410601 || H.Tag==0x45410701) && !Out.Ticket) Incompatible();
         return;
     }
     if (Embedded && ConnectedSession && H.Session!=ConnectedSession)
@@ -332,10 +334,10 @@ void FDuel::Decode(const uint8* Data,int Size)
         {
             auto& V=E.List[J];
             if (V.Id<=Seen) continue;
-            if (V.Id!=Seen+1 || V.Kind>Collect || V.Owner>=Capacity || V.Victim>=Capacity) return;
+            if (V.Id!=Seen+1 || V.Kind>Petal || V.At>H.Tick || V.Owner>=Capacity || V.Victim>=Capacity) return;
             Out.Event=Seen=V.Id;
-            if (H.Tick+24>=LastRoster && !State.Frozen())
-                Present({FVector3f(V.A.Unpack()),FVector3f(V.B.Unpack()),V.Id,V.Kind,V.Owner,V.Victim,V.Amount});
+            if (V.At+24>=FMath::Max(H.Tick,LastRoster) && !State.Frozen())
+                Present({FVector3f(V.A.Unpack()),FVector3f(V.B.Unpack()),V.Id,V.Kind,V.Owner,V.Victim,V.Amount,V.Life,V.Input,V.TargetLife,V.At});
         }
     }
 }

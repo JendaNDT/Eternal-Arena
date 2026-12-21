@@ -1,4 +1,12 @@
-ETERNAL ARENA   /   PŘÍLIV 0.7 F
+ETERNAL ARENA   /   PŘÍLIV 0.7 G
+
+Zbrane.cmd    •  35 s v enginu, Esc pro předčasné ukončení.
+0–16 s   Spona, Píst, Hřeben a Vřeteno. Vždy nejprve A, pak B.
+16–21 s  Odraz Pístem a souboj pod vodou.
+21–35 s  Stojany, odběr B1, střih na poslední sekundu, obnova a ponor.
+V zápase volí zbraně 1–4, kolečko nebo Q. Levé tlačítko drž, pravé stiskni.
+Začínáš se Sponou. W1 a W2 nesou Píst, W3 na mostě Vřeteno, W4 a W5 Hřeben.
+Všechny počítače v LAN musí mít G. Prohlídky běží místně, bez připojení.
 Windows  •  Týmový souboj a každý proti všem pro 2–8 hráčů
 
 Poslech.cmd předvede zvuk v aréně během 35 sekund. Nech okno hry
@@ -112,7 +120,7 @@ Hra po LAN přes volitelný spouštěč
 Na každém PC potřebuješ stejnou celou složku Windows. Spusť LAN.cmd.
 První hráč vybere 1 a zadá místní IPv4. Enter ponechá hru bez botů.
 Může také přidat 1–6 botů a zvolit jejich úroveň. Ostatním sdělí
-adresu a kód. Používejte stejnou verzi 0.7 F, dohromady nejvýš 8 hráčů.
+adresu a kód. Používejte stejnou verzi 0.7 G, dohromady nejvýš 8 hráčů.
 Každý další vybere 2 a zadá vlastní IPv4, IPv4 hostitele a dvanáctimístný kód.
 Používej jen důvěryhodnou privátní síť se shodnými prvními třemi čísly
 adres a už povoleným UDP 28742. Přenos je nešifrovaný. Spouštěče

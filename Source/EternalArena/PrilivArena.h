@@ -35,6 +35,9 @@ public:
     class UProceduralMeshComponent* Mesh(class FPrilivMesh& Geometry, bool Glow);
     virtual void Tick(float Dt) override;
     void ShowTrails(bool Show);
+    void TrainingMarks(bool Show);
+    UPROPERTY(Transient) TObjectPtr<class UProceduralMeshComponent> TrainingBases;
+    UPROPERTY(Transient) TObjectPtr<class UProceduralMeshComponent> TrainingLights;
 private:
     UPROPERTY(Transient) TArray<TObjectPtr<class UProceduralMeshComponent>> Rotors;
     UPROPERTY(Transient) TObjectPtr<class UProceduralMeshComponent> Trails;

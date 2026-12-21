@@ -141,7 +141,7 @@ void ARunner::LaunchNow(bool Boost)
     Grounded=false;
     LaunchPoint=Pos; Apex=AirStartZ=Pos.Z;
     Queue=Edge=-100; ++Hops;
-    Tone(Boost?2:1);
+    if (!Boost || !Duel) Tone(Boost?2:1);
 }
 
 void ARunner::Touch(double Impact)

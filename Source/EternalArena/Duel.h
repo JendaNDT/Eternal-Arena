@@ -3,6 +3,7 @@
 #include "SoundEdges.h"
 #include "TideCycle.h"
 
+class FPrilivMesh;
 class ARunner;
 class FSocket;
 class FInternetAddr;
@@ -11,7 +12,7 @@ class UProceduralMeshComponent;
 // Win64 local duel protocol. Both ends must use the same build. All distances in cm.
 namespace Tide
 {
-constexpr uint32 Protocol=0x45410701;
+constexpr uint32 Protocol=0x45410707;
 struct FBotTeam;
 constexpr int Capacity=16, Seats=8, ProjectilesMax=128, MaxBytes=1200;
 enum EPhase : uint8 { Warmup, Countdown, Locked, Play, Extra, Paused, Resuming, Results };
@@ -41,7 +42,7 @@ constexpr double StepTime=1./60;
 constexpr int Delay=4;
 enum EButton : uint8 { Hop=1, Held=2, Trigger=4, Alternate=8 };
 enum ECue : uint8 { Beam, Disc, Rocket, Pressure, Boost, Bounce, Burst, Hit, Down, Leap, Fizzle,
-    Fan, Shard, Needle, Dart, Anchor, Collect };
+    Fan, Shard, Needle, Dart, Anchor, Collect, Petal };
 constexpr int Sites=16;
 constexpr int Limit[]={0,16,20,10};
 constexpr int Initial[]={0,8,10,5};
@@ -56,7 +57,8 @@ struct FSite
     FString Id;
     FVector Pos=FVector::ZeroVector;
     int Type=0, Respawn=0;
-    uint32 Warned=0;
+    uint32 Warned=0, DryAt=0, Round=0;
+    bool Covered=false;
 };
 struct FTrap
 {
@@ -102,6 +104,7 @@ struct FCue
     FVector3f A=FVector3f::ZeroVector, B=FVector3f::ZeroVector;
     uint32 Id=0;
     uint8 Kind=0, Owner=0, Victim=0, Amount=0;
+    uint32 Life=0, Input=0, TargetLife=0, At=0;
 };
 struct FBolt
 {
@@ -136,6 +139,7 @@ struct FPeerModel
     uint8 Side=0;
     UProceduralMeshComponent* Badge=nullptr;
     void Clear();
+    int Mode=-1;
     double Walk=0, Kick=0, Hit=0;
 };
 struct FPeer
@@ -152,6 +156,7 @@ struct FFlash
 {
     FCue Cue;
     double Time=0;
+    bool Attached=false;
 };
 }
 
@@ -182,6 +187,17 @@ public:
     void Footfalls(double Dt);
     void DrawSpray(class FPrilivMesh& G);
     void SoundWalk(double Dt);
+    void ArsenalWalk(double Dt);
+    int ExhibitStep=-1;
+    struct FImpulse { uint32 Life=0, Seq=0; int Mode=-1; };
+    FImpulse Predicted[64];
+    void Discharge(uint32 Id,uint32 Seq,int Mode);
+    int LastMode=-1, Equipped=-1;
+    double Mechanism=0, Change=0;
+    FVector Muzzle(int Slot,int Mode,int Lane=0) const;
+    void ToolsView(double Dt,FVector Eye,double Bob);
+    void DrawSignals(FPrilivMesh& G);
+    UProceduralMeshComponent* Slide[4]={};
     struct FContact
     {
         FVector Foot=FVector::ZeroVector;

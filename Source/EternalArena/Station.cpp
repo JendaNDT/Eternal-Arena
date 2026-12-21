@@ -31,6 +31,12 @@ void APrilivArena::ShowTrails(bool Show)
     if(Trails) Trails->SetVisibility(Show);
 }
 
+void APrilivArena::TrainingMarks(bool Show)
+{
+    if(TrainingBases) TrainingBases->SetVisibility(Show);
+    if(TrainingLights) TrainingLights->SetVisibility(Show);
+}
+
 void APrilivArena::Dress()
 {
     Current=!FParse::Param(FCommandLine::Get(),TEXT("ClassicLook"));
@@ -257,6 +263,14 @@ void APrilivArena::MarkRoutes()
         L.Ring(B+AxisZ*.6,AxisX,AxisY,84,5,Color,36,.88);
         L.Ring(B+AxisZ*.7,AxisX,AxisY,60,2,Color);
         for (int J:{-1,1}) L.Plate(B+AxisZ+AxisY*(J*14),AxisX*19,AxisY*6,Color);
+    }
+    // Menu-hosted matches share the world with practice. Keep the static
+    // training emblems out of the replicated pickup layer.
+    if(G.Points.Num())
+    {
+        TrainingBases=Mesh(G,false);
+        TrainingLights=Mesh(L,true);
+        G=FPrilivMesh{}; L=FPrilivMesh{};
     }
     for(auto B:{P(56.5,28,4.02),P(8,15.5,4.02)})
     {

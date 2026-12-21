@@ -63,6 +63,7 @@ void FHarbor::ChoosePage(EPage To)
         R.Select(0);
         R.TrailsOn=false;
         R.Plant->ShowTrails(false);
+        R.Plant->TrainingMarks(false);
         R.Pos=FVector(-4410,3830,1090);
         R.SetActorLocation(R.Pos);
         R.Look=FRotator(-14,-36,0);
@@ -199,7 +200,7 @@ void FHarbor::Choose(int Row,int Value)
         case Start: Begin(); break;
         case Map: Details=!Details; break;
         case Training:
-            R.TrailsOn=true; R.Plant->ShowTrails(true);
+            R.TrailsOn=true; R.Plant->ShowTrails(true); R.Plant->TrainingMarks(true);
             R.Select(0); ChoosePage(EPage::Game); break;
         case Back: ChoosePage(EPage::Game); break;
         case Home: ChoosePage(EPage::Home); break;
