@@ -97,30 +97,33 @@ void FDuel::Simulate(int I,FPlayer& P,const FIntent& C)
 {
     if (!P.Alive()) return;
     P.Yaw=C.Yaw; P.Pitch=C.Pitch;
-    if (C.Weapon!=P.Weapon)
+    if (C.Weapon!=P.Weapon && P.Has(C.Weapon))
     {
         P.Weapon=C.Weapon;
         if (!Silent) R.Feedback=0;
         P.Next=FMath::Max(P.Clock+.30,P.Next);
     }
     const bool B=(C.Keys&Alternate)!=0;
-    const int Mode=P.Weapon?(B?Pressure:Rocket):(B?Disc:Beam);
+    static constexpr int ModeIds[][2]={{Beam,Disc},{Rocket,Pressure},{Fan,Shard},{Needle,Dart}};
+    static constexpr double Intervals[][2]={{.12,.65},{.82,.95},{.75,1.05},{1.10,1.35}};
+    const int Mode=ModeIds[P.Weapon][B];
+    const int Price=P.Weapon?(B?2:1):0;
     bool Boosting=false;
     if ((B || (C.Keys&Trigger)) && P.Clock+1.e-7>=P.Next)
     {
         Boosting=Mode==Pressure && P.Ground && -P.Pitch>=R.T.MinDown;
-        if ((!P.Weapon || P.Ammo>=(B?2:1)) && (!Boosting || P.HP>R.T.Cost))
+        if (P.Count(P.Weapon)>=Price && (!Boosting || P.HP>R.T.Cost))
         {
             P.Shield=0;
             if (!Boosting)
             {
-                if (P.Weapon) P.Ammo-=B?2:1;
+                if (P.Weapon) P.Stock(P.Weapon)-=Price;
                 // Preserve the fractional remainder for continuous automatic fire.
                 double At=P.Clock;
                 if (Mode==Beam && P.Next>0 && At-P.Next<StepTime) At=P.Next;
-                P.Next=At+(Mode==Beam?.12:Mode==Disc?.65:Mode==Rocket?.82:.95);
+                P.Next=At+Intervals[P.Weapon][B];
                 if (Server) Shoot(I,Mode);
-                else if (!Silent) R.Tone(7+Mode);
+                else if (!Silent) R.Tone(Mode>=Fan?16+Mode-Fan:7+Mode);
             }
             else if (Server) Cue(Boost,I,P.Pos,P.Pos-FVector(0,0,94));
             if (!Silent) Kick=1;
@@ -130,7 +133,7 @@ void FDuel::Simulate(int I,FPlayer& P,const FIntent& C)
             Boosting=false;
             if (!Silent && (B || R.Feedback<=0))
             {
-                R.Message=P.Ammo<(B?2:1)?TEXT("Chybí nálože   /   1   Spona"):TEXT("Málo zdraví na odraz");
+                R.Message=P.Count(P.Weapon)<Price?TEXT("Chybí munice   /   1   Spona"):TEXT("Málo zdraví na odraz");
                 R.Feedback=.8; R.Tone(5);
             }
         }
@@ -162,11 +165,16 @@ bool FDuel::Damage(int I,int Victim,int Amount,FVector From)
 {
     auto& P=State.P[Victim];
     if (!P.Alive() || P.Safe() || Amount<=0) return false;
-    P.HP=FMath::Max(0,P.HP-Amount);
+    const int Absorbed=FMath::Min(P.Armor,Amount/2);
+    P.Armor-=Absorbed;
+    P.HP=FMath::Max(0,P.HP-Amount+Absorbed);
+    if (Lab && Absorbed)
+        UE_LOG(LogTemp,Display,TEXT("DUEL absorbed stage=%d raw=%d plate=%d hp=%d armor=%d"),State.Stage,Amount,Absorbed,P.HP,P.Armor);
     Cue(Hit,I,From,P.Pos,Victim,Amount);
     if (!P.HP)
     {
         P.Return=2; P.Speed=FVector::ZeroVector; Death[Victim]=P.Pos;
+        P.Owned=1; P.Ammo=P.Comb=P.Spindle=P.Armor=P.Weapon=0;
         Peers[Victim].Queue.Reset();
         State.P[I].Score+=Victim==I?-1:1;
         Cue(Down,I,From,P.Pos,Victim);
@@ -179,25 +187,37 @@ void FDuel::Shoot(int I,int Kind)
     auto& P=State.P[I]; auto& Target=State.P[1-I];
     FVector A=P.Pos+FVector(0,0,R.T.Eye), Unit=P.Aim().Vector();
     FVector Muzzle=A+Unit*55+P.Aim().RotateVector(FVector(0,13,-12));
-    if (Kind==Beam)
+    if (Kind==Beam || Kind==Fan || Kind==Needle)
     {
         // Only rewind the other capsule. Never trust a client-provided timestamp or target.
         // The displayed snapshot has travelled to the player AND the intent has travelled back.
         // Include display interpolation and bound the whole history search to 250 ms.
         int Frames=Delay+FMath::Clamp(FMath::RoundToInt(State.Ping[I]*.06)+Peers[I].Queue.Num(),0,11);
         const auto& Past=History.Num()>=Frames?History[History.Num()-Frames].P[1-I]:Target;
-        double Distance=4800;
-        FHitResult Cover;
-        if (Wall(A,A+Unit*Distance,0,&Cover)) Distance=Cover.Distance;
-        double D=Entry(A,Unit,Past.Pos,0,R.T);
-        if (Past.Alive() && Past.Life==Target.Life && D<Distance)
+        const int Rays=Kind==Fan?9:1;
+        const double Reach=Kind==Fan?2400:Kind==Needle?8000:4800;
+        int DamageSum=0;
+        FVector Endpoint=A+Unit*Reach;
+        for (int Ray=0;Ray<Rays;++Ray)
         {
-            Distance=D;
-            if (!Past.Safe()) Damage(I,1-I,14,A);
+            double Angle=(Ray-1)*UE_PI*.25;
+            FVector Dir=Unit;
+            if (Ray) Dir=P.Aim().RotateVector(FVector(1,.08748866353*cos(Angle),.08748866353*sin(Angle)).GetSafeNormal());
+            FHitResult Cover;
+            double Distance=Wall(A,A+Dir*Reach,0,&Cover)?Cover.Distance:Reach;
+            const double D=Entry(A,Dir,Past.Pos,0,R.T);
+            if (Past.Alive() && Past.Life==Target.Life && D<Distance)
+            {
+                Distance=D;
+                if (!Past.Safe()) DamageSum+=Kind==Fan?11:Kind==Needle?70:14;
+            }
+            if (!Ray) Endpoint=A+Dir*Distance;
         }
-        Cue(Beam,I,Muzzle,A+Unit*Distance);
-        if (Lab) UE_LOG(LogTemp,Display,TEXT("DUEL rewind frames=%d ping=%.1f live_hit=%d past_hit=%d"),
-            Frames,State.Ping[I],Entry(A,Unit,Target.Pos,0,R.T)<4800,D<4800);
+        // One armor calculation for the entire fan, including the center ray.
+        if (DamageSum) Damage(I,1-I,DamageSum,A);
+        Cue(Kind,I,Muzzle,Endpoint);
+        if (Lab) UE_LOG(LogTemp,Display,TEXT("DUEL rewind frames=%d ping=%.1f live_hit=%d past_hit=%d rays=%d"),
+            Frames,State.Ping[I],Entry(A,Unit,Target.Pos,0,R.T)<Reach,DamageSum>0,Rays);
     }
     else if (Kind==Pressure)
     {
@@ -213,12 +233,21 @@ void FDuel::Shoot(int I,int Kind)
     }
     else
     {
-        for (auto& B:State.Bolts) if (!B.Id)
+        const int Speed=Kind==Disc?2500:Kind==Shard?1600:Kind==Dart?4000:3200;
+        const int Ticks=Kind==Disc?96:Kind==Shard?72:Kind==Dart?60:120;
+        const int Spread=Kind==Shard?1:0;
+        for (int J=-Spread;J<=Spread;++J)
         {
-            B={FVector3f(A),FVector3f(Unit*(Kind==Disc?2500:3200)),++Serial,uint8(I),uint8(Kind),0,uint8(Kind==Disc?96:120)};
-            Cue(Kind,I,Muzzle,A+Unit*80);
-            break;
+            const FVector Velocity=P.Aim().RotateVector(FRotator(0,J*8,0).Vector())*Speed;
+            for (auto& B:State.Bolts) if (!B.Id)
+            {
+                B={FVector3f(A),FVector3f(Velocity),++Serial,uint8(I),uint8(Kind),0,uint8(Ticks)};
+                if (Lab) UE_LOG(LogTemp,Display,TEXT("DUEL bolt stage=%d kind=%d offset=%d speed=%.0f ticks=%d"),
+                    State.Stage,Kind,J*8,Velocity.Size(),Ticks);
+                break;
+            }
         }
+        Cue(Kind,I,Muzzle,A+Unit*80);
     }
 }
 
@@ -250,7 +279,27 @@ void FDuel::Projectiles()
                 continue;
             }
             B.Id=0;
-            if (B.Kind==Disc)
+            if (B.Kind==Dart)
+            {
+                if (Direct)
+                {
+                    Damage(I,1-I,40,A);
+                    Cue(Fizzle,I,Point,A);
+                }
+                else
+                {
+                    auto& Trap=State.Traps[I];
+                    if (Lab) UE_LOG(LogTemp,Display,TEXT("DUEL anchor stage=%d frame=%u replacing=%d"),State.Stage,State.Frame,Trap.Until>State.Frame);
+                    Trap={FVector3f(Point),State.Frame+84,0};
+                    Cue(Anchor,I,Point,A);
+                }
+            }
+            else if (B.Kind==Shard)
+            {
+                if (Direct) Damage(I,1-I,35,A);
+                Cue(Fizzle,I,Point,A);
+            }
+            else if (B.Kind==Disc)
             {
                 if (Direct) Damage(I,1-I,38,A);
                 Cue(Fizzle,I,Point,A);
@@ -271,6 +320,10 @@ void FDuel::Projectiles()
             }
             break;
         }
-        if (--B.Ticks==0) B.Id=0;
+        if (--B.Ticks==0 && B.Id)
+        {
+            if (Lab) UE_LOG(LogTemp,Display,TEXT("DUEL bolt-expired stage=%d kind=%d"),State.Stage,B.Kind);
+            B.Id=0;
+        }
     }
 }

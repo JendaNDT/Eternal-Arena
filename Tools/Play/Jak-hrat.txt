@@ -1,22 +1,33 @@
-ETERNAL ARENA   /   PŘÍLIV 0.2
+ETERNAL ARENA   /   PŘÍLIV 0.3
 Windows  •  dva hráči nebo samostatný trénink
 
 Souboj.cmd     Dvě okna na tomto PC. Klikni do levého pro klávesnici
                a myš. V pravém lze současně hrát ovladačem XInput.
                Bez ovladače přepínej okna přes Alt + Tab.
-Host.cmd       Spustí místní server a jedno okno.
+Host.cmd       Hraj sám se všemi stojany na mapě. Začínáš se Sponou.
 Pripojit.cmd   Připojí dalšího hráče na stejném PC.
 LAN.cmd        Dvě PC v důvěryhodné domácí síti. Postup je dole.
 EternalArena.exe    Samostatný trénink s devíti starty.
 
 Souboj
 WASD a myš     Pohyb a pohled. Mezerník podrž pro navazující skoky.
-1 / 2          Spona / Píst. Funguje i česká řada bez Shiftu a NumPad
-               s Num Lock. Střídej zbraně také Q nebo kolečkem.
-Levé tlačítko  Spona střílí automaticky. Píst vystřelí výbušnou střelu.
-Pravé tlačítko Kotouč Spony se jednou odrazí od zdi. Píst odhodí soupeře.
-               Na zemi s pohledem alespoň 55° dolů odrazí tebe.
-               Odraz stojí 8 zdraví a dvě nálože. Zkus pruh u W1.
+1–4            Vybírej po sebrání. Česká řada bez Shiftu, NumPad
+               s Num Lock, Q nebo kolečko. Levé tlačítko můžeš držet,
+               pravé stiskni vždy znovu.
+
+Zbraň          Levé / pravé tlačítko                       Kde ji vzít
+1 Spona        Automat / kotouč s jedním odrazem           Od začátku
+2 Píst         Exploze / vlna nebo vlastní odraz           W1, W2
+3 Hřeben       Vějíř devíti paprsků / tři střely           W4, W5
+4 Vřeteno      Paprsek / šipka se zónou na povrchu         W3
+
+Na pruhu u W1 namiř Píst k zemi aspoň 55° dolů a stiskni pravé tlačítko.
+Za 8 zdraví a 2 nálože se dostaneš na ochoz k Vřetenu. Nahoru vedou
+i dvě rampy. Zelený Hřeben leží dole u turbíny a na jihozápadě okruhu.
+Brnění pohltí až polovinu zásahu. H doplní až 25 zdraví, M munici do
+všech nesených zbraní. Když je stojan prázdný, sleduj světlo a tón
+v poslední sekundě před obnovou.
+
 Tab / L        Síťové měření / značky okruhů
 H nebo F1      Nápověda
 Esc            Zavřít nápovědu nebo ukončit hru
@@ -24,8 +35,8 @@ Ovladač        Páčky pro pohyb a pohled, A skok, Y zbraň, RT / LT palba,
                Start pro nápovědu
 
 Najděte se u velké turbíny. Červený oblouk ukazuje směr zásahu.
-Po smrti se vrátíš za 2 s se 100 zdraví a 8 náložemi. Krátkou ochranu
-ukončí i vlastní výstřel nebo přesun o více než 3 m.
+Po smrti se vrátíš za 2 s se 100 zdraví, bez brnění, jen se Sponou.
+Krátkou ochranu ukončí sebrání, výstřel nebo přesun o více než 3 m.
 Po zavření obou oken počkej před dalším spuštěním asi 6 sekund.
 
 Trénink

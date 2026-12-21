@@ -9,11 +9,33 @@ class UProceduralMeshComponent;
 // Win64 local duel protocol. Both ends must use the same build. All distances in cm.
 namespace Tide
 {
-constexpr uint32 Protocol=0x45410206;
+constexpr uint32 Protocol=0x45410301;
 constexpr double StepTime=1./60;
 constexpr int Delay=4;
 enum EButton : uint8 { Hop=1, Held=2, Trigger=4, Alternate=8 };
-enum ECue : uint8 { Beam, Disc, Rocket, Pressure, Boost, Bounce, Burst, Hit, Down, Leap, Fizzle };
+enum ECue : uint8 { Beam, Disc, Rocket, Pressure, Boost, Bounce, Burst, Hit, Down, Leap, Fizzle,
+    Fan, Shard, Needle, Dart, Anchor, Collect };
+constexpr int Sites=16;
+constexpr int Limit[]={0,16,20,10};
+constexpr int Initial[]={0,8,10,5};
+constexpr int Refill[]={0,4,5,2};
+inline const TCHAR* NameOf(int I)
+{
+    static const TCHAR* Names[]={TEXT("Spona"),TEXT("Píst"),TEXT("Hřeben"),TEXT("Vřeteno")};
+    return Names[I];
+}
+struct FSite
+{
+    FString Id;
+    FVector Pos=FVector::ZeroVector;
+    int Type=0, Respawn=0;
+    uint32 Warned=0;
+};
+struct FTrap
+{
+    FVector3f Pos=FVector3f::ZeroVector;
+    uint32 Until=0, Spent=0;
+};
 struct FIntent
 {
     uint32 Seq=0, Life=0;
@@ -32,7 +54,12 @@ struct FPlayer
     FVector Pos=FVector::ZeroVector, Speed=FVector::ZeroVector, Normal=FVector::UpVector, Spawn=FVector::ZeroVector;
     double Clock=0, Edge=-100, Queue=-100, Locked=0, Next=0, Stride=0, Shield=.9, Return=0;
     float Yaw=0, Pitch=0;
-    int32 HP=100, Ammo=8, Score=0;
+    int32 HP=100, Ammo=0, Score=0, Armor=0, Comb=0, Spindle=0;
+    uint32 SupplySeq=0;
+    uint8 LastSite=0, Owned=1, Spare[2]={};
+    bool Has(int W) const { return W>=0 && W<4 && (Owned&(1<<W)); }
+    int32& Stock(int W) { return W==2?Comb:W==3?Spindle:Ammo; }
+    int32 Count(int W) const { return W==2?Comb:W==3?Spindle:W==1?Ammo:0; }
     uint32 Life=0, Ack=0;
     uint8 Ground=1, Weapon=0, Active=0, Pad=0;
     bool Alive() const { return Active && HP>0; }
@@ -57,7 +84,10 @@ struct FState
     int32 Stage=0, Age=0;
     float Ping[2]={};
     FPlayer P[2];
-    FBolt Bolts[8];
+    FBolt Bolts[12];
+    FTrap Traps[2];
+    uint32 Ready[Sites]={};
+    uint16 Generation[Sites]={};
     FCue Cues[12];
 };
 static_assert(sizeof(FState)<1400 && std::is_trivially_copyable_v<FState>);
@@ -90,7 +120,10 @@ public:
     bool Server=false, Silent=false, Jump=false, Alt=false, Primary=false, Pad=false;
     int Weapon=0, Me=0, Points=0;
     double Kick=0, Mark=0, Hurt=0, Bearing=0, Correction=0, Kill=0;
-    FString Status;
+    FString Status, Receipt;
+    double ReceiptTime=0;
+    void Choose(int W);
+    void Cycle(int Dir);
 private:
     FSocket* Socket=nullptr;
     TSharedPtr<FInternetAddr> Host;
@@ -121,16 +154,28 @@ private:
     bool Wall(FVector A,FVector B,double Radius=0,FHitResult* Hit=nullptr) const;
     void Shoot(int I,int Kind);
     void Projectiles();
+    void Traps();
+    Tide::FSite Site[Tide::Sites];
+    void LoadSites();
+    void Supplies(const FVector Before[2]);
+    bool Give(FPlayer& P,int Kind);
+    void DrawSites(double Dt);
+    UProceduralMeshComponent *Goods[Tide::Sites]={}, *Beacon[Tide::Sites]={}, *Signal[Tide::Sites]={};
+    double Drift=0;
     bool Damage(int I,int Victim,int Amount,FVector From);
     void Cue(int Kind,int I,FVector A,FVector B,int Target=0,int Amount=0);
     void Present(const Tide::FCue& Event);
     void Visuals(double Dt);
-    UProceduralMeshComponent *Shell=nullptr,*Head=nullptr,*Hand=nullptr,*WeaponBody[2]={},
+    UProceduralMeshComponent *Shell=nullptr,*Head=nullptr,*Hand[4]={},*WeaponBody[4]={},
         *Field=nullptr,*FX=nullptr,*Leg[2]={};
     double Walk=0, EnemyKick=0, EnemyHit=0;
 #if !UE_BUILD_SHIPPING
     int Phase=0, Captured=0, ProbeAge=0, Rejected=0;
     double Highest=0, Furthest=0;
+    bool WalkTest=false;
+    int WalkStep=0;
+    TArray<FVector> Checkpoints;
+    void SingleClient(FIntent& C);
     void Scenario();
     void Script(FIntent& C);
     void Observe();

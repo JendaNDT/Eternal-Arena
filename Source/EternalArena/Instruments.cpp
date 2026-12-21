@@ -51,6 +51,15 @@ void Synthesize(USoundWaveProcedural* Wave,int Kind,double Height,double Gain)
         case 13: V=(.72*sin(A*(103-190*t))+Low*2.6)*exp(-8*t); break;
         case 14: V=.5*(sin(A*495)+sin(A*745))*exp(-10*t); break;
         case 15: V=.54*sin(A*(285-450*t))*exp(-6*t); break;
+        case 16: V=(3.3*Low+.8*sin(A*(132-170*t)))*exp(-17*t)+1.4*White*exp(-88*t); break;
+        case 17: V=(.5*sin(A*(364-415*t))+.42*sin(A*(438-550*t))+1.7*Low)*exp(-12*t); break;
+        case 18: V=.5*sin(A*(1450-2000*t))*exp(-14*t)+.64*sin(A*202)*exp(-28*t); break;
+        case 19: V=(.44*sin(A*(640+1780*t))+.7*Low)*exp(-10*t); break;
+        case 20: V=.47*sin(A*(523+682*t))*exp(-10*t)+.22*sin(A*1046)*exp(-15*t); break;
+        case 21: V=.32*(sin(A*659)+sin(A*988))*exp(-8*t); break;
+        case 22: V=(Low+.47*sin(A*274)+.24*sin(A*802))*exp(-14*t); break;
+        case 23: V=.23*(sin(A*1245)+sin(A*1661))*exp(-17*t); break;
+        case 24: V=.4*sin(A*(514-585*t))*exp(-7*t)+.35*sin(A*288)*exp(-11*t); break;
         default:
             V=(.13*sin(A*53)+.07*sin(A*109)+Slow*2.1+.08*Low)*(.85+.15*sin(A*.5));
         }
@@ -155,9 +164,9 @@ void AFlowHUD::DrawHUD()
         Text(TEXT("DUEL"),CX,46,16,Muted,.5);
         Text(Enemy.Active?FString::FromInt(Enemy.Score):TEXT("–"),CX+61,33,35,Coral,.5);
         Box(W-305,26,275,44,Panel);
-        Text(D.Pad?TEXT("A   skok       Y   zbraň       Start   pomoc"):TEXT("1 / 2   zbraň       H / F1   nápověda"),W-167,38,18,White,.5);
+        Text(D.Pad?TEXT("A skok   Y zbraň   Start pomoc"):TEXT("1–4  zbraň     H / F1  pomoc"),W-167,38,18,White,.5);
         if (!D.Status.IsEmpty()) Pill(D.Status,102,Orange,720);
-        else if (P.Safe()) Pill(TEXT("OCHRANA   /   palbou končí"),102,Aqua,322);
+        else if (P.Safe()) Pill(TEXT("OCHRANA   /   0,9 s"),102,Aqua,322);
         else if (D.Kill>0) Pill(TEXT("SOUPEŘ VYŘAZEN"),102,Orange,246);
         if (R->Detail)
         {
@@ -173,7 +182,15 @@ void AFlowHUD::DrawHUD()
             Pill(FString::Printf(TEXT("Návrat za %.1f s"),P.Return),CY+2,White,360);
             return;
         }
+        const Color Blue(.3f,.65f,1),Green(.24f,1,.48f),Purple(.85f,.51f,1);
+        const Color Tints[]={Aqua,Orange,Green,Purple};
+        const Color Accent=Tints[P.Weapon];
         Box(30,H-117,277,88,Panel);
+        Box(30,H-176,277,52,Panel);
+        Text(FString::FromInt(P.Armor),49,H-172,32,Blue);
+        Text(TEXT("BRNĚNÍ"),287,H-164,19,Muted,1);
+        Box(49,H-133,238,4,Color(.11f,.18f,.22f));
+        Box(49,H-133,238.f*P.Armor/75,4,Blue);
         Text(FString::FromInt(P.HP),49,H-113,48,P.HP>30?White:Coral);
         Text(P.Safe()?TEXT("OCHRANA"):TEXT("ZDRAVÍ"),287,H-93,19,P.Safe()?Aqua:Muted,1);
         Box(49,H-53,238,7,Color(.17f,.18f,.22f));
@@ -182,13 +199,24 @@ void AFlowHUD::DrawHUD()
         Box(CX-81,H-77,162,48,Panel);
         Text(FString::Printf(TEXT("%.1f m/s"),P.Speed.Size2D()*.01).Replace(TEXT("."),TEXT(",")),CX,H-67,24,White,.5);
         Box(W-346,H-117,316,88,Panel);
-        Text(P.Weapon?TEXT("02   PÍST"):TEXT("01   SPONA"),W-327,H-109,27,White);
-        Text(P.Weapon?FString::Printf(TEXT("%02d / 08"),P.Ammo):TEXT("BEZ LIMITU"),W-51,H-105,20,P.Weapon?Orange:Aqua,1);
-        const TCHAR* Modes=P.Weapon?(R->Ready()?TEXT("Výbuch    /    Odraz připraven"):TEXT("Výbuch    /    Tlaková vlna")):TEXT("Automat    /    Odrazný kotouč");
-        Text(Modes,W-327,H-76,18,Muted);
+        for (int Wpn=0;Wpn<4;++Wpn)
+        {
+            float Left=W-346+Wpn*80;
+            bool Have=P.Has(Wpn), Chosen=P.Weapon==Wpn;
+            Box(Left,H-158,76,34,Panel);
+            if (Chosen) Box(Left,H-127,76,3,Tints[Wpn]);
+            Text(FString::FromInt(Wpn+1),Left+11,H-153,19,Have?Tints[Wpn]:Muted);
+            Text(!Have?TEXT("–"):Wpn?FString::FromInt(P.Count(Wpn)):TEXT("∞"),Left+62,H-153,19,Have?White:Muted,1);
+        }
+        Text(FString(Tide::NameOf(P.Weapon)).ToUpper(),W-327,H-109,27,White);
+        Text(P.Weapon?FString::Printf(TEXT("%02d / %02d"),P.Count(P.Weapon),Tide::Limit[P.Weapon]):TEXT("BEZ LIMITU"),W-51,H-105,20,Accent,1);
+        const TCHAR* Modes[]={TEXT("Automat    /    Kotouč"),R->Ready()?TEXT("Výbuch    /    Odraz připraven"):TEXT("Výbuch    /    Tlaková vlna"),
+            TEXT("Vějíř    /    Trojstřel"),TEXT("Paprsek    /    Zóna")};
+        Text(Modes[P.Weapon],W-327,H-76,19,Muted);
         Box(W-327,H-49,276,4,Color(.11f,.18f,.22f));
-        Box(W-327,H-49,276*FMath::Clamp(1.-(P.Next-P.Clock)/.95,0.,1.),4,P.Weapon?Orange:Aqua);
-        if (R->Feedback>0) Pill(R->Message,H-141,Aqua);
+        Box(W-327,H-49,276*FMath::Clamp(1.-(P.Next-P.Clock)/1.35,0.,1.),4,Accent);
+        if (D.ReceiptTime>0) Pill(D.Receipt,H-141,Aqua);
+        else if (R->Feedback>0) Pill(R->Message,H-141,Aqua);
         for (int I:{-1,1})
         {
             for (float L:{4.f,2.f})
@@ -219,8 +247,8 @@ void AFlowHUD::DrawHUD()
         if (R->Help)
         {
             Box(0,0,W,H,Color(0,0,0,.4f));
-            float X=CX-353,Y=CY-253;
-            Box(X,Y,706,506,Color(.006f,.02f,.034f,.97f)); Box(X,Y,706,4,Aqua);
+            float X=CX-353,Y=CY-293;
+            Box(X,Y,706,586,Color(.006f,.02f,.034f,.97f)); Box(X,Y,706,4,Aqua);
             Text(TEXT("PŘÍLIV    /    SOUBOJ"),X+36,Y+27,30,Aqua);
             Text(TEXT("H   /   F1   zavřít"),X+667,Y+34,19,Muted,1);
             auto Row=[&](int J,const TCHAR* Key,const TCHAR* Hint)
@@ -230,13 +258,15 @@ void AFlowHUD::DrawHUD()
             };
             Row(0,TEXT("WASD   /   myš"),TEXT("Pohyb a pohled    •    + / − citlivost"));
             Row(1,TEXT("Mezerník"),TEXT("Skok, držením navazuješ další"));
-            Row(2,TEXT("1 / 2   •   Q   •   kolečko"),TEXT("Volba nebo střídání zbraní"));
-            Row(3,TEXT("Levé   /   pravé"),TEXT("Spona    •    automat / odrazný kotouč"));
-            Row(4,TEXT("Levé   /   pravé"),TEXT("Píst    •    výbuch / tlaková vlna"));
-            Row(5,TEXT("Píst   •   pravé dolů"),TEXT("Na zemi pod úhlem 55° a víc se odrazíš"));
-            Row(6,TEXT("Tab   /   L   /   Esc"),TEXT("Síťové údaje / trasy / konec"));
-            Row(7,TEXT("Ovladač   •   A / Y"),TEXT("Skok / zbraň    •    RT / LT střelba"));
-            Text(TEXT("Po smrti se vrátíš za 2 s. Ochrana končí palbou nebo po 3 m."),CX,Y+438,20,Aqua,.5);
+            Row(2,TEXT("1–4   •   Q   •   kolečko"),TEXT("Volba sebrané zbraně    •    levé / pravé"));
+            Row(3,TEXT("1   Spona"),TEXT("Automat / odrazný kotouč"));
+            Row(4,TEXT("2   Píst      W1 / W2"),TEXT("Výbuch / vlna nebo odraz při míření dolů"));
+            Row(5,TEXT("3   Hřeben      W4 / W5"),TEXT("Devět paprsků / tři střely"));
+            Row(6,TEXT("4   Vřeteno      W3"),TEXT("Přesný paprsek / šipka se zónou"));
+            Row(7,TEXT("Tab   /   L   /   Esc"),TEXT("Síťové údaje / trasy / konec"));
+            Row(8,TEXT("Ovladač   •   A / Y"),TEXT("Skok / zbraň    •    RT / LT střelba"));
+            Text(TEXT("Předměty seber průchodem. Pro odraz na zemi zamiř alespoň 55° dolů."),CX,Y+473,19,Aqua,.5);
+            Text(TEXT("Návrat za 2 s. Ochrana končí palbou, sběrem nebo po 3 m."),CX,Y+514,19,Muted,.5);
         }
         return;
     }

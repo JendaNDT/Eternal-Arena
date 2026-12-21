@@ -93,7 +93,7 @@ void ARunner::Shortcut(FKey Key)
     for (int32 I=0; I<UE_ARRAY_COUNT(Keys.Row); ++I)
         if (Key==Keys.Row[I] || Key==Keys.Pad[I]) {
             if (!Duel) Select(I);
-            else if (I<2) Duel->Weapon=I;
+            else if (I<4) Duel->Choose(I);
             return;
         }
     if (Key==EKeys::F1 || Key==EKeys::H) Help=!Help;

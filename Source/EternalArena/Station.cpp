@@ -232,6 +232,7 @@ void APrilivArena::Dress()
     }
 
     // Landing and training marks: broken concentric bands do not obstruct the player.
+    if (!FParse::Param(FCommandLine::Get(),TEXT("DuelJoin")) && !FParse::Param(FCommandLine::Get(),TEXT("DuelHost")))
     for(const auto& KV:At(Data,TEXT("markers"))->Values)
     {
         auto Mark=KV.Value->AsObject();

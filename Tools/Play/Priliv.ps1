@@ -20,7 +20,7 @@ function Read-PrivateIp([string]$Label) {
 }
 
 if ($Verify) {
-    if (!$dual) { throw 'Kontrola je určená výhradně pro místní dvojici.' }
+    if (!$dual -and $Mode -ne 'Host') { throw 'Kontrola vyžaduje místní souboj nebo Host.' }
     $udp = [System.Net.Sockets.UdpClient]::new([System.Net.IPEndPoint]::new([System.Net.IPAddress]::Loopback,0))
     $port = $udp.Client.LocalEndPoint.Port
     $udp.Dispose()
@@ -60,6 +60,7 @@ function Start-ArenaProcess([string]$Name,[string[]]$Flags) {
     if ($Verify) {
         $options += ('-abslog="' + (Join-Path $logs "$Name.log") + '"')
         if ($Name -ne 'server') { $options += '-DuelProbe' }
+        if ($Name -eq 'player') { $options += '-DuelWalk' }
     }
     $child = Start-Process -FilePath $game -WorkingDirectory $Windows -ArgumentList $options -PassThru -WindowStyle $style
     $children.Add($child)
@@ -90,8 +91,10 @@ try {
         foreach ($child in $children) {
             if (!$child.WaitForExit(60000) -or $child.ExitCode -ne 0) { throw "Proces selhal. Logy v $logs" }
         }
-        foreach ($name in 'left','right') {
-            if (!(Select-String -LiteralPath (Join-Path $logs "$name.log") -Pattern 'DUEL normal ammo=5 weapon=0')) {
+        $expected = if ($dual) { @{left='DUEL normal ammo=0 weapon=0'; right='DUEL normal ammo=0 weapon=0'} }
+                    else { @{player='DUEL solo done weapon=[1-3] stock=(2|5|7) ack=[1-9]'} }
+        foreach ($name in $expected.Keys) {
+            if (!(Select-String -LiteralPath (Join-Path $logs "$name.log") -Pattern $expected[$name])) {
                 throw "Chybí výsledek klienta $name v $logs"
             }
         }

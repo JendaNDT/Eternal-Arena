@@ -40,15 +40,20 @@ bool ValidState(const FState& S)
         if (!Vector(P.Pos) || !Vector(P.Speed) || !Vector(P.Spawn) || !Vector(P.Normal)
             || P.Normal.SizeSquared()>1.01 || (P.Ground && P.Normal.Z<.2)
             || !Bounded(P.Yaw,360) || !Bounded(P.Pitch,90) || !Bounded(S.Ping[I],5000)
-            || P.Ammo<0 || P.Ammo>8 || P.HP<0 || P.HP>100 || P.Ground>1 || P.Weapon>1 || P.Active>1)
+            || P.Ammo<0 || P.Ammo>16 || P.Comb<0 || P.Comb>20 || P.Spindle<0 || P.Spindle>10
+            || P.Armor<0 || P.Armor>75 || P.LastSite>=Sites || P.Owned>15 || !P.Has(0) || !P.Has(P.Weapon)
+            || (!P.Has(1) && P.Ammo) || (!P.Has(2) && P.Comb) || (!P.Has(3) && P.Spindle) || P.HP<0 || P.HP>100 || P.Ground>1 || P.Weapon>3 || P.Active>1)
             return false;
         for (auto Value:{P.Clock,P.Edge,P.Queue,P.Locked,P.Next,P.Stride,P.Shield,P.Return})
             if (!Bounded(Value,1.e7)) return false;
     }
     for (const auto& B:S.Bolts)
-        if (B.Id && (!Vector(B.Pos) || !Vector(B.Velocity) || B.Owner>1 || (B.Kind!=Disc && B.Kind!=Rocket))) return false;
+        if (B.Id && (!Vector(B.Pos) || !Vector(B.Velocity) || B.Owner>1 || (B.Kind!=Disc && B.Kind!=Rocket && B.Kind!=Shard && B.Kind!=Dart))) return false;
+    for (auto T:S.Ready) if (T>S.Frame+1800) return false;
+    for (const auto& Trap:S.Traps)
+        if (!Vector(Trap.Pos) || Trap.Until>S.Frame+84 || Trap.Spent>1) return false;
     for (const auto& E:S.Cues)
-        if (E.Id && (E.Id>S.LastCue || !Vector(E.A) || !Vector(E.B) || E.Owner>1 || E.Victim>1 || E.Kind>Fizzle)) return false;
+        if (E.Id && (E.Id>S.LastCue || !Vector(E.A) || !Vector(E.B) || E.Owner>1 || E.Victim>1 || E.Kind>Collect)) return false;
     return true;
 }
 
@@ -70,6 +75,7 @@ FDuel::FDuel(ARunner& In) : R(In)
 #if !UE_BUILD_SHIPPING
     Lab=FParse::Param(Args,TEXT("DuelLab")) && FParse::Param(Args,TEXT("unattended"));
     Probe=FParse::Param(Args,TEXT("DuelProbe")) && FParse::Param(Args,TEXT("unattended"));
+    WalkTest=Probe && !Lab && !Server && FParse::Param(Args,TEXT("DuelWalk"));
 #endif
     Start=Last=Heard=FPlatformTime::Seconds();
 #if !UE_BUILD_SHIPPING
@@ -89,6 +95,7 @@ FDuel::FDuel(ARunner& In) : R(In)
     }
 #endif
     for (double& U:Used) U=-100;
+    LoadSites();
     R.TrailsOn=false;
     R.Plant->ShowTrails(false);
     int Port=28742;
@@ -154,6 +161,7 @@ void FDuel::Disconnect(int I)
     Peers[I]=FPeer{};
     State.P[I]=FPlayer{};
     State.Ping[I]=0;
+    State.Traps[I]=FTrap{};
     for (auto& B:State.Bolts) if (B.Owner==I) B.Id=0;
     Heard=Last;
 }
@@ -172,7 +180,7 @@ void FDuel::Accept(const FInputPacket& In,const TSharedRef<FInternetAddr>& Addr)
         if (Free<0 || In.Ticket || In.Bye) return;
         I=Free;
 #if !UE_BUILD_SHIPPING
-        if (Lab && State.Stage==14 && I==1) State.Stage=15;
+        if (Lab && State.Stage==36 && I==1) State.Stage=37;
 #endif
         Peers[I].Addr=Addr;
         Peers[I].Nonce=In.Nonce;
@@ -209,7 +217,7 @@ void FDuel::Accept(const FInputPacket& In,const TSharedRef<FInternetAddr>& Addr)
         if (C.Seq<=P.Ack || C.Seq-P.Ack>240 || Peer.Queue.Num()>=24 ||
             !FMath::IsFinite(C.Yaw) || !FMath::IsFinite(C.Pitch) || FMath::Abs(C.Yaw)>360 ||
             C.Pitch< -90 || C.Pitch>89 || C.Forward< -1 || C.Forward>1 || C.Right< -1 || C.Right>1 ||
-            C.Weapon>1 || C.Keys>15) continue;
+            C.Weapon>3 || C.Keys>15) continue;
         int K=0;
         while (K<Peer.Queue.Num() && Peer.Queue[K].Seq<C.Seq) ++K;
         if (K==Peer.Queue.Num() || Peer.Queue[K].Seq!=C.Seq) Peer.Queue.Insert(C,K);
@@ -269,6 +277,7 @@ void FDuel::HostFrame()
 #if !UE_BUILD_SHIPPING
     if (Lab) Scenario();
 #endif
+    const FVector Before[]={State.P[0].Pos,State.P[1].Pos};
     for (int N=0;N<2;++N)
     {
         int I=(N+State.Frame)%2;
@@ -288,9 +297,11 @@ void FDuel::HostFrame()
             P.Ack=C.Seq;
         }
         Simulate(I,P,C);
-        if (P.Pos.Z<R.T.Kill) { P.Shield=0; Damage(I,I,P.HP,P.Pos); }
+        if (P.Pos.Z<R.T.Kill) { P.Shield=0; P.Armor=0; Damage(I,I,P.HP,P.Pos); }
     }
     Projectiles();
+    Traps();
+    Supplies(Before);
     History.Add(State);
     if (History.Num()>17) History.RemoveAt(0,1,EAllowShrinking::No);
     Send();
@@ -323,9 +334,27 @@ void FDuel::Read(const FState& S)
             Hurt=Mark=Kick=Kill=0;
             R.Feedback=0;
             R.Message.Reset();
+            ReceiptTime=0;
             Flashes.Reset();
             UE_LOG(LogTemp,Display,TEXT("DUEL life slot=%d id=%u hp=%d ammo=%d"),Me,P.Life,P.HP,P.Ammo);
         }
+    }
+    if (!Fresh && P.SupplySeq!=Local.SupplySeq && P.Alive())
+    {
+        const auto& Item=Site[P.LastSite];
+        FString Label;
+        if (Item.Type<=3)
+        {
+            Label=NameOf(Item.Type);
+            if (Local.Has(Item.Type)) Label+=FString::Printf(TEXT("    %d / %d"),P.Count(Item.Type),Limit[Item.Type]);
+            else Label=FString::Printf(TEXT("%d   %s"),Item.Type+1,*Label);
+        }
+        else if (Item.Type<=5) Label=FString::Printf(TEXT("Brnění    %d / 75"),P.Armor);
+        else if (Item.Type==6) Label=FString::Printf(TEXT("Zdraví    %d / 100"),P.HP);
+        else Label=TEXT("Munice doplněna");
+        Receipt=Item.Id+TEXT("    /    ")+Label;
+        ReceiptTime=1.35;
+        R.Tone(Item.Type==6?21:Item.Type>=4 && Item.Type<=5?22:20);
     }
     const FVector Before=Local.Pos;
     Local=P;
@@ -372,7 +401,8 @@ void FDuel::Controls(float Dt)
     double X,Y;
     PC->GetInputMouseDelta(X,Y);
     X*=R.Sensitivity; Y*=R.Sensitivity;
-    if (Press(EKeys::Q)||Press(EKeys::MouseScrollUp)||Press(EKeys::MouseScrollDown)) Weapon=1-Weapon;
+    if (Press(EKeys::Q)||Press(EKeys::MouseScrollDown)) Cycle(1);
+    else if (Press(EKeys::MouseScrollUp)) Cycle(-1);
     Buttons.Forward=HeldKey(EKeys::W)-HeldKey(EKeys::S);
     Buttons.Right=HeldKey(EKeys::D)-HeldKey(EKeys::A);
     Buttons.Keys=(HeldKey(EKeys::SpaceBar)?Held:0)|(HeldKey(EKeys::LeftMouseButton)?Trigger:0);
@@ -392,7 +422,7 @@ void FDuel::Controls(float Dt)
         Buttons.Keys=((Bits&XINPUT_GAMEPAD_A)?Held:0)|(G.bRightTrigger>80?Trigger:0);
         Jump|=(Edge&XINPUT_GAMEPAD_A)!=0;
         Alt|=(Edge&65536)!=0;
-        if (Edge&XINPUT_GAMEPAD_Y) Weapon=1-Weapon;
+        if (Edge&XINPUT_GAMEPAD_Y) Cycle(1);
         if (Edge&XINPUT_GAMEPAD_START) R.Help=!R.Help;
     }
 #endif
@@ -410,6 +440,7 @@ void FDuel::ClientFrame()
         C.Keys|=(Jump?Hop:0)|(Alt?Alternate:0)|(Primary?Trigger:0);
 #if !UE_BUILD_SHIPPING
         if (Lab) Script(C);
+        else if (WalkTest) SingleClient(C);
 #endif
         for (int K=0;K<3;++K) Out.Input[K]=Out.Input[K+1];
         Out.Input[3]=C;
@@ -451,6 +482,7 @@ void FDuel::Tick(float Dt)
     R.SetActorLocation(Local.Pos+Smooth);
     R.GetController()->SetControlRotation(R.Look);
     R.AudioFrame(Dt);
+    ReceiptTime-=Delta;
     Visuals(Delta);
 #if !UE_BUILD_SHIPPING
     if (Lab || Probe) Observe();

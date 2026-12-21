@@ -1,6 +1,8 @@
-# Eternal Arena • Příliv 0.2
+# Eternal Arena • Příliv 0.3
 
-Na pobřežní elektrárně se potkají dva hráči se stejnou výbavou. Sponou drž otevřenou chodbu, kotouč pošli od zdi za roh. Pístem vyžeň protivníka z krytu nebo se odraz na ochoz. Skóre se počítá průběžně. Pohyb, tři výšky mapy a devět tréninkových startů zůstávají z verze 0.1.
+Dva hráči, čtyři zbraně, osm způsobů střelby a 16 společných stanovišť. Odraz se Pístem na ochoz, vezmi Vřeteno a zajisti si rampu šipkou. Dole u turbíny tě může soupeř zaskočit vějířem Hřebenu. Skóre se počítá průběžně.
+
+**Chceš si všechny zbraně vyzkoušet sám?** Spusť **Host.cmd**. Hned můžeš sbírat a střílet. Nápovědu otevřeš přes **H**. Samotné **EternalArena.exe** spouští původní pohybový trénink.
 
 ## Hraní ve Windows
 
@@ -23,20 +25,29 @@ start "" EternalArena.exe -DuelJoin -windowed -ResX=960 -ResY=540 -WinX=970 -Win
 
 ## První souboj
 
-Dojděte oba k turbíně. Červená silueta se světlým hledím je soupeř. Postavte se proti sobě na rovné chodbě. Vyzkoušejte automat, přesun za kryt a odražený kotouč. Pak přepněte na Píst a zkuste odraz z pruhu u W1 k ochozu W3.
+Oba začínáte se **Sponou**, 100 zdraví a nulovým brněním. Červená silueta se světlým hledím je soupeř. Doběhni přes zářící stojan a novou zbraň vyber ručně. Stisk čísla chybějící zbraně napoví její polohu.
+
+| Volba | Kde ji vzít | Levé tlačítko | Pravé tlačítko |
+|---|---|---|---|
+| 1 · Spona | Od startu, bez omezení | Automat | Kotouč s jedním odrazem |
+| 2 · Píst | W1 na východě u pruhu, W2 na severozápadě | Výbušná střela | Vlna, na zemi při pohledu aspoň 55° dolů vlastní odraz |
+| 3 · Hřeben | W4 na jihozápadě, W5 v jímce severně od turbíny | Devět paprsků na krátko | Trojice pomalejších střel do šířky |
+| 4 · Vřeteno | W3 uprostřed ochozu, po rampě R3 nebo R4 | Přesný paprsek | Šipka, na povrchu vytvoří zónu na 1,4 s |
+
+**Trasa pro první sběr** začíná na W1. Vyber Píst, otoč se k ochozu, na světlém pruhu namiř dolů a stiskni pravé tlačítko. Na ochozu doběhni k W3. Sejdi po severní rampě a seskoč do jímky k zelenému W5 mezi severní stěnou a turbínou. Pro +50 brnění oběhni turbínu k B1 na její západní straně. Vyprázdněný stojan před návratem krátce blikne a ozve se.
 
 | Akce | Klávesnice a myš | Ovladač v pravém okně |
 |---|---|---|
 | Běh a pohled | WASD a myš | Levá a pravá páčka |
 | Skok nebo navazování | Mezerník krátce nebo držet | A |
-| Spona / Píst | 1 / 2 bez Shiftu i na české řadě, NumPad s Num Lock, Q nebo kolečko | Y střídá zbraně |
+| Výběr z vlastněných zbraní | 1–4 bez Shiftu i na české řadě, NumPad s Num Lock, Q nebo kolečko | Y střídá zbraně |
 | Primární režim | Levé, lze držet | RT |
 | Alternativní režim | Pravé, jednotlivý stisk | LT |
 | Nápověda | H nebo F1 | Start |
 | Síťové údaje / šipky / citlivost | Tab / L / numerické + a − | Použij klávesnici |
 | Zavřít nápovědu nebo skončit | Esc | Zavři okno |
 
-Každý život začíná se 100 zdraví, Sponou bez omezení a osmi náložemi Pístu. V souboji čísla 3 až 9 a R nevyvolají trénink. Zásah potvrzuje zvuk, křížek a číslo. Červený oblouk ukazuje směr příchozího poškození. Po smrti následuje nový život za dvě sekundy. Tyrkysová ochrana trvá nejvýše 0,9 s a skončí i výstřelem nebo vzdálením o více než 3 m od startu.
+Bedna M doplní všechny nesené zbraně. Brnění B pohltí polovinu poškození zaokrouhlenou dolů, dokud vystačí. Odraz Pístem stojí 8 zdraví a dvě nálože. Léčení H přidá až 25 zdraví. R ani čísla v souboji nepřemístí hráče. Zásah potvrzuje zvuk, křížek a číslo. Červený oblouk ukazuje směr příchozího poškození. Po smrti následuje nový život za dvě sekundy. Tyrkysová ochrana trvá nejvýše 0,9 s a skončí i výstřelem, sebráním předmětu nebo vzdálením o více než 3 m od startu.
 
 ### Dva počítače v domácí síti
 
@@ -94,7 +105,8 @@ Copy-Item -Path .\Tools\Play\* -Destination "$out\Windows"
 ## Podklady a ověření
 
 - [Jak se mapa skládá a jak ji aktualizovat](Docs/Import.md)
-- [Pravidla, architektura a testy souboje 0.2](Docs/Duel.md)
+- [Arzenál, mapa předmětů a testy verze 0.3](Docs/Arsenal.md)
+- [Původní síťová architektura a testy souboje 0.2](Docs/Duel.md)
 - [Výsledky původního tréninku 0.1](Docs/Tests.md)
 - [Geometrie, body a trasy](Design/Priliv.json) a [parametry pohybu](Design/Movement.json)
 - [Pohyb](Source/EternalArena/Practice.cpp), [klávesy](Source/EternalArena/PracticeKeys.cpp), [výtvarná vrstva](Source/EternalArena/Station.cpp), [HUD a zvuk](Source/EternalArena/Instruments.cpp)
@@ -103,4 +115,4 @@ Mapa už obsahuje data. Pro běžné hraní ani první sestavení není třeba P
 
 ### Rozsah verze
 
-Hra je určena pro dva živé hráče nebo individuální trénink. Značky budoucí výbavy zatím slouží k orientaci. Další zbraně, sbírání předmětů a časově omezený zápas FFA patří do dalších verzí.
+Hra je určena pro dva živé hráče nebo individuální trénink. Oba hráči potřebují stejnou verzi. Časově omezený zápas FFA, menu a boti jsou mimo rozsah 0.3.

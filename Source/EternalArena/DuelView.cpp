@@ -9,12 +9,13 @@ void FDuel::Present(const FCue& Event)
 {
     Flashes.Add({Event,Last});
     bool Mine=Event.Owner==Me;
-    if (Event.Kind<=Boost && !Mine)
+    if ((Event.Kind<=Boost || (Event.Kind>=Fan && Event.Kind<=Dart)) && !Mine)
     {
         EnemyKick=1;
-        R.Tone(Event.Kind==Boost?2:7+Event.Kind);
+        R.Tone(Event.Kind>=Fan?16+Event.Kind-Fan:Event.Kind==Boost?2:7+Event.Kind);
     }
     if (Event.Kind==Leap && !Mine) R.Tone(1);
+    if (Event.Kind==Anchor) R.Tone(24);
     if (Event.Kind==Bounce) R.Tone(14);
     if (Event.Kind==Burst) R.Tone(13);
     if (Event.Kind==Hit)
@@ -44,6 +45,7 @@ void FDuel::Visuals(double Dt)
     Flashes.RemoveAll([&](const FFlash& F){return Last-F.Time>.42;});
     if (IsRunningCommandlet() || !FApp::CanEverRender()) return;
     const C Red=RGB(0xff3926), Amber=RGB(0xff9538), White=RGB(0xf9fcff);
+    DrawSites(Dt);
     if (!Shell)
     {
         auto Part=[&](FPrilivMesh& G,bool Light=false){ return R.Plant->Mesh(G,Light); };
@@ -90,14 +92,28 @@ void FDuel::Visuals(double Dt)
         Arm.Box({59,0,0},{23,12,10},Hull);
         Arm.Box({68,0,0},{5,14,12},Amber);
         Arm.Box({35,0,9},{27,10,3},Chalk);
-        Shell=Part(Chest); Head=Part(Helm); Hand=Part(Arm); Field=Part(Shield,true);
-        for (int I=0;I<2;++I)
+        Shell=Part(Chest); Head=Part(Helm); Hand[0]=Part(Arm); Field=Part(Shield,true);
+        for (int I=0;I<4;++I)
         {
+            if (I)
+            {
+                FPrilivMesh HeldWeapon;
+                HeldWeapon.Arsenal(I);
+                Hand[I]=Part(HeldWeapon);
+                Hand[I]->SetWorldScale3D(V3(1.43));
+            }
             FPrilivMesh Gun;
             Gun.Bar({-12,7,-16},{4,3,-7},11,12,Hull);
             Gun.Box({4,3,-7},{12,10,11},Dark);
             Gun.Bar({-21,-11,-16},{16,-4,-7},10,12,Sea);
             Gun.Box({15,-4,-7},{10,10,9},Dark);
+            if (I>=2)
+            {
+                Gun.Arsenal(I);
+                WeaponBody[I]=Part(Gun);
+                WeaponBody[I]->SetCastShadow(false);
+                continue;
+            }
             Gun.Box({0,0,0},{29,13,13},Dark);
             Gun.Box({-11,0,1},{8,14,12},Hull);
             Gun.Box({-15.2,0,1},{1,10,6},Dark);
@@ -140,8 +156,9 @@ void FDuel::Visuals(double Dt)
         FX=Part(Empty,true);
     }
     const bool Enemy=Other.Alive();
-    for (auto* Section:{Shell,Hand,Head,Leg[0],Leg[1]}) Section->SetVisibility(Enemy);
+    for (auto* Section:{Shell,Head,Leg[0],Leg[1]}) Section->SetVisibility(Enemy);
     Field->SetVisibility(Other.Safe());
+    for (int I=0;I<4;++I) Hand[I]->SetVisibility(Enemy && Other.Weapon==I);
     if (Enemy)
     {
         Walk+=Other.Speed.Size2D()*Dt*.023;
@@ -150,7 +167,7 @@ void FDuel::Visuals(double Dt)
         const V3 Mid=Other.Pos+AxisZ*(4*FMath::Abs(Swing));
         Shell->SetWorldLocationAndRotation(Mid,Yaw);
         Head->SetWorldLocationAndRotation(Mid+AxisZ*65,Other.Aim());
-        Hand->SetWorldLocationAndRotation(Mid+AxisZ*32+Yaw.RotateVector({-EnemyKick*6,10,0}),Other.Aim());
+        Hand[Other.Weapon]->SetWorldLocationAndRotation(Mid+AxisZ*32+Yaw.RotateVector({(Other.Weapon?32.:0.)-EnemyKick*6,10,0}),Other.Aim());
         Field->SetWorldLocationAndRotation(Other.Pos,Yaw);
         Shell->SetMaterial(0,EnemyHit>.5?R.Plant->Beam.Get():R.Plant->Metal.Get());
         for (int I=0;I<2;++I)
@@ -161,7 +178,7 @@ void FDuel::Visuals(double Dt)
     }
     const V3 Eye=R.GetActorLocation()+AxisZ*R.T.Eye;
     const double Bob=Local.Ground?sin(Local.Stride*.0264)*FMath::Min(1.,Local.Speed.Size2D()/600.):0;
-    for (int I=0;I<2;++I)
+    for (int I=0;I<4;++I)
     {
         WeaponBody[I]->SetVisibility(Local.Alive() && I==Local.Weapon);
         FRotator Aim=R.Look; Aim.Yaw-=8; Aim.Pitch+=5+5*Kick;
@@ -174,13 +191,20 @@ void FDuel::Visuals(double Dt)
         G.Box(P,V3(Size*.62),Color);
         for (V3 Axis:{AxisX,AxisY,AxisZ}) G.Bar(P-Axis*Size,P+Axis*Size,Size*.16,Size*.16,Color);
     };
+    const C Mint=RGB(0x50ff8c), Lilac=RGB(0xce6eff);
+    const C Palette[]={Ice,Gold,Mint,Lilac};
     if (Local.Alive() && Kick>.5)
-        Spark(Eye+R.Look.RotateVector({70,17,-18}),8*Kick,Local.Weapon?Gold:Ice);
-    if (Enemy && EnemyKick>.5) Spark(Hand->GetComponentLocation()+Other.Aim().Vector()*72,11*EnemyKick,Gold);
+        Spark(Eye+R.Look.RotateVector({70,17,-18}),8*Kick,Palette[Local.Weapon]);
+    if (Enemy && EnemyKick>.5) Spark(Hand[Other.Weapon]->GetComponentLocation()+Other.Aim().Vector()*(Other.Weapon?49:72),11*EnemyKick,Gold);
     for (auto& B:State.Bolts) if (B.Id)
     {
         V3 P(B.Pos), D=V3(B.Velocity).GetSafeNormal();
-        C Tint=B.Kind==Disc?Ice:Amber;
+        C Tint=B.Kind==Shard?Mint:B.Kind==Dart?Lilac:B.Kind==Disc?Ice:Amber;
+        if (B.Kind==Shard || B.Kind==Dart)
+        {
+            G.Bar(P-D*(B.Kind==Dart?58:21),P,7,7,Tint);
+            Spark(P,8,White);
+        }
         G.Bar(P-D*82,P,3,3,Tint);
         if (B.Kind==Disc)
         {
@@ -188,6 +212,25 @@ void FDuel::Visuals(double Dt)
             G.Ring(P,AxisY,AxisZ,14,4,White,16);
         }
         Spark(P,13,Tint);
+    }
+    for (int I:{0,1})
+    {
+        const auto& Z=State.Traps[I];
+        if (Z.Until<=State.Frame) continue;
+        V3 P(Z.Pos);
+        C Shade=Z.Spent?Hull:I==Me?Lilac:Red;
+        double Pulse=.6+.35*sin(Drift*14);
+        Spark(P,15+4*Pulse,Shade);
+        for (int J=0;J<36;++J)
+        {
+            double T=J*Circle/36;
+            auto Spoke=[&](double A){return AxisX*cos(A)+AxisY*sin(A);};
+            V3 A=P+Spoke(T)*250;
+            G.Bar(A,P+Spoke(T+.11)*250,5,4,Shade);
+            G.Bar(A,A+AxisZ*(15+25*Pulse)-Spoke(T)*4,3,3,Shade);
+            for (auto X:{AxisX,AxisY})
+                G.Bar(P+X*(250*cos(T))+AxisZ*(250*sin(T)),P+X*(250*cos(T+.095))+AxisZ*(250*sin(T+.095)),2,2,Shade);
+        }
     }
     for (const auto& F:Flashes)
     {
@@ -201,6 +244,26 @@ void FDuel::Visuals(double Dt)
                 B+=(A-B).GetClampedToMaxSize(110.);
             if (FVector::DistSquared(A,B)>25) G.Bar(A,B,1.7,1.7,E.Owner==Me?Ice:Amber);
             if (FVector::DistSquared(Eye,B)>175*175) Spark(B,6,Gold);
+        }
+        if (E.Kind==Needle && Age<.35)
+        {
+            if (E.Owner==Me) A=Eye+R.Look.RotateVector({77,17,-18});
+            if (FVector::DistSquared(Eye,B)<150*150) B+=(A-B).GetClampedToMaxSize(130.);
+            if (FVector::DistSquared(A,B)>25)
+            {
+                G.Bar(A,B,4-Age*9,4-Age*9,Lilac);
+                G.Bar(A,B,1,1,White);
+            }
+        }
+        if (E.Kind==Fan && Age<.105)
+        {
+            auto Aim=(B-A).Rotation();
+            for (int J=0;J<8;++J)
+            {
+                double Angle=J*Circle/8;
+                double Span=FMath::Min(600.,FVector::Dist(A,B)*.68);
+                G.Bar(A,A+Aim.RotateVector(V3(1,.08749*cos(Angle),.08749*sin(Angle)))*Span,1.1,1.1,Mint);
+            }
         }
         if (E.Kind==Pressure && Age<.22)
         {
@@ -225,4 +288,102 @@ void FDuel::Visuals(double Dt)
     }
     FX->ClearAllMeshSections();
     if (G.Points.Num()) FX->CreateMeshSection_LinearColor(0,G.Points,G.Indices,G.Normals,{},G.Colors,{},false,false);
+}
+
+void FDuel::DrawSites(double Dt)
+{
+    Drift+=Dt;
+    const C Tints[]={Ice,Gold,RGB(0x56fa92),RGB(0xd078ff),RGB(0x599fff),RGB(0x599fff),RGB(0xff5151),Ice};
+    for (int K=0;K<Sites;++K)
+    {
+        auto& S=Site[K];
+        const C Tint=Tints[S.Type];
+        if (!Goods[K])
+        {
+            FPrilivMesh Body,Base,Light;
+            Base.Ring({0,0,2},AxisX,AxisY,85,85,Dark);
+            Base.Ring({0,0,2.4},AxisX,AxisY,78,6,Hull);
+            Base.Box({0,0,3},{39,10,1},Hull);
+            Base.Box({0,0,3},{9,39,1},Hull);
+            R.Plant->Mesh(Base,false)->SetWorldLocation(S.Pos);
+            Light.Ring({0,0,3},AxisX,AxisY,84,5,Tint,48,.85);
+            Light.Ring({0,0,3.8},AxisX,AxisY,55,2,Tint);
+            for (int J:{-1,1})
+            {
+                Light.Bar({0,66.*J,4},{0,66.*J,19},4,4,Tint);
+                Light.Bar({66.*J,0,4},{66.*J,0,19},4,4,Tint);
+            }
+            Beacon[K]=R.Plant->Mesh(Light,true);
+            Beacon[K]->SetWorldLocation(S.Pos);
+            FPrilivMesh Halo;
+            Halo.Ring({0,0,0},AxisX,AxisY,81,8,Tint);
+            Signal[K]=R.Plant->Mesh(Halo,true);
+            if (S.Type<=3)
+            {
+                Body.Arsenal(S.Type);
+                for (auto& V:Body.Points) V=(V-V3(10,0,0))*2.15;
+            }
+            else if (S.Type<=5)
+            {
+                for (int J:{-1,1})
+                {
+                    Body.Bar({0,0,-29},{0,24.*J,-5},10,12,Tint);
+                    Body.Box({0,24.*J,9},{12,10,31},Chalk);
+                    Body.Bar({0,24.*J,23},{0,0,29},10,11,Tint);
+                }
+                Body.Box({0,0,7},{10,44,32},Sea);
+                Body.Box({0,0,-8},{10,26,17},Sea);
+                Body.Box({0,0,7},{14,8,22},Tint*1.6f);
+                if (S.Type==4) Body.Box({0,0,7},{14,28,8},Tint*1.6f);
+                else for (auto& V:Body.Points) V*=.76;
+            }
+            else if (S.Type==6)
+            {
+                Body.Box({0,0,0},{25,51,39},Chalk);
+                Body.Box({0,0,20},{14,29,6},Hull);
+                Body.Box({0,0,0},{28,9,30},Tint*2);
+                Body.Box({0,0,0},{28,31,9},Tint*2);
+            }
+            else
+            {
+                Body.Box({0,0,-9},{27,48,20},Hull);
+                Body.Box({0,0,-11},{29,50,5},Tint);
+                for (int J:{-1,0,1})
+                {
+                    Body.Box({0,15.*J,7},{17,11,21},Chalk);
+                    Body.Box({0,15.*J,19},{15,10,8},Tint*1.7f);
+                }
+            }
+            Goods[K]=R.Plant->Mesh(Body,false);
+            Goods[K]->SetCastShadow(false);
+        }
+        auto Ready=State.Ready[K];
+        const bool Available=Ready==0;
+        bool Soon=!Available && Ready<=State.Frame+60;
+        bool Near=FVector::DistSquared(Local.Pos,S.Pos)<1400*1400;
+        if (Soon && S.Warned!=Ready && Near)
+        {
+            S.Warned=Ready;
+            R.Tone(23);
+#if !UE_BUILD_SHIPPING
+            if (Lab) UE_LOG(LogTemp,Display,TEXT("DUEL warning site=%s left=%u"),*S.Id,Ready-State.Frame);
+#endif
+        }
+        Beacon[K]->SetVisibility(Available);
+        Goods[K]->SetVisibility(Available && FVector::DistSquared2D(Local.Pos,S.Pos)>95*95);
+        Signal[K]->SetVisibility(Near && Soon);
+        if (Soon)
+        {
+            double T=FMath::Clamp((double(Ready)-State.Frame)/60.,0.,1.);
+            Signal[K]->SetWorldScale3D(V3(.35+.65*T));
+            Signal[K]->SetWorldLocation(S.Pos+AxisZ*(4+22*(1.-T)));
+        }
+        if (Available)
+        {
+            FRotator Yaw=(Local.Pos-S.Pos).Rotation();
+            Yaw.Pitch=0;
+            Yaw.Yaw+=(S.Type<=3?-68:0)+19*sin(Drift*1.7+K);
+            Goods[K]->SetWorldLocationAndRotation(S.Pos+AxisZ*(72+6*sin(Drift*2.7+K)),Yaw);
+        }
+    }
 }
