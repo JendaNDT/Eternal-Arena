@@ -1,4 +1,5 @@
 #include "Duel.h"
+#include <limits>
 #include "Practice.h"
 #include "PrilivArena.h"
 #include "IPAddress.h"
@@ -30,37 +31,18 @@ bool PrivateAddress(const FString& Text,uint32& Value)
         (Value&255)!=0 && (Value&255)!=255;
 }
 
-bool ValidState(const FState& S)
+bool ValidIntent(const FIntent& C)
 {
-    auto Bounded=[](double N,double Max){return FMath::IsFinite(N) && FMath::Abs(N)<=Max;};
-    auto Vector=[&](auto V){return Bounded(V.X,50000) && Bounded(V.Y,50000) && Bounded(V.Z,50000);};
-    for (int I:{0,1})
-    {
-        const auto& P=S.P[I];
-        if (!Vector(P.Pos) || !Vector(P.Speed) || !Vector(P.Spawn) || !Vector(P.Normal)
-            || P.Normal.SizeSquared()>1.01 || (P.Ground && P.Normal.Z<.2)
-            || !Bounded(P.Yaw,360) || !Bounded(P.Pitch,90) || !Bounded(S.Ping[I],5000)
-            || P.Ammo<0 || P.Ammo>16 || P.Comb<0 || P.Comb>20 || P.Spindle<0 || P.Spindle>10
-            || P.Armor<0 || P.Armor>75 || P.LastSite>=Sites || P.Owned>15 || !P.Has(0) || !P.Has(P.Weapon)
-            || (!P.Has(1) && P.Ammo) || (!P.Has(2) && P.Comb) || (!P.Has(3) && P.Spindle) || P.HP<0 || P.HP>100 || P.Ground>1 || P.Weapon>3 || P.Active>1)
-            return false;
-        for (auto Value:{P.Clock,P.Edge,P.Queue,P.Locked,P.Next,P.Stride,P.Shield,P.Return})
-            if (!Bounded(Value,1.e7)) return false;
-    }
-    for (const auto& B:S.Bolts)
-        if (B.Id && (!Vector(B.Pos) || !Vector(B.Velocity) || B.Owner>1 || (B.Kind!=Disc && B.Kind!=Rocket && B.Kind!=Shard && B.Kind!=Dart))) return false;
-    for (auto T:S.Ready) if (T>S.Frame+1800) return false;
-    for (const auto& Trap:S.Traps)
-        if (!Vector(Trap.Pos) || Trap.Until>S.Frame+84 || Trap.Spent>1) return false;
-    for (const auto& E:S.Cues)
-        if (E.Id && (E.Id>S.LastCue || !Vector(E.A) || !Vector(E.B) || E.Owner>1 || E.Victim>1 || E.Kind>Collect)) return false;
-    return true;
+    return FMath::IsFinite(C.Yaw) && FMath::IsFinite(C.Pitch) && FMath::Abs(C.Yaw)<=360 &&
+        C.Pitch>=-90 && C.Pitch<=89 && C.Forward>=-1 && C.Forward<=1 &&
+        C.Right>=-1 && C.Right<=1 && C.Weapon<=3 && C.Keys<=15;
 }
 
 uint32 NewTicket() { return FGuid::NewGuid().A|1u; }
 template<class T>
 void Datagram(FSocket* Socket,const T& Data,const FInternetAddr& To)
 {
+    static_assert(sizeof(T)<=MaxBytes);
     int32 Bytes;
     Socket->SendTo(reinterpret_cast<const uint8*>(&Data),sizeof(Data),Bytes,To);
 }
@@ -75,6 +57,10 @@ FDuel::FDuel(ARunner& In) : R(In)
 #if !UE_BUILD_SHIPPING
     Lab=FParse::Param(Args,TEXT("DuelLab")) && FParse::Param(Args,TEXT("unattended"));
     Probe=FParse::Param(Args,TEXT("DuelProbe")) && FParse::Param(Args,TEXT("unattended"));
+    if (Lab && FParse::Value(Args,TEXT("ArenaTrial="),Trial))
+    {
+        if (Trial!=4 && Trial!=8) Trial=0;
+    }
     WalkTest=Probe && !Lab && !Server && FParse::Param(Args,TEXT("DuelWalk"));
 #endif
     Start=Last=Heard=FPlatformTime::Seconds();
@@ -87,14 +73,20 @@ FDuel::FDuel(ARunner& In) : R(In)
         for (auto Text:{TEXT("0.0.0.0"),TEXT("127.0.0.1"),TEXT("172.32.0.5"),TEXT("192.168.0.255"),
             TEXT("10.1.1.500"),TEXT("192.0.2.1"),TEXT("10.01.2.3")})
             if (PrivateAddress(Text,Ip)) Good=false;
-        FState Invalid;
-        Invalid.P[1].Weapon=2;
-        Good=Good && !ValidState(Invalid);
-        Invalid.P[1].Weapon=0; Invalid.P[0].Pitch=111;
-        UE_LOG(LogTemp,Display,TEXT("DUEL validation passed=%d"),Good && !ValidState(Invalid));
+        FIntent C;
+        Good=Good && ValidIntent(C);
+        C.Pitch=111; Good=Good && !ValidIntent(C);
+        C.Pitch=0; C.Forward=2; Good=Good && !ValidIntent(C);
+        C.Forward=0; C.Weapon=4; Good=Good && !ValidIntent(C);
+        C.Weapon=0; C.Keys=16; Good=Good && !ValidIntent(C);
+        C.Keys=0; C.Yaw=std::numeric_limits<float>::quiet_NaN();
+        UE_LOG(LogTemp,Display,TEXT("DUEL validation passed=%d"),Good && !ValidIntent(C));
     }
 #endif
     for (double& U:Used) U=-100;
+    Rules.Load();
+    State.Goal=Rules.Frags;
+    State.Session=NewTicket(); State.Round=1;
     LoadSites();
     R.TrailsOn=false;
     R.Plant->ShowTrails(false);
@@ -138,9 +130,32 @@ FDuel::FDuel(ARunner& In) : R(In)
         return;
     }
     Host=Address(Destination,Port);
-    Out.Nonce=NewTicket(); Out.Test=Lab;
+    int Size=0;
+    Socket->SetReceiveBufferSize(512*1024,Size);
+    Socket->SetSendBufferSize(512*1024,Size);
+    Out.Nonce=NewTicket(); Out.Test=Lab?uint32(Trial?Trial:1):0;
+    Out.Identity=FGuid::NewGuid();
+    // Local seat identity is never committed, logged or accepted as a score.
+    int Seat=0;
+    if (!Server && !Lab && !Probe && FParse::Value(Args,TEXT("DuelSeat="),Seat) && Seat>=1 && Seat<=Seats)
+    {
+        FString Path=FPaths::Combine(FPlatformMisc::GetEnvironmentVariable(TEXT("LOCALAPPDATA")),TEXT("EternalArena"),FString::Printf(TEXT("LocalSeat%d.txt"),Seat));
+        IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path),true);
+        FString Existing;
+        FGuid Id;
+        if (FFileHelper::LoadFileToString(Existing,*Path) && FGuid::Parse(Existing,Id) && Id.IsValid()) Out.Identity=Id;
+        else FFileHelper::SaveStringToFile(Out.Identity.ToString(),*Path);
+    }
+#if !UE_BUILD_SHIPPING
+    OutageTest=Probe && !Lab && !Server && FParse::Param(Args,TEXT("OutageTest"));
+    LongRun=Probe && !Lab && !Server && FParse::Param(Args,TEXT("LongMatch"));
+    CancelTest=Trial && FParse::Param(Args,TEXT("TrialCancel"));
+    Rejoining=Trial && FParse::Param(Args,TEXT("TrialReturn"));
+    if (Trial && !Server && FParse::Value(Args,TEXT("TrialId="),TrialId))
+        Out.Identity=FGuid(1,1,1,TrialId+1);
+#endif
     Status=TEXT("Připojuji se k místnímu serveru…");
-    UE_LOG(LogTemp,Display,TEXT("DUEL ready host=%d port=%d lab=%d bytes=%d"),Server,Port,Lab,int(sizeof(FState)));
+    UE_LOG(LogTemp,Display,TEXT("DUEL ready host=%d port=%d lab=%d input=%d"),Server,Port,Lab,int(sizeof(Out)));
 }
 
 FDuel::~FDuel()
@@ -155,52 +170,76 @@ FDuel::~FDuel()
     ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM)->DestroySocket(Socket);
 }
 
-void FDuel::Disconnect(int I)
-{
-    UE_LOG(LogTemp,Display,TEXT("DUEL leave slot=%d"),I);
-    Peers[I]=FPeer{};
-    State.P[I]=FPlayer{};
-    State.Ping[I]=0;
-    State.Traps[I]=FTrap{};
-    for (auto& B:State.Bolts) if (B.Owner==I) B.Id=0;
-    Heard=Last;
-}
-
 void FDuel::Accept(const FInputPacket& In,const TSharedRef<FInternetAddr>& Addr)
 {
-    if (In.Room!=Out.Room || In.Bye>1 || In.Tag!=Protocol || !In.Nonce || In.Test!=uint32(Lab)) return;
-    int I=-1, Free=-1;
-    for (int J:{1,0})
+    if (In.Room!=Out.Room || In.Bye>1 || In.Tag!=Protocol || !In.Nonce || In.Test!=Out.Test || !In.Identity.IsValid()) return;
+    int I=-1, Free=-1, Returning=-1;
+    for (int J=Seats-1;J>=0;--J)
     {
-        if (!Peers[J].Addr) Free=J;
-        else if (*Peers[J].Addr==*Addr) I=J;
+        if (Peers[J].Addr)
+        {
+            if (*Peers[J].Addr==*Addr) I=J;
+            else if (Peers[J].Identity==In.Identity) return;
+        }
+        else if (Reservations[J].Identity==In.Identity) Returning=J;
+        else if (Reservations[J].Reserved<=Last && !(State.Phase==Results && State.P[J].Number)) Free=J;
     }
     if (I<0)
     {
-        if (Free<0 || In.Ticket || In.Bye) return;
-        I=Free;
-#if !UE_BUILD_SHIPPING
-        if (Lab && State.Stage==36 && I==1) State.Stage=37;
-#endif
-        Peers[I].Addr=Addr;
-        Peers[I].Nonce=In.Nonce;
-        Peers[I].Ticket=NewTicket();
-        Peers[I].Heard=Last;
-        Ever=true;
-        Spawn(I);
-        UE_LOG(LogTemp,Display,TEXT("DUEL join slot=%d frame=%u"),I,State.Frame);
+        if (In.Ticket || In.Bye || In.Session) return;
+        I=Returning>=0?Returning:Free;
+        if (I<0) { Reject(In,*Addr); return; }
+        auto& Peer=Peers[I];
+        Peer.Addr=Addr; Peer.Identity=In.Identity;
+        Peer.Nonce=In.Nonce; Peer.Ticket=NewTicket();
+        Peer.Heard=Last; Peer.Event=State.LastCue;
         return;
     }
     auto& Peer=Peers[I];
-    if (In.Nonce!=Peer.Nonce || In.Ticket!=Peer.Ticket) return;
-    if (In.Bye) { Disconnect(I); return; }
+    if (In.Nonce!=Peer.Nonce || In.Identity!=Peer.Identity || In.Ticket!=Peer.Ticket || In.Session!=State.Session) return;
+    if (In.Bye) { Peer.Leaving=true; return; }
+    if (Peer.Leaving) return;
     Peer.Heard=Last;
-    if (In.Echo>Peer.Echo && In.Echo<=State.Frame && State.Frame-In.Echo<128)
+    if (In.Round!=State.Round) return;
+    if (!Peer.Confirmed)
+    {
+        Peer.Confirmed=true;
+        Ever=true;
+#if !UE_BUILD_SHIPPING
+        if (Legacy() && State.Stage==36 && I==1) State.Stage=37;
+#endif
+        auto& Joined=State.P[I];
+        FStats Stats;
+        if (const auto* Saved=Ledger.Find(In.Identity)) Stats=*Saved;
+        else Stats.Number=++Number;
+        if (Reservations[I].Identity!=In.Identity)
+        {
+            // A replacement may not inherit a shot, a trap or credit from the previous occupant.
+            for (auto& V:State.Bolts) if (V.Owner==I) V.Id=0;
+            State.Traps[I]=FTrap{};
+            for (auto& Record:Reservations) if (Record.Source==I) Record.Source=-1;
+        }
+        Reservations[I]={In.Identity,0,-1,0};
+        const bool Wait=State.Phase==Results || State.Phase==Extra ||
+            ((State.Phase==Paused || State.Phase==Resuming) && BeforePause==Extra && !Ledger.Contains(In.Identity));
+        if (State.Phase!=Results)
+        {
+            Joined=FPlayer{};
+            static_cast<FStats&>(Joined)=Stats;
+        }
+        Joined.Active=1; Joined.Waiting=Wait;
+        if (!Wait) Spawn(I);
+        UE_LOG(LogTemp,Display,TEXT("DUEL join slot=%d frame=%u"),I,State.Frame);
+        UE_LOG(LogTemp,Display,TEXT("FFA seated slot=%d id=%u phase=%d score=%d deaths=%d wait=%d"),I,Joined.Number,int(State.Phase),Joined.Score,Joined.Deaths,Wait);
+    }
+    if (In.Event>Peer.Event && In.Event<=State.LastCue) Peer.Event=In.Event;
+    if (In.Echo>Peer.Echo && In.Echo<=State.Tick && State.Tick-In.Echo<128)
     {
         Peer.Echo=In.Echo;
         const double Ms=1000*(Last-Sent[In.Echo%128]);
         State.Ping[I]=FMath::Lerp(double(State.Ping[I]),Ms,.12);
     }
+    if (State.Frozen()) return;
     const auto& P=State.P[I];
     if (!P.Alive()) return;
     // Redundant, oldest first. Never spend more than one simulation tick per player.
@@ -214,10 +253,7 @@ void FDuel::Accept(const FInputPacket& In,const TSharedRef<FInternetAddr>& Addr)
 #endif
             continue;
         }
-        if (C.Seq<=P.Ack || C.Seq-P.Ack>240 || Peer.Queue.Num()>=24 ||
-            !FMath::IsFinite(C.Yaw) || !FMath::IsFinite(C.Pitch) || FMath::Abs(C.Yaw)>360 ||
-            C.Pitch< -90 || C.Pitch>89 || C.Forward< -1 || C.Forward>1 || C.Right< -1 || C.Right>1 ||
-            C.Weapon>3 || C.Keys>15) continue;
+        if (C.Seq<=P.Ack || C.Seq-P.Ack>240 || Peer.Queue.Num()>=24 || !ValidIntent(C)) continue;
         int K=0;
         while (K<Peer.Queue.Num() && Peer.Queue[K].Seq<C.Seq) ++K;
         if (K==Peer.Queue.Num() || Peer.Queue[K].Seq!=C.Seq) Peer.Queue.Insert(C,K);
@@ -244,66 +280,61 @@ void FDuel::Receive()
             FMemory::Memcpy(&Packet,Buffer,Size);
             Accept(Packet,From);
         }
-        if (!Server && Size==sizeof(FState) && *From==*Host)
-        {
-            FState S;
-            FMemory::Memcpy(&S,Buffer,Size);
-            if (S.Tag==Protocol && S.Nonce==Out.Nonce && S.Ticket && S.Slot<2 &&
-                (!Out.Ticket || S.Ticket==Out.Ticket) && S.Frame>State.Frame && ValidState(S)) Read(S);
-        }
-    }
-}
-
-void FDuel::Send()
-{
-    Sent[State.Frame%128]=Last;
-    for (int I:{0,1}) if (Peers[I].Addr)
-    {
-        State.Slot=I; State.Nonce=Peers[I].Nonce; State.Ticket=Peers[I].Ticket;
-        Datagram(Socket,State,*Peers[I].Addr);
+        if (!Server && *From==*Host) Decode(Buffer,Size);
     }
 }
 
 void FDuel::HostFrame()
 {
-    ++State.Frame;
-    for (int I:{0,1}) if (Peers[I].Addr && Last-Peers[I].Heard>5) Disconnect(I);
-    if (!Peers[0].Addr && !Peers[1].Addr && Last-Heard>(Ever?6.:90.))
+    ++State.Tick;
+    for (int I=0;I<Seats;++I) if (Peers[I].Addr && (Peers[I].Leaving || Last-Peers[I].Heard>5)) Disconnect(I);
+    bool Any=false;
+    for (auto& Peer:Peers) if (Peer.Addr) Any=true;
+    if (!Any && Last-Heard>(Ever?6.:90.))
     {
         UE_LOG(LogTemp,Display,TEXT("DUEL idle shutdown"));
         FPlatformMisc::RequestExit(false);
         return;
     }
 #if !UE_BUILD_SHIPPING
-    if (Lab) Scenario();
+    if (Legacy()) Scenario();
+    if (Trial) TestMatch();
 #endif
-    const FVector Before[]={State.P[0].Pos,State.P[1].Pos};
-    for (int N=0;N<2;++N)
+    if (!Legacy()) BeginStep();
+    if (!State.Frozen())
     {
-        int I=(N+State.Frame)%2;
-        auto& P=State.P[I];
-        if (!P.Active) continue;
-        if (!P.Alive())
+        ++State.Frame;
+        FVector Before[Capacity];
+        for (int I=0;I<Capacity;++I) Before[I]=State.P[I].Pos;
+        for (int N=0;N<Seats;++N)
         {
-            if ((P.Return-=StepTime)<=.00001) Spawn(I);
-            continue;
+            int I=(N+State.Frame)%Seats;
+            auto& P=State.P[I];
+            if (!P.Alive()) continue;
+            FIntent C;
+            C.Yaw=P.Yaw; C.Pitch=P.Pitch; C.Weapon=P.Weapon;
+            auto& Q=Peers[I].Queue;
+            if (!Q.IsEmpty())
+            {
+                C=Q[0]; Q.RemoveAt(0,1,EAllowShrinking::No);
+                P.Ack=C.Seq;
+            }
+            Simulate(I,P,C);
+            if (P.Pos.Z<R.T.Kill) { P.Shield=0; P.Armor=0; Damage(I,I,P.HP,P.Pos); }
         }
-        FIntent C;
-        C.Yaw=P.Yaw; C.Pitch=P.Pitch; C.Weapon=P.Weapon;
-        auto& Q=Peers[I].Queue;
-        if (!Q.IsEmpty())
+        ResolveHits();
+        Projectiles();
+        Traps();
+        Supplies(Before);
+        if (!Legacy()) EndStep();
+        if (!State.Frozen()) for (int I=0;I<Seats;++I)
         {
-            C=Q[0]; Q.RemoveAt(0,1,EAllowShrinking::No);
-            P.Ack=C.Seq;
+            auto& P=State.P[I];
+            if (P.Active && !P.Waiting && !P.Alive() && (P.Return-=StepTime)<=.00001) Spawn(I);
         }
-        Simulate(I,P,C);
-        if (P.Pos.Z<R.T.Kill) { P.Shield=0; P.Armor=0; Damage(I,I,P.HP,P.Pos); }
+        History.Add(State);
+        if (History.Num()>17) History.RemoveAt(0,1,EAllowShrinking::No);
     }
-    Projectiles();
-    Traps();
-    Supplies(Before);
-    History.Add(State);
-    if (History.Num()>17) History.RemoveAt(0,1,EAllowShrinking::No);
     Send();
 }
 
@@ -311,19 +342,28 @@ void FDuel::Read(const FState& S)
 {
     Heard=Last;
     Me=S.Slot;
-    Out.Ticket=S.Ticket; Out.Echo=S.Frame;
+    Out.Ticket=S.Ticket; Out.Echo=S.Tick;
     const auto& P=S.P[Me];
     const bool Fresh=Local.Life!=P.Life;
+    if (!Ever && !P.Active) return;
     if (!Ever)
     {
-        Seen=S.LastCue; Ever=true;
+        Ever=true;
         UE_LOG(LogTemp,Display,TEXT("DUEL connected slot=%d frame=%u"),Me,S.Frame);
     }
-    State=S; History.Add(S);
-    if (History.Num()>15) History.RemoveAt(0,1,EAllowShrinking::No);
-    if (Fresh || !P.Alive())
+    if (S.Phase!=State.Phase)
     {
-        Pending.Reset(); Sequence=0;
+        if (S.Phase==Play || S.Phase==Results || S.Phase==Extra) R.Tone(23);
+        if (S.Phase==Results || S.Phase==Locked) { R.Help=false; R.Detail=false; }
+        if (S.Frozen() || State.Frozen()) History.Reset();
+    }
+    if ((S.Phase==Locked || S.Phase==Resuming) && S.Remaining/60!=State.Remaining/60) R.Tone(20);
+    State=S;
+    if (!State.Frozen()) History.Add(S);
+    if (History.Num()>15) History.RemoveAt(0,1,EAllowShrinking::No);
+    if (Fresh || !P.Alive() || S.Frozen())
+    {
+        Pending.Reset(); Sequence=P.Ack;
         for (auto& C:Out.Input) C=FIntent{};
         Smooth=FVector::ZeroVector;
         Jump=Alt=Primary=false;
@@ -365,27 +405,31 @@ void FDuel::Read(const FState& S)
     Correction=Fresh?0:FVector::Dist(Before,Local.Pos);
     if (Correction>0.01 && Correction<80 && P.Alive()) Smooth=(Smooth+Before-Local.Pos).GetClampedToMaxSize(20.);
     else if (Correction>=80) Smooth=FVector::ZeroVector;
-    for (const auto& E:S.Cues) if (E.Id>Seen) Present(E);
-    Seen=S.LastCue;
+
 }
 
 void FDuel::Interpolate(double Dt)
 {
+    for (int J=0;J<Capacity;++J) Remote[J]=State.P[J];
     if (History.IsEmpty()) return;
     const double Target=double(State.Frame)-Delay;
     Sample=FMath::Clamp(Sample+Dt*60,Target-1.,Target+1.);
-    int I=1-Me;
-    Other=State.P[I];
+    for (int I=0;I<Capacity;++I)
+    {
+    if (I==Me || !State.P[I].Alive()) continue;
+    auto& Body=Remote[I];
     for (int J=1;J<History.Num();J++)
     {
         const auto& A=History[J-1]; const auto& B=History[J];
-        if (B.Frame<Sample || A.P[I].Life!=Other.Life || B.P[I].Life!=Other.Life || !Other.Alive()) continue;
+        if (B.Frame<Sample || A.P[I].Life!=Body.Life || B.P[I].Life!=Body.Life || !Body.Alive()) continue;
         double Alpha=FMath::Clamp((Sample-A.Frame)/(B.Frame-A.Frame),0.,1.);
-        Other.Pos=FMath::Lerp(A.P[I].Pos,B.P[I].Pos,Alpha);
+        Body.Pos=FMath::Lerp(A.P[I].Pos,B.P[I].Pos,Alpha);
         FRotator Rot=FMath::Lerp(A.P[I].Aim(),B.P[I].Aim(),Alpha);
-        Other.Yaw=Rot.Yaw; Other.Pitch=Rot.Pitch;
+        Body.Yaw=Rot.Yaw; Body.Pitch=Rot.Pitch;
         break;
     }
+    }
+    Other=Remote[Me==0?1:0]; // Observer for the two-player regression suite.
 }
 
 void FDuel::Controls(float Dt)
@@ -432,14 +476,15 @@ void FDuel::Controls(float Dt)
 
 void FDuel::ClientFrame()
 {
-    if (Local.Alive() && Pending.Num()<90)
+    if (Local.Alive() && !State.Frozen() && Pending.Num()<90)
     {
         FIntent C=Buttons;
         C.Seq=++Sequence; C.Life=Local.Life;
         C.Yaw=R.Look.Yaw; C.Pitch=R.Look.Pitch; C.Weapon=Weapon;
         C.Keys|=(Jump?Hop:0)|(Alt?Alternate:0)|(Primary?Trigger:0);
 #if !UE_BUILD_SHIPPING
-        if (Lab) Script(C);
+        if (Legacy()) Script(C);
+        else if (Trial) FireTrial(C);
         else if (WalkTest) SingleClient(C);
 #endif
         for (int K=0;K<3;++K) Out.Input[K]=Out.Input[K+1];
@@ -458,16 +503,33 @@ void FDuel::Tick(float Dt)
     double Delta=FMath::Min(.15,Now-Last);
     Last=Now; Total+=Delta;
     Receive();
-    if (!Server) Controls(Dt);
+    if (!Server)
+    {
+        Controls(Dt);
+        if (!Refused && Out.Ticket && Last-Heard>6.)
+        {
+            // New challenge, same private seat identity. No stale simulation or unconfirmed fire.
+            UE_LOG(LogTemp,Display,TEXT("FFA reconnect"));
+            Out.Ticket=Out.Session=Out.Round=Out.Event=Out.Echo=0;
+            Out.Nonce=NewTicket();
+            for (auto& Intent:Out.Input) Intent=FIntent{};
+            LastRoster=WorldSeen=Assembly=Seen=Sequence=0;
+            Pending.Reset(); History.Reset(); Flashes.Reset();
+            Local=FPlayer{}; State=FState{}; Ever=false;
+            Start=Heard=Last;
+            Status=TEXT("Obnovuji spojení…");
+        }
+    }
     while (Total>=StepTime)
     {
         Total-=StepTime;
-        if (Server) HostFrame(); else ClientFrame();
+        if (Server) HostFrame(); else if (!Refused) ClientFrame();
     }
     if (Server) return;
-    if (Last-Heard>(Ever?3.:10.)) Status=TEXT("Bez spojení   /   ověř server, volné místo a kód, pak spusť hru znovu");
-    else if (Ever) Status=State.P[1-Me].Active?TEXT(""):TEXT("Čekám na druhého hráče");
+    if (!Refused && Last-Heard>(Ever?3.:10.)) Status=Ever?TEXT("Spojení přerušeno   /   čekám na server"):TEXT("Bez spojení   /   ověř adresu serveru a kód");
+    else if (Ever) Status=TEXT("");
 #if !UE_BUILD_SHIPPING
+    if (Trial && Refused) { FPlatformMisc::RequestExit(false); return; }
     if (Probe && !Ever && Last-Start>=4.)
     {
         UE_LOG(LogTemp,Display,TEXT("DUEL probe no handshake"));
@@ -485,6 +547,7 @@ void FDuel::Tick(float Dt)
     ReceiptTime-=Delta;
     Visuals(Delta);
 #if !UE_BUILD_SHIPPING
-    if (Lab || Probe) Observe();
+    if (Trial || LongRun || OutageTest) WatchMatch();
+    else if (Lab || Probe) Observe();
 #endif
 }

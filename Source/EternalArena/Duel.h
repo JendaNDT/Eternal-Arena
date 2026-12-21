@@ -9,7 +9,20 @@ class UProceduralMeshComponent;
 // Win64 local duel protocol. Both ends must use the same build. All distances in cm.
 namespace Tide
 {
-constexpr uint32 Protocol=0x45410301;
+constexpr uint32 Protocol=0x45410401;
+constexpr int Capacity=16, Seats=8, ProjectilesMax=128, MaxBytes=1200;
+enum EPhase : uint8 { Warmup, Countdown, Locked, Play, Extra, Paused, Resuming, Results };
+struct FRules
+{
+    int Frags=25, Time=36000, Count=480, Lock=180, Overtime=5400, Board=720, Credit=240;
+    double Reconnect=30;
+    void Load();
+};
+struct FStats
+{
+    uint32 Number=0;
+    int32 Score=0, Kills=0, Deaths=0;
+};
 constexpr double StepTime=1./60;
 constexpr int Delay=4;
 enum EButton : uint8 { Hop=1, Held=2, Trigger=4, Alternate=8 };
@@ -47,22 +60,24 @@ struct FInputPacket
 {
     uint32 Tag=Protocol, Nonce=0, Ticket=0, Echo=0, Bye=0, Test=0;
     uint64 Room=0;
+    FGuid Identity;
+    uint32 Session=0, Round=0, Event=0;
     FIntent Input[4];
 };
-struct FPlayer
+struct FPlayer : FStats
 {
     FVector Pos=FVector::ZeroVector, Speed=FVector::ZeroVector, Normal=FVector::UpVector, Spawn=FVector::ZeroVector;
     double Clock=0, Edge=-100, Queue=-100, Locked=0, Next=0, Stride=0, Shield=.9, Return=0;
     float Yaw=0, Pitch=0;
-    int32 HP=100, Ammo=0, Score=0, Armor=0, Comb=0, Spindle=0;
+    int32 HP=100, Ammo=0, Armor=0, Comb=0, Spindle=0;
     uint32 SupplySeq=0;
     uint8 LastSite=0, Owned=1, Spare[2]={};
     bool Has(int W) const { return W>=0 && W<4 && (Owned&(1<<W)); }
     int32& Stock(int W) { return W==2?Comb:W==3?Spindle:Ammo; }
     int32 Count(int W) const { return W==2?Comb:W==3?Spindle:W==1?Ammo:0; }
     uint32 Life=0, Ack=0;
-    uint8 Ground=1, Weapon=0, Active=0, Pad=0;
-    bool Alive() const { return Active && HP>0; }
+    uint8 Ground=1, Weapon=0, Active=0, Waiting=0;
+    bool Alive() const { return Active && !Waiting && HP>0; }
     bool Safe() const { return Alive() && Clock<Shield; }
     FRotator Aim() const { return FRotator(Pitch,Yaw,0); }
 };
@@ -82,20 +97,33 @@ struct FState
 {
     uint32 Tag=Protocol, Nonce=0, Ticket=0, Slot=0, Frame=0, LastCue=0;
     int32 Stage=0, Age=0;
-    float Ping[2]={};
-    FPlayer P[2];
-    FBolt Bolts[12];
-    FTrap Traps[2];
+    uint32 Session=0, Round=0, Tick=0;
+    EPhase Phase=Warmup;
+    int32 Remaining=0, Goal=25;
+    uint16 Winners=0, Finalists=0;
+    bool Cancelled=false;
+    bool Frozen() const { return Phase==Locked || Phase==Paused || Phase==Resuming || Phase==Results; }
+    float Ping[Capacity]={};
+    FPlayer P[Capacity];
+    FBolt Bolts[ProjectilesMax];
+    FTrap Traps[Capacity];
     uint32 Ready[Sites]={};
     uint16 Generation[Sites]={};
-    FCue Cues[12];
+
 };
-static_assert(sizeof(FState)<1400 && std::is_trivially_copyable_v<FState>);
+struct FPeerModel
+{
+    UProceduralMeshComponent *Shell=nullptr,*Head=nullptr,*Hand[4]={},*Field=nullptr,*Leg[2]={};
+    double Walk=0, Kick=0, Hit=0;
+};
 struct FPeer
 {
     TSharedPtr<FInternetAddr> Addr;
     uint32 Nonce=0, Ticket=0, Echo=0;
     double Heard=0;
+    uint32 Event=0;
+    FGuid Identity;
+    bool Confirmed=false, Leaving=false;
     TArray<FIntent> Queue;
 };
 struct FFlash
@@ -116,7 +144,10 @@ public:
     void Tick(float Dt);
     ARunner& R;
     FState State;
-    FPlayer Local, Other;
+    FPlayer Local, Other, Remote[Tide::Capacity];
+    Tide::FRules Rules;
+    bool Refused=false;
+    int Population() const;
     bool Server=false, Silent=false, Jump=false, Alt=false, Primary=false, Pad=false;
     int Weapon=0, Me=0, Points=0;
     double Kick=0, Mark=0, Hurt=0, Bearing=0, Correction=0, Kill=0;
@@ -128,13 +159,41 @@ private:
     FSocket* Socket=nullptr;
     TSharedPtr<FInternetAddr> Host;
     Tide::FInputPacket Out;
-    Tide::FPeer Peers[2];
+    Tide::FPeer Peers[Tide::Capacity];
+    Tide::FPeerModel Models[Tide::Capacity];
+    Tide::FCue Events[512];
+    uint32 LastRoster=0, Assembly=0, WorldSeen=0;
+    uint16 Pages=0;
+    Tide::FBolt Incoming[Tide::ProjectilesMax];
+
+    int Bytes[5]={};
+    void Decode(const uint8* Data,int Size);
+    void Reject(const Tide::FInputPacket& In,const FInternetAddr& Addr);
+    void Encode(int I,bool Inspect=false);
+    void BeginStep();
+    void EndStep();
+    void ResetArena(bool Staging);
+    void SetPhase(Tide::EPhase Phase,int Ticks);
+    void Conclude(bool Aborted);
+    bool Fighting() const;
+    Tide::EPhase BeforePause=Tide::Play;
+    int FrozenTime=0;
+    double PauseEnd=0;
+    uint32 Number=0;
+    struct FSeat { FGuid Identity; double Reserved=0; int Source=-1; uint32 At=0; };
+    FSeat Reservations[Tide::Capacity];
+    TMap<FGuid,Tide::FStats> Ledger;
+    struct FHit { int Source, Victim, Points; FVector From, Push=FVector::ZeroVector; };
+    TArray<FHit> Hits;
+    void ResolveHits();
+    int Trial=0;
+    bool Legacy() const { return Lab && !Trial; }
     TArray<FState> History;
     TArray<FIntent> Pending;
     TArray<Tide::FFlash> Flashes;
     double Last=0, Total=0, Start=0, Heard=0, Sample=0;
     double Sent[128]={}, Used[14]={};
-    FVector Death[2]={}, Smooth=FVector::ZeroVector;
+    FVector Death[Tide::Capacity]={}, Smooth=FVector::ZeroVector;
     uint32 BindIp=0x7f000001;
     uint32 Serial=0, Sequence=0, Seen=0, PrevPad=0, Life=0;
     bool Ever=false, Lab=false, Probe=false, WantPad=false;
@@ -157,7 +216,7 @@ private:
     void Traps();
     Tide::FSite Site[Tide::Sites];
     void LoadSites();
-    void Supplies(const FVector Before[2]);
+    void Supplies(const FVector Before[Tide::Capacity]);
     bool Give(FPlayer& P,int Kind);
     void DrawSites(double Dt);
     UProceduralMeshComponent *Goods[Tide::Sites]={}, *Beacon[Tide::Sites]={}, *Signal[Tide::Sites]={};
@@ -166,9 +225,8 @@ private:
     void Cue(int Kind,int I,FVector A,FVector B,int Target=0,int Amount=0);
     void Present(const Tide::FCue& Event);
     void Visuals(double Dt);
-    UProceduralMeshComponent *Shell=nullptr,*Head=nullptr,*Hand[4]={},*WeaponBody[4]={},
-        *Field=nullptr,*FX=nullptr,*Leg[2]={};
-    double Walk=0, EnemyKick=0, EnemyHit=0;
+    UProceduralMeshComponent *WeaponBody[4]={}, *FX=nullptr;
+    void DrawPlayer(int Slot,double Dt);
 #if !UE_BUILD_SHIPPING
     int Phase=0, Captured=0, ProbeAge=0, Rejected=0;
     double Highest=0, Furthest=0;
@@ -179,5 +237,14 @@ private:
     void Scenario();
     void Script(FIntent& C);
     void Observe();
+    void TestMatch();
+    void WatchMatch();
+    void Exercise();
+    void FireTrial(FIntent& C);
+    int TrialStep=0, Peak=0, SavedFrame=0;
+    bool OutageTest=false, LongRun=false, CancelTest=false, Rejoining=false;
+    int TrialId=0;
+    int LastTest=-1, Runs=0;
+    double TestStart=0;
 #endif
 };

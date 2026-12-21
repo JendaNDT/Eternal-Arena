@@ -1,15 +1,22 @@
-ETERNAL ARENA   /   PŘÍLIV 0.3
-Windows  •  dva hráči nebo samostatný trénink
+ETERNAL ARENA   /   PŘÍLIV 0.4
+Windows  •  Classic Deathmatch pro 2–8 hráčů nebo trénink
 
 Souboj.cmd     Dvě okna na tomto PC. Klikni do levého pro klávesnici
                a myš. V pravém lze současně hrát ovladačem XInput.
                Bez ovladače přepínej okna přes Alt + Tab.
+Ctyri.cmd      Čtyři okna pro místní zkoušku. Myš ovládá aktivní okno.
 Host.cmd       Hraj sám se všemi stojany na mapě. Začínáš se Sponou.
 Pripojit.cmd   Připojí dalšího hráče na stejném PC.
-LAN.cmd        Dvě PC v důvěryhodné domácí síti. Postup je dole.
+LAN.cmd        2–8 PC v důvěryhodné domácí síti. Postup je dole.
 EternalArena.exe    Samostatný trénink s devíti starty.
 
-Souboj
+Classic Deathmatch
+Při dvou připravených hráčích začne odpočet 8 s. Poslední tři sekundy
+stojíte na startech. Vyhrává 25 bodů nebo nejlepší skóre po 10 min.
+Vyřazení +1, vlastní smrt −1. Poslední zásah protivníka do 4 s před
+vlastní smrtí mu místo trestu přidělí bod. Shoda na čele znamená
+prodloužení do změny vedení, nejdéle 90 s. Po 12 s výsledků hrajete znovu.
+
 WASD a myš     Pohyb a pohled. Mezerník podrž pro navazující skoky.
 1–4            Vybírej po sebrání. Česká řada bez Shiftu, NumPad
                s Num Lock, Q nebo kolečko. Levé tlačítko můžeš držet,
@@ -28,7 +35,7 @@ Brnění pohltí až polovinu zásahu. H doplní až 25 zdraví, M munici do
 všech nesených zbraní. Když je stojan prázdný, sleduj světlo a tón
 v poslední sekundě před obnovou.
 
-Tab / L        Síťové měření / značky okruhů
+Tab / L        Tabulka výsledků s odezvou / značky okruhů
 H nebo F1      Nápověda
 Esc            Zavřít nápovědu nebo ukončit hru
 Ovladač        Páčky pro pohyb a pohled, A skok, Y zbraň, RT / LT palba,
@@ -44,10 +51,14 @@ Trénink
 Tab měří skoky. Zdraví a střelivo tu obnovíš také pomocí R.
 
 Hra po LAN
-Na obou PC potřebuješ stejnou celou složku Windows. Spusť LAN.cmd.
-První hráč vybere 1, zadá svoji místní IPv4 a předá druhému adresu a kód.
-Druhý vybere 2 a zadá vlastní IPv4, IPv4 hostitele a dvanáctimístný kód.
+Na každém PC potřebuješ stejnou celou složku Windows. Spusť LAN.cmd.
+První hráč vybere 1, zadá svoji místní IPv4 a sdělí ostatním adresu a kód.
+Každý další vybere 2 a zadá vlastní IPv4, IPv4 hostitele a dvanáctimístný kód.
 Používej jen důvěryhodnou privátní síť se shodnými prvními třemi čísly
 adres a už povoleným UDP 28742. Přenos je nešifrovaný. Spouštěče
 vyžadují PowerShell 7 a nemění firewall ani nastavení sítě.
-Na tomto počítači byl prověřen místní souboj, nikoli dvě fyzická PC.
+Při výpadku hra sama zkusí obnovit spojení. Pro návrat po zavření
+použij stejný spouštěč klienta a stejný kód do 30 sekund. Při poklesu
+pod dva hráče se kolo pozastaví. Po návratu zbývají 3 s do pokračování.
+Na tomto počítači proběhly místní zkoušky. Více fyzických PC zatím čeká
+na vyzkoušení.

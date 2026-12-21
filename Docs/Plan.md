@@ -73,6 +73,8 @@ Každá aréna má dva až tři stavy a v pevném intervalu mezi nimi přepíná
 
 ## Schopnosti postav
 
+**Rozhodnutí C pro 0.9.** Classic Deathmatch má schopnosti vždy vypnuté. V Enhanced Deathmatch je může hostitel povolit při založení zápasu. Stejná volba bude platit pro týmové režimy. Verze 0.4 obsahuje pouze Classic se stejnými možnostmi pohybu a výbavy pro všechny.
+
 Jedna aktivní schopnost na postavu s prodlevou 20 až 30 s. Postavy se neliší zdravím, rychlostí ani zbraněmi. Stav schopnosti (prodleva, zbývající trvání) je součást stavu hráče na serveru.
 
 | Postava | Schopnost | Účinek |

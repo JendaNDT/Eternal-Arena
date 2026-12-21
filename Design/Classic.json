@@ -1,0 +1,10 @@
+{
+    "frags": 25,
+    "regulation_s": 600,
+    "countdown_s": 8,
+    "freeze_s": 3,
+    "overtime_s": 90,
+    "results_s": 12,
+    "reconnect_s": 30,
+    "credit_s": 4
+}

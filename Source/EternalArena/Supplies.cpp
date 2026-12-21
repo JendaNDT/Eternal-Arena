@@ -98,7 +98,7 @@ bool Reach(FVector From,FVector To,double& Start)
 }
 }
 
-void FDuel::Supplies(const FVector Before[2])
+void FDuel::Supplies(const FVector Before[Capacity])
 {
     for (int K=0;K<Sites;++K)
     {
@@ -113,7 +113,7 @@ void FDuel::Supplies(const FVector Before[2])
         int Winner=-1;
         double Time=2,Distance=1.e10;
         FPlayer Award;
-        for (int I:{0,1})
+        for (int I=0;I<Capacity;++I)
         {
             const auto& P=State.P[I];
             if (!P.Alive()) continue;
@@ -144,7 +144,7 @@ void FDuel::Supplies(const FVector Before[2])
 
 void FDuel::Traps()
 {
-    for (int I:{0,1})
+    for (int I=0;I<Capacity;++I)
     {
         auto& Z=State.Traps[I];
         if (!Z.Until) continue;
@@ -154,10 +154,13 @@ void FDuel::Traps()
             Z=FTrap{};
             continue;
         }
-        const auto& Target=State.P[1-I];
-        if (!Target.Alive() || Z.Spent) continue;
         FVector From(Z.Pos);
-        if (FVector::DistSquared(From,Target.Pos)<=250*250 && !Wall(From,Target.Pos)
-            && Damage(I,1-I,40,From)) Z.Spent=1;
+        for (int J=0;J<Capacity;++J)
+        {
+            const auto& Target=State.P[J];
+            if (J==I || !Target.Alive() || (Z.Spent&(1u<<J))) continue;
+            if (FVector::DistSquared(From,Target.Pos)<=250*250 && !Wall(From,Target.Pos)
+                && Damage(I,J,40,From)) Z.Spent|=1u<<J;
+        }
     }
 }

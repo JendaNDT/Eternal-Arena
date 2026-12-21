@@ -1,5 +1,5 @@
 ﻿param(
-    [ValidateSet('Souboj','Pripojit','LAN','Host')][string]$Mode = 'Souboj',
+    [ValidateSet('Souboj','Ctyri','Pripojit','LAN','Host')][string]$Mode = 'Souboj',
     [string]$Windows = $PSScriptRoot,
     [switch]$Verify
 )
@@ -8,7 +8,8 @@ $game = (Resolve-Path -LiteralPath (Join-Path $Windows 'EternalArena\Binaries\Wi
 $common = @('-NoMessaging','-nosplash','-NoSaveConfig','-NoScreenMessages','-NoSteam')
 $children = [System.Collections.Generic.List[System.Diagnostics.Process]]::new()
 $server = $Mode -ne 'Pripojit'
-$dual = $Mode -eq 'Souboj'
+$four = $Mode -eq 'Ctyri'
+$dual = $Mode -eq 'Souboj' -or $four
 $port = 28742
 
 function Read-PrivateIp([string]$Label) {
@@ -55,6 +56,15 @@ $common += "-DuelPort=$port"
 
 function Start-ArenaProcess([string]$Name,[string[]]$Flags) {
     $options = $common + $Flags
+    if ($Name -ne 'server') {
+        $seat = switch ($Name) {
+            'right' { 2 }
+            'lowerLeft' { 3 }
+            'lowerRight' { 4 }
+            default { if ($Mode -eq 'Pripojit') { 2 } else { 1 } }
+        }
+        $options += "-DuelSeat=$seat"
+    }
     $style = 'Normal'
     if ($Name -eq 'server' -or $Verify) { $style = 'Hidden' }
     if ($Verify) {
@@ -77,10 +87,17 @@ try {
         $rect = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
         $half = [math]::Floor($rect.Width/2)
         $w = [int][math]::Min(1600, $half - 28)
-        $h = [int][math]::Min($rect.Height-90, [math]::Floor($w*9/16))
-        $y = [int]($rect.Top + ($rect.Height-$h)/2)
+        $rows = if ($four) { 2 } else { 1 }
+        $h = [int][math]::Min([math]::Floor($rect.Height/$rows)-90, [math]::Floor($w*9/16))
+        $y = [int]($rect.Top + ($rect.Height/$rows-$h)/2)
         $x = [int]($rect.Left + ($half-$w)/2)
-        $view = @('-DuelJoin','-windowed','-ForceRes',"-ResX=$w","-ResY=$h","-WinY=$y",'-ExecCmds="t.MaxFPS 60"')
+        $view = @('-DuelJoin','-windowed','-ForceRes',"-ResX=$w","-ResY=$h",'-ExecCmds="t.MaxFPS 60"')
+        if ($four) {
+            $lower = $y + [int][math]::Floor($rect.Height/2)
+            Start-ArenaProcess 'lowerRight' ($view + @("-WinX=$($x+$half)","-WinY=$lower"))
+            Start-ArenaProcess 'lowerLeft' ($view + @("-WinX=$x","-WinY=$lower"))
+        }
+        $view += "-WinY=$y"
         Start-ArenaProcess 'right' ($view + @("-WinX=$($x+$half)",'-DuelPad'))
         Start-Sleep -Milliseconds 400
         Start-ArenaProcess 'left' ($view + @("-WinX=$x"))
@@ -93,6 +110,7 @@ try {
         }
         $expected = if ($dual) { @{left='DUEL normal ammo=0 weapon=0'; right='DUEL normal ammo=0 weapon=0'} }
                     else { @{player='DUEL solo done weapon=[1-3] stock=(2|5|7) ack=[1-9]'} }
+        if ($four) { $expected.lowerLeft = $expected.left; $expected.lowerRight = $expected.right }
         foreach ($name in $expected.Keys) {
             if (!(Select-String -LiteralPath (Join-Path $logs "$name.log") -Pattern $expected[$name])) {
                 throw "Chybí výsledek klienta $name v $logs"

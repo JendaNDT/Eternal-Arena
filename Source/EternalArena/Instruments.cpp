@@ -141,7 +141,24 @@ void AFlowHUD::DrawHUD()
     {
         const FDuel& D=*R->Duel;
         const auto& P=D.Local;
-        const auto& Enemy=D.Other;
+        const auto& S=D.State;
+        const int Time=(S.Remaining+59)/60;
+        const bool End=S.Phase==Tide::Results;
+        TArray<int> Rows;
+        int Best=MIN_int32;
+        for (int I=0;I<Tide::Seats;++I) if (S.P[I].Number && (End?(S.Finalists&(1u<<I))!=0:!S.P[I].Waiting))
+        {
+            Rows.Add(I);
+            if (I!=D.Me && (End || S.P[I].Active)) Best=FMath::Max(Best,S.P[I].Score);
+        }
+        Rows.Sort([&](int A,int B)
+        {
+            const auto& Left=S.P[A]; const auto& Right=S.P[B];
+            if (!End && Left.Active!=Right.Active) return Left.Active>Right.Active;
+            if (Left.Score!=Right.Score) return Left.Score>Right.Score;
+            if (Left.Deaths!=Right.Deaths) return Left.Deaths<Right.Deaths;
+            return Left.Number<Right.Number;
+        });
         const Color Red(1,.17f,.12f), Coral(1,.32f,.22f);
         if (D.Server) return;
         auto Pill=[&](const FString& S,float Y,Color Ink,float Width=400)
@@ -153,28 +170,73 @@ void AFlowHUD::DrawHUD()
         {
             Box(0,0,W,H,Shade);
             Pill(D.Status,CY-25,Aqua,720);
-            Pill(TEXT("PŘÍLIV    /    souboj    •    Esc    zavřít"),CY+24,White);
+            Pill(TEXT("PŘÍLIV    /    FFA    •    Esc    zavřít"),CY+24,White,490);
             return;
         }
         Box(30,26,252,52,Panel); Box(30,26,5,52,Aqua);
         Text(TEXT("PŘÍLIV"),50,38,26,White);
-        Text(FString::Printf(TEXT("HRÁČ   %02d"),D.Me+1),259,42,18,Aqua,1);
-        Box(CX-106,24,212,59,Panel);
-        Text(FString::FromInt(P.Score),CX-61,33,35,Aqua,.5);
-        Text(TEXT("DUEL"),CX,46,16,Muted,.5);
-        Text(Enemy.Active?FString::FromInt(Enemy.Score):TEXT("–"),CX+61,33,35,Coral,.5);
-        Box(W-305,26,275,44,Panel);
-        Text(D.Pad?TEXT("A skok   Y zbraň   Start pomoc"):TEXT("1–4  zbraň     H / F1  pomoc"),W-167,38,18,White,.5);
+        Text(FString::Printf(TEXT("HRÁČ   %02d"),P.Number),259,42,18,Aqua,1);
+        Box(CX-209,24,418,67,Panel);
+        Box(CX-209,24,4,67,Aqua); Box(CX+205,24,4,67,Coral);
+        Text(FString::FromInt(P.Score),CX-145,27,34,Aqua,.5);
+        Text(TEXT("TY"),CX-145,68,15,Muted,.5);
+        Text(Best==MIN_int32?TEXT("–"):FString::FromInt(Best),CX+145,27,34,Coral,.5);
+        Text(TEXT("SOUPEŘ"),CX+145,68,15,Muted,.5);
+        Text(S.Phase==Tide::Warmup?TEXT("FFA"):FString::Printf(TEXT("%02d:%02d"),Time/60,Time%60),CX,26,34,White,.5);
+        Text(FString::Printf(TEXT("%d / 8    •    CÍL %d"),D.Population(),S.Goal),CX,68,15,Muted,.5);
+        Box(W-344,26,314,44,Panel);
+        Text(D.Pad?TEXT("A skok   Y zbraň   Start pomoc"):TEXT("Tab  pořadí      H / F1  pomoc"),W-187,38,18,White,.5);
+        if (End || (R->Detail && !R->Help))
+        {
+            const Color Board(.005f,.016f,.029f,.97f);
+            float X=CX-405, Y=CY-(118+Rows.Num()*25)+12;
+            Box(0,0,W,H,Color(0,0,0,.40f));
+            Box(X,Y,810,236+Rows.Num()*50,Board); Box(X,Y,810,4,End?Orange:Aqua);
+            FString Title=TEXT("POŘADÍ");
+            if (End)
+            {
+                if (S.Cancelled) Title=TEXT("ZÁPAS PŘERUŠEN");
+                else if (S.Winners&(S.Winners-1)) Title=TEXT("SDÍLENÁ VÝHRA");
+                else for (int I:Rows) if (S.Winners&(1u<<I)) Title=FString::Printf(TEXT("VÍTĚZ    /    HRÁČ %02u"),S.P[I].Number);
+            }
+            Text(Title,X+36,Y+27,36,End?Orange:Aqua);
+            Text(TEXT("CLASSIC    /    PŘÍLIV"),X+775,Y+39,19,Muted,1);
+            Text(TEXT("HRÁČ"),X+100,Y+103,18,Muted);
+            Text(TEXT("BODY"),X+445,Y+103,18,Muted,1);
+            Text(TEXT("FRAGY"),X+548,Y+103,18,Muted,1);
+            Text(TEXT("SMRTI"),X+647,Y+103,18,Muted,1);
+            Text(TEXT("MS"),X+755,Y+103,18,Muted,1);
+            float Top=Y+140;
+            for (int N=0;N<Rows.Num();++N)
+            {
+                const int I=Rows[N]; const auto& Entry=S.P[I];
+                const bool Won=End && (S.Winners&(1<<I));
+                Color Ink=Won?Orange:I==D.Me?Aqua:Entry.Active?White:Muted;
+                Box(X+24,Top,762,46,I==D.Me?Color(.016f,.14f,.17f,.99f):Color(.026f,.055f,.077f,.92f));
+                if (Won || I==D.Me) Box(X+24,Top,5,46,Ink);
+                Text(FString::Printf(TEXT("%02d"),N+1),X+45,Top+10,20,Muted);
+                Text(FString::Printf(TEXT("Hráč %02u"),Entry.Number),X+100,Top+8,23,Ink);
+                Text(Won?TEXT("VÍTĚZ"):I==D.Me?TEXT("TY"):!Entry.Active && !End?TEXT("ODEŠEL"):TEXT(""),X+275,Top+12,16,Ink);
+                Text(FString::FromInt(Entry.Score),X+445,Top+7,25,Ink,1);
+                Text(FString::FromInt(Entry.Kills),X+548,Top+9,22,White,1);
+                Text(FString::FromInt(Entry.Deaths),X+647,Top+9,22,White,1);
+                Text(Entry.Active?FString::FromInt(FMath::RoundToInt(S.Ping[I])):TEXT("–"),X+755,Top+11,19,Muted,1);
+                Top+=50;
+            }
+            Text(End?FString::Printf(TEXT("Rozcvičení za %d s"),Time):TEXT("Tab    /    zavřít tabulku"),X+36,Top+31,21,Aqua);
+            Text(FString::Printf(TEXT("60 Hz    /    korekce %.1f cm"),D.Correction),X+775,Top+31,19,Muted,1);
+            return;
+        }
         if (!D.Status.IsEmpty()) Pill(D.Status,102,Orange,720);
+        else if (P.Waiting) { Pill(TEXT("Další kolo začne po výsledcích"),102,Orange,520); return; }
+        else if (S.Phase==Tide::Warmup) Pill(TEXT("ROZCVIČENÍ    /    čekám na dalšího hráče"),102,Aqua,510);
+        else if (S.Phase==Tide::Countdown) Pill(FString::Printf(TEXT("START ZA %d s    /    příprava"),Time),102,Aqua);
+        else if (S.Phase==Tide::Locked || S.Phase==Tide::Resuming)
+            Pill(FString::Printf(TEXT("%s    /    %d"),S.Phase==Tide::Locked?TEXT("NA START"):TEXT("POKRAČUJEME"),Time),CY-103,Orange);
+        else if (S.Phase==Tide::Paused) Pill(FString::Printf(TEXT("PAUZA   /   čekám na návrat   •   %d s"),Time),102,Orange,520);
+        else if (S.Phase==Tide::Extra) Pill(TEXT("SHODA   /   prodloužení"),102,Orange);
         else if (P.Safe()) Pill(TEXT("OCHRANA   /   0,9 s"),102,Aqua,322);
         else if (D.Kill>0) Pill(TEXT("SOUPEŘ VYŘAZEN"),102,Orange,246);
-        if (R->Detail)
-        {
-            Box(30,88,252,87,Panel);
-            Text(FString::Printf(TEXT("Odezva    %.0f ms"),D.State.Ping[D.Me]),49,99,19,Aqua);
-            Text(FString::Printf(TEXT("Korekce    %.1f cm"),D.Correction),49,123,18,White);
-            Text(FString::Printf(TEXT("Server    60 Hz    /    %u"),D.State.Frame),49,146,17,Muted);
-        }
         if (!P.Alive())
         {
             Box(0,0,W,H,Color(.08f,.005f,.015f,.50f));
@@ -249,7 +311,7 @@ void AFlowHUD::DrawHUD()
             Box(0,0,W,H,Color(0,0,0,.4f));
             float X=CX-353,Y=CY-293;
             Box(X,Y,706,586,Color(.006f,.02f,.034f,.97f)); Box(X,Y,706,4,Aqua);
-            Text(TEXT("PŘÍLIV    /    SOUBOJ"),X+36,Y+27,30,Aqua);
+            Text(TEXT("PŘÍLIV    /    CLASSIC FFA"),X+36,Y+27,30,Aqua);
             Text(TEXT("H   /   F1   zavřít"),X+667,Y+34,19,Muted,1);
             auto Row=[&](int J,const TCHAR* Key,const TCHAR* Hint)
             {
@@ -263,10 +325,10 @@ void AFlowHUD::DrawHUD()
             Row(4,TEXT("2   Píst      W1 / W2"),TEXT("Výbuch / vlna nebo odraz při míření dolů"));
             Row(5,TEXT("3   Hřeben      W4 / W5"),TEXT("Devět paprsků / tři střely"));
             Row(6,TEXT("4   Vřeteno      W3"),TEXT("Přesný paprsek / šipka se zónou"));
-            Row(7,TEXT("Tab   /   L   /   Esc"),TEXT("Síťové údaje / trasy / konec"));
+            Row(7,TEXT("Tab   /   L   /   Esc"),TEXT("Tabulka a odezva / trasy / konec"));
             Row(8,TEXT("Ovladač   •   A / Y"),TEXT("Skok / zbraň    •    RT / LT střelba"));
             Text(TEXT("Předměty seber průchodem. Pro odraz na zemi zamiř alespoň 55° dolů."),CX,Y+473,19,Aqua,.5);
-            Text(TEXT("Návrat za 2 s. Ochrana končí palbou, sběrem nebo po 3 m."),CX,Y+514,19,Muted,.5);
+            Text(TEXT("25 bodů nebo 10 min    •    vlastní smrt −1    •    návrat za 2 s"),CX,Y+514,19,Muted,.5);
         }
         return;
     }
