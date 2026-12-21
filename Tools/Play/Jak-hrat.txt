@@ -1,4 +1,13 @@
-ETERNAL ARENA   /   PŘÍLIV 0.7 G
+ETERNAL ARENA   /   PŘÍLIV 0.7 H
+
+Postavy.cmd   •  36 s v enginu bez zvuku. Esc ukončí ukázku.
+ 0– 9 s   Vlna, Žár, červená výstroj pro hru každý proti každému.
+ 9–18 s   Úhyb, obyčejný skok a odraz Pístem.
+18–27 s   Rampy R1 a R3, vynoření z jímky.
+27–36 s   Sběr, přepnutí, zásah, vyřazení a ochrana po návratu.
+Tise.cmd spustí běžnou hru bez zvuku jen pro toto spuštění.
+EternalArena.exe spustí hru s původním zvukem.
+Při porovnání se starou postavou použij parametr -LegacyCrew.
 
 Zbrane.cmd    •  35 s v enginu, Esc pro předčasné ukončení.
 0–16 s   Spona, Píst, Hřeben a Vřeteno. Vždy nejprve A, pak B.
@@ -6,7 +15,7 @@ Zbrane.cmd    •  35 s v enginu, Esc pro předčasné ukončení.
 21–35 s  Stojany, odběr B1, střih na poslední sekundu, obnova a ponor.
 V zápase volí zbraně 1–4, kolečko nebo Q. Levé tlačítko drž, pravé stiskni.
 Začínáš se Sponou. W1 a W2 nesou Píst, W3 na mostě Vřeteno, W4 a W5 Hřeben.
-Všechny počítače v LAN musí mít G. Prohlídky běží místně, bez připojení.
+Pro hru v LAN použij na všech počítačích verzi 0.7 H. Prohlídky běží místně, bez připojení.
 Windows  •  Týmový souboj a každý proti všem pro 2–8 hráčů
 
 Poslech.cmd předvede zvuk v aréně během 35 sekund. Nech okno hry
@@ -120,7 +129,7 @@ Hra po LAN přes volitelný spouštěč
 Na každém PC potřebuješ stejnou celou složku Windows. Spusť LAN.cmd.
 První hráč vybere 1 a zadá místní IPv4. Enter ponechá hru bez botů.
 Může také přidat 1–6 botů a zvolit jejich úroveň. Ostatním sdělí
-adresu a kód. Používejte stejnou verzi 0.7 G, dohromady nejvýš 8 hráčů.
+adresu a kód. Používejte stejnou verzi 0.7 H, dohromady nejvýš 8 hráčů.
 Každý další vybere 2 a zadá vlastní IPv4, IPv4 hostitele a dvanáctimístný kód.
 Používej jen důvěryhodnou privátní síť se shodnými prvními třemi čísly
 adres a už povoleným UDP 28742. Přenos je nešifrovaný. Spouštěče

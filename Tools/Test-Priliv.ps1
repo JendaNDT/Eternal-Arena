@@ -14,7 +14,7 @@ $outputDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'Generated'
 
 function Invoke-PrilivTrial([string]$Name,[string]$Flags,[string]$Expected) {
     $log = Join-Path $outputDir ("{0}-{1}.log" -f $Name,[guid]::NewGuid().ToString('N'))
-    $argsList = @('-unattended','-nosplash','-RenderOffscreen','-windowed',
+    $argsList = @('-NoSound','-unattended','-nosplash','-RenderOffscreen','-windowed',
         '-ResX=1920','-ResY=1080','-ForceRes','-NoScreenMessages',('-abslog="' + $log + '"'),$Flags)
     $proc = Start-Process -FilePath $binary -ArgumentList $argsList -PassThru -WindowStyle Hidden
     if (-not $proc.WaitForExit(150000)) { throw "Timeout for $Name. Inspect PID $($proc.Id) and $log." }
@@ -25,8 +25,8 @@ function Invoke-PrilivTrial([string]$Name,[string]$Flags,[string]$Expected) {
         throw "$Name failed. Inspect $log"
     }
 }
-Invoke-PrilivTrial 'motion' '-ArenaTest -ArenaRepeat -nullrhi -NoSound' 'EA_COMPLETE 1033 checks 0 errors'
-Invoke-PrilivTrial 'keys' '-ArenaInput' 'EA_INPUT_COMPLETE errors=0'
+Invoke-PrilivTrial 'motion' '-ArenaTest -ArenaRepeat -nullrhi' 'EA_COMPLETE 1033 checks 0 errors'
+Invoke-PrilivTrial 'keys' '-ArenaInput -ExecCmds="t.MaxFPS 60"' 'EA_INPUT_COMPLETE errors=0'
 if ($Pictures) {
     Invoke-PrilivTrial 'photo' '-ArenaPhoto=1 -ExecCmds="DisableAllScreenMessages,t.MaxFPS 120"' 'EA_CAPTURE .*Priliv-9.png'
 }

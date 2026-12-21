@@ -153,7 +153,7 @@ void AFlowHUD::DrawHUD()
         Text(S.Phase==Tide::Warmup?(S.Teams?TEXT("TDM"):TEXT("FFA")):FString::Printf(TEXT("%02d:%02d"),Time/60,Time%60),CX,26,34,White,.5);
         Text(FString::Printf(TEXT("%d / 8    •    CÍL %d"),D.Population(),S.Goal),CX,68,15,Muted,.5);
         Box(W-344,26,314,44,Panel);
-        Text(R->Listen?(R->ShowArsenal?TEXT("ARZENÁL    /    Esc  ukončit"):TEXT("POSLECH    /    Esc  ukončit")):D.Pad?TEXT("A skok   Y zbraň   Start pomoc"):TEXT("Tab  pořadí      H / F1  pomoc"),W-187,38,18,White,.5);
+        Text(R->Listen?(R->ShowCrew?TEXT("POSÁDKA    /    Esc  ukončit"):R->ShowArsenal?TEXT("ARZENÁL    /    Esc  ukončit"):TEXT("POSLECH    /    Esc  ukončit")):D.Pad?TEXT("A skok   Y zbraň   Start pomoc"):TEXT("Tab  pořadí      H / F1  pomoc"),W-187,38,18,White,.5);
         if(R->Listen && !D.Listening.IsEmpty())
         {
             Box(W-444,82,414,48,Panel);

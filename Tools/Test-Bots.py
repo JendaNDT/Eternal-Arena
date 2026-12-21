@@ -76,7 +76,7 @@ def run(args):
             options+=['-SoundStats','-ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1.0']
         if name=='c0' and getattr(args,'profile',False):
             options=[x for x in options if not x.startswith(('-ExecCmds=','-DuelShots='))]
-            options+=['-ExecCmds=t.MaxFPS 0,r.Vsync 0,r.ScreenPercentage 100,r.DynamicRes.OperationMode 0',
+            options+=[f'-ExecCmds=t.MaxFPS {args.profile_cap},r.Vsync 0,r.ScreenPercentage 100,r.DynamicRes.OperationMode 0',
                       '-MeasureCurrent']
         procs[name]=subprocess.Popen(game+options,cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW,
                                      stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
@@ -146,8 +146,11 @@ def arguments():
     for k in ('rejoin','impaired','render','split','endurance','complete','exercise','teams','dry','cycle'):
         parser.add_argument('--'+k,action='store_true')
     parser.add_argument('--audio',action='store_true',help='Use the real UE audio device on rendered c0')
-    parser.add_argument('--profile',action='store_true',help='Uncapped real-time cycle, no screenshots during timing')
+    parser.add_argument('--profile',action='store_true',help='Real-time cycle, no screenshots during timing')
+    parser.add_argument('--profile-cap',type=int,default=0,help='Optional frame cap for --profile (0 = uncapped)')
     a=parser.parse_args()
+    if a.profile_cap and (not a.profile or not 30 <= a.profile_cap <= 360):
+        parser.error('Use --profile-cap 30..360 with --profile')
     if a.audio and not a.render: parser.error('Use --audio with --render')
     if a.profile and (not a.render or not a.cycle or a.exercise or a.clients!=1):
         parser.error('Use --profile with --cycle --render and one client')

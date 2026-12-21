@@ -48,6 +48,14 @@ bool FBotLayers::RunTest(const FString&)
     const auto TwinPose=FAvatarMotion::Sample(Twin,0,1./60);
     const auto CmdAfter=ToInput(Body,Fire,Skill);
     TestTrue(TEXT("Same movement gives same pose for any controller"),Pose.Center==TwinPose.Center && Pose.Swing==TwinPose.Swing);
+    TestTrue(TEXT("Local torso axes and ground are shared"), Pose.Side==400 && Pose.Forward==0 &&
+        Pose.Contact && Pose.Side==TwinPose.Side && Pose.Vertical==TwinPose.Vertical);
+    FRig HumanRig,AgentRig;
+    auto Flat=[](FVector V){return FGroundContact{V,FVector::UpVector};};
+    FAvatarMotion::Solve(HumanRig,Body,1./60.,96.,.5,0,Beam,FGesture{},false,Flat);
+    FAvatarMotion::Solve(AgentRig,Twin,1./60.,96.,.5,0,Beam,FGesture{},false,Flat);
+    for(int J=0;J<JointCount;++J)
+        TestTrue(TEXT("Identical articulated rig"),HumanRig.Joint[J].Equals(AgentRig.Joint[J],.0001));
     TestTrue(TEXT("Rendering cannot feed back"),Body.HP==28 && Body.Pos==FVector(0,0,96) && Body.Ack==16 &&
         CmdAfter.Yaw==Cmd.Yaw && CmdAfter.Right==Cmd.Right && CmdAfter.Keys==Cmd.Keys);
     Seen.Visible=FSighting{};

@@ -91,7 +91,7 @@ inline void Carrier(FCasing& G,int W)
         if(I%3==0)G.Block(Rad*(R+.58)-AxisX*.91,AxisX*.21,Tangent*1.85,Rad*.11,Ivory);
     }
 }
-inline void Carbine(FCasing& G,int W,bool First,bool Held=false)
+inline void Carbine(FCasing& G,int W,bool First,bool Held=false,bool CuffsOnly=false)
 {
     const C Stripe=Tints[W],Paint=Paints[W];
     auto Tube=[&](V3 P,double Run,double Radius,C Metal,int Steps=16)
@@ -266,7 +266,7 @@ inline void Carbine(FCasing& G,int W,bool First,bool Held=false)
     if(First || Held)
     {
         const V3 Support=Cuff(W,0),Trigger=Cuff(W,1);
-        if(First)
+        if(First && !CuffsOnly)
         {
             Sleeve(G,{-24,10,-16},Trigger,6.4,4.1,Rubber);
             Sleeve(G,Support-V3(31,13,3),Support,6.4,4.3,Rubber);

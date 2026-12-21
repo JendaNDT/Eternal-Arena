@@ -56,7 +56,7 @@ public:
     void AudioCheck();
     TSharedPtr<class FPlantAudio> SoundStage;
     int WarningLevel=8;
-    bool ShowArsenal=false,Steady=false,Listen=false,AudioTest=false;
+    bool ShowCrew=false,ShowArsenal=false,Steady=false,Listen=false,AudioTest=false;
     void RunChecks();
     void InputChecks();
     bool CheckInputs=false, TrailsOn=true;

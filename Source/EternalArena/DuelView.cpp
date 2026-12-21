@@ -2,13 +2,14 @@
 #include "AvatarMotion.h"
 #include "Practice.h"
 #include "PrilivArena.h"
-#include "CurrentEquipment.h"
+#include "CrewSuit.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "ProceduralMeshComponent.h"
 using namespace Tide;
 
 void FPeerModel::Clear()
 {
+    for(auto* Component:Segments) if(Component!=Shell && IsValid(Component))Component->DestroyComponent();
     for (auto* Cmp:{Shell,Head,Leg[0],Leg[1],Forearm[0],Forearm[1],Field,Badge,Hand[0],Hand[1],Hand[2],Hand[3]})
         if (IsValid(Cmp)) Cmp->DestroyComponent();
     *this=FPeerModel{};
@@ -19,6 +20,7 @@ void FDuel::ClearView()
 {
     if (IsValid(R.Plant)) R.Plant->FloodView(0.,false);
     for (auto& M:Models) M.Clear();
+    for(auto* Cuff:Sleeves)if(IsValid(Cuff))Cuff->DestroyComponent();
     for (auto* V:WeaponBody) if (IsValid(V)) V->DestroyComponent();
     for (auto* V:Slide) if (IsValid(V)) V->DestroyComponent();
     if (IsValid(FX)) FX->DestroyComponent();
@@ -44,6 +46,7 @@ void FDuel::Discharge(uint32 Id,uint32 Seq,int Mode)
     R.Tone(ShotVoice(Mode));
     Kick=Mechanism=1;
     LastMode=Mode;
+    if(Mode==Boost){ LocalAction.Identify(Id); LocalAction.Launch=1.; }
     if (Lab || R.ShowArsenal) UE_LOG(LogTemp,Display,TEXT("GEAR impulse life=%u seq=%u mode=%d"),Id,Seq,Mode);
 }
 
@@ -74,18 +77,56 @@ void FDuel::ToolsView(double Dt,FVector Eye,double Bob)
         WeaponBody[I]->SetVisibility(Visible);
         Slide[I]->SetVisibility(Visible);
     }
+    for(auto* Cuff:Sleeves)if(Cuff)Cuff->SetVisibility(Local.Alive());
     if(!Local.Alive())return;
+    if(Arms.Life!=Local.Life || !Arms.Ready)
+    {
+        Arms=FRig{};Arms.Ready=true;Arms.Life=Local.Life;
+        Arms.WasGround=Local.Ground!=0; Arms.Rise=Local.Safe()?1.:0.;
+    }
+    LocalAction.Identify(Local.Life);
+    if(Local.Ground && !Arms.WasGround)Arms.Land=FMath::Clamp(Arms.Plant/700.,.25,1.);
+    Arms.Plant=Local.Ground?0.:FMath::Max(Arms.Plant,-Local.Speed.Z);
+    Arms.WasGround=Local.Ground!=0;
+    Arms.Clock+=Dt;
+    Arms.Sway=FMath::Lerp(Arms.Sway,FMath::Clamp(FRotator(0,Local.Yaw,0).UnrotateVector(Local.Speed).Y/800.,-1.,1.),1.-exp(-Dt*14.));
+    Arms.Land=FMath::Max(0.,Arms.Land-Dt*4.);
+    Arms.Rise=FMath::Max(0.,Arms.Rise-Dt*2.7);
+    LocalAction.Pickup=FMath::Max(0.,LocalAction.Pickup-Dt*3.);
+    LocalAction.Launch=FMath::Max(0.,LocalAction.Launch-Dt*2.6);
+    const double Weight=(R.Steady || LegacyCrew)?0.:1.;
+    const double Offset=Weight*(Arms.Land*2.2+Arms.Rise*3.8+LocalAction.Pickup*2.9+
+        FMath::Clamp(Local.Speed.Z/700.,-1.,1.)+LocalAction.Launch*.85+sin(Arms.Clock*4.1)*.14);
     // Keep an identical projection in the near field. The model stays inside
     // the camera's free space even if the player leans into a corner.
     const FQuat Look=R.Look.Quaternion();
-    const FQuat Aim=Look*FRotator(4+Pull*3.-Dip*12,-8,Dip*21).Quaternion();
-    V3 Shift=Look.RotateVector({42-Pull*3.4,21.5+Bob,-23.3+.59*Bob-Dip*7});
+    const FQuat Aim=Look*FRotator(4+Pull*3.-Dip*12,-8,Dip*21+Weight*(3.8*Arms.Sway-LocalAction.Pickup*7.)).Quaternion();
+    V3 Shift=Look.RotateVector({42-Pull*3.4,21.5+Bob-.8*Weight*Arms.Sway,-23.3+.59*Bob-Dip*7-Offset});
     FHitResult Block;
     const V3 Reach=Shift+Aim.RotateVector(Skiff::Tip(W,false));
     const double Scale=Wall(Eye,Eye+Reach*.64,10,&Block)?
         FMath::Clamp(.64*Block.Time,.235,.64):.64;
     const FTransform Pose(Aim,Eye+Shift*Scale,V3(Scale));
     WeaponBody[W]->SetWorldTransform(Pose);
+    if(!LegacyCrew)
+    {
+        for(int I=0;I<2;++I)
+        {
+            if(SleeveTeam!=Local.Team || !Sleeves[I])
+            {
+                if(IsValid(Sleeves[I]))Sleeves[I]->DestroyComponent();
+                Strait::FCasing Mesh;
+                Breaker::Bracer(Mesh,Breaker::FLivery(Local.Team),true);
+                Sleeves[I]=R.Plant->Finish(Mesh);
+                Sleeves[I]->SetCastShadow(false);
+            }
+            const FVector Elbow=Eye+Look.RotateVector(V3(13.,I?35.:-9.,-31.-Weight*Bob))*Scale;
+            const FVector Wrist=Pose.TransformPosition(Skiff::Cuff(W,I));
+            auto Q=FRotationMatrix::MakeFromXZ(Wrist-Elbow,Look.GetAxisZ()).ToQuat();
+            Sleeves[I]->SetWorldTransform(FTransform(Q,Elbow,V3((Wrist-Elbow).Size()/29.,Scale*.84,Scale*.84)));
+        }
+        SleeveTeam=Local.Team;
+    }
     double Drive=sin(UE_PI*Mechanism)*Mechanism*(R.Steady?.21:1.);
     double Spin=(1.-Mechanism*Mechanism)*(LastMode==Disc?720.:W==3?90.:30.);
     if (R.Steady) Spin=0.;
@@ -109,6 +150,10 @@ void FDuel::Present(const FCue& Event)
         if (Mine) Discharge(Event.Life,Event.Input,Event.Kind);
         else
         {
+            auto& Model=Models[Event.Owner];
+            Model.KickLife=Event.Life?Event.Life:Remote[Event.Owner].Life;
+            Model.Action.Identify(Model.KickLife);
+            if(Event.Kind==Boost)Model.Action.Launch=1.;
             Models[Event.Owner].Mode=Event.Kind;
             Models[Event.Owner].Kick=1;
             R.WorldTone(ShotVoice(Event.Kind),FVector(Event.A));
@@ -119,6 +164,12 @@ void FDuel::Present(const FCue& Event)
     if (Event.Kind==Bounce) R.WorldTone(40,FVector(Event.A));
     if (Event.Kind==Fizzle) R.WorldTone(Event.Amount==Shard?41:Event.Amount==Dart?42:43,FVector(Event.A),.78f);
     if (Event.Kind==Burst) R.WorldTone(13,FVector(Event.A));
+    if(Event.Kind==Collect && Event.Amount<Sites && Site[Event.Amount].Type<=3)
+    {
+        auto& Gesture=Mine?LocalAction:Models[Event.Owner].Action;
+        Gesture.Identify(Event.Life);
+        Gesture.Pickup=1.;
+    }
     if (Event.Kind==Collect && !Mine)
     {
         const auto Point=FVector(Event.A)+AxisZ*65;
@@ -133,6 +184,7 @@ void FDuel::Present(const FCue& Event)
         }
         else
         {
+            Models[Event.Victim].HitLife=Event.TargetLife?Event.TargetLife:Remote[Event.Victim].Life;
             Models[Event.Victim].Hit=1;
             if (Mine) { Mark=1; Points=Event.Amount; R.Tone(11); }
         }
@@ -158,7 +210,7 @@ void FDuel::Visuals(double Dt)
         for (int I=0;I<4;++I)
         {
             Strait::FCasing Gun;
-            Skiff::Carbine(Gun,I,true);
+            Skiff::Carbine(Gun,I,true,false,!LegacyCrew);
             WeaponBody[I]=R.Plant->Current?R.Plant->Finish(Gun):Part(Gun);
             WeaponBody[I]->SetCastShadow(false);
             Strait::FCasing Mechanic;
@@ -506,6 +558,7 @@ void FDuel::DrawSites(double Dt)
 
 void FDuel::DrawPlayer(int Slot,double Dt)
 {
+    if(!LegacyCrew){CrewView(Slot,Dt);return;}
     auto& M=Models[Slot];
     const auto& Body=Remote[Slot];
     M.Kick=FMath::Max(0.,M.Kick-7*Dt);
@@ -572,7 +625,7 @@ void FDuel::DrawPlayer(int Slot,double Dt)
     {
         const auto Eye=R.GetActorLocation()+AxisZ*R.T.Eye;
         const auto Point=Body.Pos+AxisZ*136.;
-        M.Badge->SetVisibility(Enemy && !Wall(Eye,Body.Pos));
+        M.Badge->SetVisibility(Enemy && BadgeVisible(Eye,Body.Pos,Point));
         M.Badge->SetWorldLocationAndRotation(Point,(Eye-Point).Rotation());
         M.Badge->SetWorldScale3D(V3(FMath::Clamp(FVector::Dist(Eye,Point)/1190.,.84,3.8)));
     }

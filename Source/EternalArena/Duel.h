@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "SoundEdges.h"
 #include "TideCycle.h"
+#include "CrewRig.h"
 
 class FPrilivMesh;
 class ARunner;
@@ -137,6 +138,10 @@ struct FPeerModel
 {
     UProceduralMeshComponent *Shell=nullptr,*Head=nullptr,*Hand[4]={},*Field=nullptr,*Leg[2]={},*Forearm[2]={};
     uint8 Side=0;
+    UProceduralMeshComponent* Segments[JointCount]={};
+    FRig Rig;
+    FGesture Action;
+    uint32 KickLife=0,HitLife=0;
     UProceduralMeshComponent* Badge=nullptr;
     void Clear();
     int Mode=-1;
@@ -188,6 +193,16 @@ public:
     void DrawSpray(class FPrilivMesh& G);
     void SoundWalk(double Dt);
     void ArsenalWalk(double Dt);
+    void CrewWalk(double Dt);
+    void CrewChecks();
+    void CrewView(int Slot,double Dt);
+    bool BadgeVisible(FVector Eye,FVector Body,FVector Label) const;
+    bool LegacyCrew=false, CrewChecked=false;
+    Tide::FRig Arms;
+    Tide::FGesture LocalAction;
+    UProceduralMeshComponent* Sleeves[2]={};
+    int SleeveTeam=-1;
+    int CrewMarker=0;
     int ExhibitStep=-1;
     struct FImpulse { uint32 Life=0, Seq=0; int Mode=-1; };
     FImpulse Predicted[64];

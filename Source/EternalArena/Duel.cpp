@@ -53,6 +53,7 @@ void Datagram(FSocket* Socket,const T& Data,const FInternetAddr& To)
 FDuel::FDuel(ARunner& In,const FSession* Options) : R(In)
 {
     const TCHAR* Args=FCommandLine::Get();
+    LegacyCrew=FParse::Param(Args,TEXT("LegacyCrew"));
     Embedded=Options!=nullptr;
     Server=Options?Options->Host:FParse::Param(Args,TEXT("DuelHost"));
     State.Teams=Server && (Options?Options->Teams:FParse::Param(Args,TEXT("TeamPlay")));
@@ -594,6 +595,9 @@ void FDuel::Interpolate(double Dt)
         Body.Pos=FMath::Lerp(A.P[I].Pos,B.P[I].Pos,Alpha);
         FRotator Rot=FMath::Lerp(A.P[I].Aim(),B.P[I].Aim(),Alpha);
         Body.Yaw=Rot.Yaw; Body.Pitch=Rot.Pitch;
+        // Sample contact and velocity at the same instant as the rendered root.
+        Body.Ground=Alpha<.5?A.P[I].Ground:B.P[I].Ground;
+        Body.Speed=FMath::Lerp(A.P[I].Speed,B.P[I].Speed,Alpha);
         break;
     }
     }
@@ -669,7 +673,7 @@ void FDuel::ClientFrame()
 
 void FDuel::Tick(float Dt)
 {
-    if(R.Listen && !Server){ if(R.ShowArsenal) ArsenalWalk(Dt); else SoundWalk(Dt); return; }
+    if(R.Listen && !Server){ if(R.ShowCrew) CrewWalk(Dt); else if(R.ShowArsenal) ArsenalWalk(Dt); else SoundWalk(Dt); return; }
 #if !UE_BUILD_SHIPPING
     if (Survey) { Survey->Tick(*this); return; }
 #endif
