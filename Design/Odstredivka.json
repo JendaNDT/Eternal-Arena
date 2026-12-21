@@ -1,0 +1,43 @@
+{
+  "schema": 1, "id": "Odstredivka", "revision": "Navrh-01",
+  "status": "draft: no tool or code reads this file yet, see Docs/Odstredivka.md",
+  "frame": "m: east,south,up; yaw clockwise from east; points at feet",
+  "arena": {"size": [64,64], "ceiling": 16, "shell": 0.4, "kill_below": -3,
+            "shaft_xyxy": [20,20,44,44]},
+  "gravity_cycle": {"full": 20, "low": 5.5, "full_s": 60, "warn_s": 5, "low_s": 30, "ramp_s": 1.5},
+  "decks_note": "xyxyz: fifth value is the top surface, solid down to the floor",
+  "decks_xyxyz": {
+    "G1":[10,10,54,20,4], "G2":[10,44,54,54,4], "G3":[10,20,20,44,4], "G4":[44,20,54,44,4],
+    "Pillar":[30,30,34,34,4],
+    "V1":[10,10,18,18,8], "V2":[46,10,54,18,8], "V3":[10,46,18,54,8], "V4":[46,46,54,54,8]
+  },
+  "slabs_note": "xyxyz: fifth value is the top surface, thickness 0.4",
+  "slabs_xyxyz": {
+    "Walkway":[31,20,33,30,4],
+    "Axis1":[18,18,46,21,12], "Axis2":[18,43,46,46,12], "Axis3":[18,21,21,43,12], "Axis4":[43,21,46,43,12]
+  },
+  "ramps": {
+    "R1": {"low":[2,32,0], "high":[10,32,4], "width":6, "shape":"wedge"},
+    "R2": {"low":[62,32,0], "high":[54,32,4], "width":6, "shape":"wedge"},
+    "R3": {"low":[32,2,0], "high":[32,10,4], "width":6, "shape":"wedge"},
+    "R4": {"low":[32,62,0], "high":[32,54,4], "width":6, "shape":"wedge"},
+    "R5": {"low":[26,13,4], "high":[18,13,8], "width":4, "shape":"wedge"},
+    "R6": {"low":[38,13,4], "high":[46,13,8], "width":4, "shape":"wedge"},
+    "R7": {"low":[26,51,4], "high":[18,51,8], "width":4, "shape":"wedge"},
+    "R8": {"low":[38,51,4], "high":[46,51,8], "width":4, "shape":"wedge"}
+  },
+  "spawns_xyzyaw": {
+    "S1":[5,16,0,0], "S2":[5,26,0,0], "S3":[5,48,0,0], "S4":[59,16,0,180],
+    "S5":[59,38,0,180], "S6":[59,48,0,180], "S7":[16,5,0,90], "S8":[38,5,0,90],
+    "S9":[48,5,0,90], "S10":[16,59,0,270], "S11":[26,59,0,270], "S12":[48,59,0,270],
+    "S13":[15,24,4,0], "S14":[49,40,4,180]
+  },
+  "pickups": {
+    "W1":[14,32,4,"piston"], "W2":[50,32,4,"piston"], "W3":[32,44.5,12,"spindle"],
+    "W4":[5,5,0,"comb"], "W5":[59,59,0,"comb"],
+    "B1":[32,32,4,"plate50"], "B2":[50,14,8,"plate25"], "B3":[14,50,8,"plate25"],
+    "H1":[59,5,0,"health25"], "H2":[5,59,0,"health25"],
+    "H3":[32,13,4,"health25"], "H4":[32,51,4,"health25"],
+    "M1":[20,5,0,"ammo"], "M2":[44,59,0,"ammo"], "M3":[5,44,0,"ammo"], "M4":[59,20,0,"ammo"]
+  }
+}

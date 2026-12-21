@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "Prekladiste",
+  "revision": "Navrh-01",
+  "status": "draft: no tool or code reads this file yet, see Docs/Prekladiste.md",
+  "frame": "m: east,south,up; yaw clockwise from east; points at feet",
+  "arena": {"size": [72, 56], "ceiling": 16, "shell": 0.4, "kill_below": -3},
+  "notes": {"decks_xyxyz": "fifth value is the top surface, solid down to the floor", "slabs_xyxyz": "fifth value is the top surface, thickness 0.4", "walls_xyxyzz": "bottom and top", "movers_xyxyzz": "one box per state: bottom and top; collision switches in one step"},
+  "cycle": {"states": ["A", "B", "C"], "state_s": 60, "warn_s": 5, "move_s": 2, "credit_s": 3},
+  "decks_xyxyz": {
+    "DockN": [0,0,72,10,4],
+    "DockS": [0,46,72,56,4],
+    "TowerW": [0,18,6,34,8],
+    "TowerE": [66,22,72,38,8]
+  },
+  "slabs_xyxyz": {"Gantry": [6, 26, 66, 30, 8]},
+  "movers_xyxyzz": {
+    "K1": {"A":[18,10,22,22,0,4],"B":[12,20,16,32,0,4],"C":[22,10,26,22,0,4]},
+    "K2": {"A":[18,22,22,34,0,4],"B":[26,28,30,40,0,4],"C":[22,34,26,46,0,4]},
+    "K3": {"A":[18,34,22,46,0,4],"B":[38,10,42,22,0,4],"C":[32,22,36,34,0,4]},
+    "K4": {"A":[34,16,38,28,0,4],"B":[50,10,54,22,0,4],"C":[46,10,50,22,0,4]},
+    "K5": {"A":[46,28,50,40,0,4],"B":[50,22,54,34,0,4],"C":[46,34,50,46,0,4]},
+    "K6": {"A":[58,10,62,22,0,4],"B":[50,34,54,46,0,4],"C":[38,22,42,34,0,4]}
+  },
+  "ramps": {
+    "R1": {"low":[68,18,0],"high":[68,10,4],"width":6,"shape":"wedge"},
+    "R2": {"low":[4,38,0],"high":[4,46,4],"width":6,"shape":"wedge"},
+    "R3": {"low":[30,12,0],"high":[38,12,4],"width":4,"shape":"wedge"},
+    "R4": {"low":[42,44,0],"high":[34,44,4],"width":4,"shape":"wedge"},
+    "R5": {"low":[3,10,4],"high":[3,18,8],"width":6,"shape":"wedge"},
+    "R6": {"low":[69,46,4],"high":[69,38,8],"width":6,"shape":"wedge"}
+  },
+  "spawns_xyzyaw": {
+    "S1": [12,5,4,90],
+    "S2": [28,5,4,90],
+    "S3": [44,5,4,90],
+    "S4": [60,5,4,90],
+    "S5": [68,4,4,180],
+    "S6": [12,51,4,270],
+    "S7": [28,51,4,270],
+    "S8": [44,51,4,270],
+    "S9": [60,51,4,270],
+    "S10": [4,52,4,0],
+    "S11": [3,30,8,0],
+    "S12": [69,26,8,180],
+    "S13": [64,24,0,180],
+    "S14": [8,34,0,0]
+  },
+  "pickups": {
+    "W1": [20,5,4,"piston"],
+    "W2": [52,51,4,"piston"],
+    "W3": [36,28,8,"spindle"],
+    "W4": [56,42,0,"comb"],
+    "W5": [8,28,0,"comb"],
+    "B1": [28,18,0,"plate50"],
+    "B2": [3,26,8,"plate25"],
+    "B3": [69,30,8,"plate25"],
+    "H1": [50,5,4,"health25"],
+    "H2": [22,51,4,"health25"],
+    "H3": [44,14,0,"health25"],
+    "H4": [28,44,0,"health25"],
+    "M1": [36,5,4,"ammo"],
+    "M2": [36,51,4,"ammo"],
+    "M3": [64,28,0,"ammo"],
+    "M4": [16,40,0,"ammo"]
+  }
+}
