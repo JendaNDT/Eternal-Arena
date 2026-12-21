@@ -160,6 +160,11 @@ void AFlowHUD::DrawHUD()
             return Left.Number<Right.Number;
         });
         const Color Red(1,.17f,.12f), Coral(1,.32f,.22f);
+        auto Label=[](const Tide::FPlayer& V)
+        {
+            return V.Bot?FString::Printf(TEXT("Bot %02u   •   úr. %d"),V.Number,int(V.Bot)):
+                FString::Printf(TEXT("Hráč %02u"),V.Number);
+        };
         if (D.Server) return;
         auto Pill=[&](const FString& S,float Y,Color Ink,float Width=400)
         {
@@ -197,7 +202,7 @@ void AFlowHUD::DrawHUD()
             {
                 if (S.Cancelled) Title=TEXT("ZÁPAS PŘERUŠEN");
                 else if (S.Winners&(S.Winners-1)) Title=TEXT("SDÍLENÁ VÝHRA");
-                else for (int I:Rows) if (S.Winners&(1u<<I)) Title=FString::Printf(TEXT("VÍTĚZ    /    HRÁČ %02u"),S.P[I].Number);
+                else for (int I:Rows) if (S.Winners&(1u<<I)) Title=FString::Printf(TEXT("VÍTĚZ    /    %s"),*Label(S.P[I]));
             }
             Text(Title,X+36,Y+27,36,End?Orange:Aqua);
             Text(TEXT("CLASSIC    /    PŘÍLIV"),X+775,Y+39,19,Muted,1);
@@ -215,12 +220,12 @@ void AFlowHUD::DrawHUD()
                 Box(X+24,Top,762,46,I==D.Me?Color(.016f,.14f,.17f,.99f):Color(.026f,.055f,.077f,.92f));
                 if (Won || I==D.Me) Box(X+24,Top,5,46,Ink);
                 Text(FString::Printf(TEXT("%02d"),N+1),X+45,Top+10,20,Muted);
-                Text(FString::Printf(TEXT("Hráč %02u"),Entry.Number),X+100,Top+8,23,Ink);
+                Text(Label(Entry),X+100,Top+8,23,Ink);
                 Text(Won?TEXT("VÍTĚZ"):I==D.Me?TEXT("TY"):!Entry.Active && !End?TEXT("ODEŠEL"):TEXT(""),X+275,Top+12,16,Ink);
                 Text(FString::FromInt(Entry.Score),X+445,Top+7,25,Ink,1);
                 Text(FString::FromInt(Entry.Kills),X+548,Top+9,22,White,1);
                 Text(FString::FromInt(Entry.Deaths),X+647,Top+9,22,White,1);
-                Text(Entry.Active?FString::FromInt(FMath::RoundToInt(S.Ping[I])):TEXT("–"),X+755,Top+11,19,Muted,1);
+                Text(Entry.Active && !Entry.Bot?FString::FromInt(FMath::RoundToInt(S.Ping[I])):TEXT("–"),X+755,Top+11,19,Muted,1);
                 Top+=50;
             }
             Text(End?FString::Printf(TEXT("Rozcvičení za %d s"),Time):TEXT("Tab    /    zavřít tabulku"),X+36,Top+31,21,Aqua);

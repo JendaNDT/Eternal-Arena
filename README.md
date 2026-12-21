@@ -1,28 +1,34 @@
-# Eternal Arena • Příliv 0.4
+# Eternal Arena • Příliv 0.5
 
 **Classic Deathmatch pro 2–8 hráčů.** Všichni proti všem, čtyři zbraně, osm způsobů střelby a 16 společných stanovišť. Odraz se pomocí Pístu na ochoz, vezmi Vřeteno a zajisti si rampu šipkou. Dole u turbíny tě může soupeř zaskočit vějířem Hřebenu. Vyhrává 25 bodů nebo nejlepší skóre po 10 minutách.
+
+**První hra proti botům** se spustí přes **Boti.cmd**. Hraješ proti třem botům na úrovni 3 z 5. Odpočet začne po připojení. Rozběhni se ke zbrani, číslem ji vyber a sleduj soupeře u turbíny. Přes **Tab** vidíš skóre i úroveň botů. Na první seznámení zkus přes **Nastavit-boty.cmd** volby **1**, **2**, **1** pro jedno okno a dva začínající soupeře.
 
 **Chceš si všechny zbraně vyzkoušet sám?** Spusť **Host.cmd**. Hned můžeš sbírat a střílet. Nápovědu otevřeš přes **H**. Samotné **EternalArena.exe** spouští původní pohybový trénink.
 
 ## Hraní ve Windows
 
-V sestavené složce **Windows** spusť **Souboj.cmd**. Otevře dvě okna a samostatný místní server. Klikni do levého okna pro myš a klávesnici. Pravé umí současně číst první ovladač XInput. Bez ovladače přepínej okna přes Alt + Tab. Číslo hráče určí pořadí připojení. Server skončí šest sekund po odchodu posledního hráče, při výpadku klienta připočti pět sekund. Před novým spuštěním počkej na uvolnění portu.
+V sestavené složce **Windows** vyber jeden ze spouštěčů. Pro dva lidi na jednom PC spusť **Souboj.cmd**. Otevře dvě okna a samostatný místní server. Klikni do levého okna pro myš a klávesnici. Pravé umí současně číst první ovladač XInput. Bez ovladače přepínej okna přes Alt + Tab. Číslo hráče určí pořadí připojení. Server skončí šest sekund po odchodu posledního hráče, při výpadku klienta připočti pět sekund. Před novým spuštěním počkej na uvolnění portu.
 
 | Spuštění | K čemu slouží |
 |---|---|
+| `Boti.cmd` | Jeden hráč a tři boti, běžná pravidla Classic |
+| `Nastavit-boty.cmd` | 1, 2 nebo 4 okna, dále počet botů a společná obtížnost 1–5. Míst zbývá postupně 7, 6 nebo 4. |
 | `Souboj.cmd` | Dva pohledy na jednom počítači, každý s limitem 60 FPS |
 | `Ctyri.cmd` | Čtyři okna na jednom PC. Myš ovládá aktivní okno, XInput přísluší pravému hornímu. |
 | `Host.cmd` a poté `Pripojit.cmd` | Místní server s jedním hráčem a samostatné přidání nebo návrat druhého |
 | `LAN.cmd` | 2–8 počítačů v důvěryhodné domácí síti podle postupu níže |
 | `EternalArena.exe` nebo Play v editoru | Sólový trénink |
 
-Spouštěče používají PowerShell 7 (`pwsh.exe`). Pro ruční místní spuštění lze ve složce Windows otevřít Příkazový řádek a použít přímo hru.
+Spouštěče používají PowerShell 7 (`pwsh.exe`). Spouštěče Host, Souboj a Ctyri zachovávají hru bez botů. Pro ruční místní spuštění lze ve složce Windows otevřít Příkazový řádek a použít přímo hru.
 
 ```bat
 start "" EternalArena.exe -DuelHost -nullrhi -NoSound -unattended -NoMessaging
 start "" EternalArena.exe -DuelJoin -DuelSeat=1 -windowed -ResX=960 -ResY=540 -WinX=0 -WinY=80 -NoMessaging
 start "" EternalArena.exe -DuelJoin -DuelSeat=2 -windowed -ResX=960 -ResY=540 -WinX=970 -WinY=80 -DuelPad -NoMessaging
 ```
+
+Volby `-Bots=3 -BotLevel=3` na řádku s `-DuelHost` přidají tři boty. První klient může hrát rovnou, druhý se může připojit za běhu. Po odchodu posledního člověka se místní server vypne i s boty.
 
 ## Jak probíhá zápas
 
@@ -63,7 +69,7 @@ Bedna M doplní munici do všech nesených zbraní. Brnění B pohltí polovinu 
 ### Dva až osm počítačů v domácí síti
 
 1. Přenes celou složku Windows na všechny herní počítače. Na každém zjisti místní IPv4 aktivního adaptéru přes `ipconfig`. Spouštěč přijme soukromé adresy se stejnými prvními třemi čísly, například `192.168.1.20` a `192.168.1.21`.
-2. Na prvním PC spusť **LAN.cmd**, vyber **1** a zadej svou místní adresu. Otevře se hra. Ostatním sděl adresu a vygenerovaný dvanáctimístný kód. Okno s kódem pak můžeš zavřít klávesou Enter.
+2. Na prvním PC spusť **LAN.cmd**, vyber **1** a zadej svou místní adresu. Enter zachová hru bez botů. Můžeš také přidat 1–6 botů a zvolit obtížnost. Počítej s nejvýše osmi místy včetně botů a používej všude verzi 0.5. Otevře se hra. Ostatním sděl adresu a vygenerovaný dvanáctimístný kód. Okno s kódem pak můžeš zavřít klávesou Enter.
 3. Na každém dalším PC spusť **LAN.cmd**, vyber **2**, zadej vlastní adresu, adresu prvního PC a kód. Všichni hrajete myší a klávesnicí. Pro návrat zopakuj tento krok, dokud hostitel hraje.
 4. Přenos používá UDP 28742. Kód omezuje náhodné připojení, přenos je nešifrovaný. Používej výhradně v důvěryhodné síti s již povoleným provozem. Spouštěč nemění firewall ani směrovač. Při blokovaném spojení zůstává dostupná místní dvojice. Dvě fyzická zařízení zatím nebyla ověřena.
 
@@ -110,11 +116,12 @@ Po prvním sestavení editorového cíle spusť ve stejném prostředí následu
 $out = Join-Path (Get-Location) 'Artifacts'
 & "$ue\Build\BatchFiles\RunUAT.bat" BuildCookRun "-project=$p" -nop4 -utf8output -unattended -platform=Win64 -clientconfig=Development -build -cook -map=/Game/Maps/L_Priliv -stage -pak -iostore -archive "-archivedirectory=$out" -nocompileeditor -nosign
 Copy-Item -Path .\Tools\Play\* -Destination "$out\Windows"
-& "$out\Windows\Souboj.cmd"
+& "$out\Windows\Boti.cmd"
 ```
 
 ## Podklady a ověření
 
+- [Boti 0.5, navigace, rozhraní pohybu a výsledky testů](Docs/Boti.md)
 - [Jak se mapa skládá a jak ji aktualizovat](Docs/Import.md)
 - [Classic 0.4, protokol, opakování zkoušek a výsledky](Docs/Classic.md)
 - [Plán dalších verzí a proměnlivých arén](Docs/Plan.md)
@@ -128,4 +135,4 @@ Mapa už obsahuje data. Pro běžné hraní ani první sestavení není třeba P
 
 ### Rozsah verze
 
-Hra podporuje až osm živých hráčů se shodnou verzí a individuální trénink. Classic má schopnosti vypnuté. Boti, týmy, menu, proměnlivé arény, vlajky a volitelný Enhanced patří do dalších verzí. Sestavuje se Příliv. Ostatní mapy ve složce Design jsou návrhy.
+Hra podporuje až osm hráčů celkem včetně volitelných serverových botů a individuální trénink. Classic má schopnosti vypnuté. Týmy, menu, proměnlivé arény, vlajky a volitelný Enhanced patří do dalších verzí. Sestavuje se Příliv. Ostatní mapy ve složce Design jsou návrhy.

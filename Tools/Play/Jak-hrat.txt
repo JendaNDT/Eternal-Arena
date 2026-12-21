@@ -1,5 +1,12 @@
-ETERNAL ARENA   /   PŘÍLIV 0.4
+ETERNAL ARENA   /   PŘÍLIV 0.5
 Windows  •  Classic Deathmatch pro 2–8 hráčů nebo trénink
+
+Boti.cmd       Jedno okno, ty a 3 boti na obtížnosti 3 z 5.
+Nastavit-boty.cmd    Vyber počet oken, botů a obtížnost 1 až 5.
+               Pro sólo můžeš mít 1–7 botů, ve dvou oknech 1–6
+               a ve čtyřech 1–4. Místní server se spustí sám.
+               Tab ukáže body, úmrtí a úroveň každého bota.
+               Vyšší úrovně rychleji reagují a lépe načasují sběr.
 
 Souboj.cmd     Dvě okna na tomto PC. Klikni do levého pro klávesnici
                a myš. V pravém lze současně hrát ovladačem XInput.
@@ -52,7 +59,9 @@ Tab měří skoky. Zdraví a střelivo tu obnovíš také pomocí R.
 
 Hra po LAN
 Na každém PC potřebuješ stejnou celou složku Windows. Spusť LAN.cmd.
-První hráč vybere 1, zadá svoji místní IPv4 a sdělí ostatním adresu a kód.
+První hráč vybere 1 a zadá místní IPv4. Enter ponechá hru bez botů.
+Může také přidat 1–6 botů a zvolit jejich úroveň. Ostatním sdělí
+adresu a kód. Používejte stejnou verzi 0.5, dohromady nejvýš 8 hráčů.
 Každý další vybere 2 a zadá vlastní IPv4, IPv4 hostitele a dvanáctimístný kód.
 Používej jen důvěryhodnou privátní síť se shodnými prvními třemi čísly
 adres a už povoleným UDP 28742. Přenos je nešifrovaný. Spouštěče

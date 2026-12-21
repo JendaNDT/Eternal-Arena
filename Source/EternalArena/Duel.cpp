@@ -1,4 +1,5 @@
 #include "Duel.h"
+#include "Bots.h"
 #include <limits>
 #include "Practice.h"
 #include "PrilivArena.h"
@@ -154,6 +155,15 @@ FDuel::FDuel(ARunner& In) : R(In)
     if (Trial && !Server && FParse::Value(Args,TEXT("TrialId="),TrialId))
         Out.Identity=FGuid(1,1,1,TrialId+1);
 #endif
+    if (Server) ConfigureBots();
+#if !UE_BUILD_SHIPPING
+    if (Probe && !Server && !Lab && FParse::Value(Args,TEXT("BotProbe="),ProbeLength))
+    {
+        BotProbe=true;
+        FParse::Value(Args,TEXT("BotObserver="),ProbeSlot);
+        Out.Identity=FGuid(1,5,1,ProbeSlot+1);
+    }
+#endif
     Status=TEXT("Připojuji se k místnímu serveru…");
     UE_LOG(LogTemp,Display,TEXT("DUEL ready host=%d port=%d lab=%d input=%d"),Server,Port,Lab,int(sizeof(Out)));
 }
@@ -176,6 +186,7 @@ void FDuel::Accept(const FInputPacket& In,const TSharedRef<FInternetAddr>& Addr)
     int I=-1, Free=-1, Returning=-1;
     for (int J=Seats-1;J>=0;--J)
     {
+        if (Bots && J>=Seats-Bots->Count) continue;
         if (Peers[J].Addr)
         {
             if (*Peers[J].Addr==*Addr) I=J;
@@ -229,6 +240,7 @@ void FDuel::Accept(const FInputPacket& In,const TSharedRef<FInternetAddr>& Addr)
         }
         Joined.Active=1; Joined.Waiting=Wait;
         if (!Wait) Spawn(I);
+        if (Bots) SeatBots();
         UE_LOG(LogTemp,Display,TEXT("DUEL join slot=%d frame=%u"),I,State.Frame);
         UE_LOG(LogTemp,Display,TEXT("FFA seated slot=%d id=%u phase=%d score=%d deaths=%d wait=%d"),I,Joined.Number,int(State.Phase),Joined.Score,Joined.Deaths,Wait);
     }
@@ -288,7 +300,7 @@ void FDuel::HostFrame()
 {
     ++State.Tick;
     for (int I=0;I<Seats;++I) if (Peers[I].Addr && (Peers[I].Leaving || Last-Peers[I].Heard>5)) Disconnect(I);
-    bool Any=false;
+    bool Any=Bots && Bots->Accelerated;
     for (auto& Peer:Peers) if (Peer.Addr) Any=true;
     if (!Any && Last-Heard>(Ever?6.:90.))
     {
@@ -301,6 +313,7 @@ void FDuel::HostFrame()
     if (Trial) TestMatch();
 #endif
     if (!Legacy()) BeginStep();
+    if (Bots && !Any) return;
     if (!State.Frozen())
     {
         ++State.Frame;
@@ -314,7 +327,14 @@ void FDuel::HostFrame()
             FIntent C;
             C.Yaw=P.Yaw; C.Pitch=P.Pitch; C.Weapon=P.Weapon;
             auto& Q=Peers[I].Queue;
-            if (!Q.IsEmpty())
+            if (P.Bot)
+            {
+                BotIntent(I,C);
+                if (!ValidIntent(C) || C.Life!=P.Life || C.Seq!=P.Ack+1)
+                    UE_LOG(LogTemp,Fatal,TEXT("Invalid server bot input"));
+                P.Ack=C.Seq;
+            }
+            else if (!Q.IsEmpty())
             {
                 C=Q[0]; Q.RemoveAt(0,1,EAllowShrinking::No);
                 P.Ack=C.Seq;
@@ -326,6 +346,7 @@ void FDuel::HostFrame()
         Projectiles();
         Traps();
         Supplies(Before);
+        if (Bots && Bots->Trace) TraceBots();
         if (!Legacy()) EndStep();
         if (!State.Frozen()) for (int I=0;I<Seats;++I)
         {
@@ -485,6 +506,7 @@ void FDuel::ClientFrame()
 #if !UE_BUILD_SHIPPING
         if (Legacy()) Script(C);
         else if (Trial) FireTrial(C);
+        else if (BotProbe) DriveProbe(C);
         else if (WalkTest) SingleClient(C);
 #endif
         for (int K=0;K<3;++K) Out.Input[K]=Out.Input[K+1];
@@ -502,6 +524,19 @@ void FDuel::Tick(float Dt)
     double Now=FPlatformTime::Seconds();
     double Delta=FMath::Min(.15,Now-Last);
     Last=Now; Total+=Delta;
+#if !UE_BUILD_SHIPPING
+    // Isolated local exercise: never accept a datagram, run real simulation steps only.
+    if (Server && Bots && Bots->Accelerated)
+    {
+        for (int K=0;K<60 && State.Phase!=Results;++K) HostFrame();
+        if (State.Phase==Results)
+        {
+            UE_LOG(LogTemp,Display,TEXT("BOT exercise finished"));
+            FPlatformMisc::RequestExit(false);
+        }
+        return;
+    }
+#endif
     Receive();
     if (!Server)
     {
@@ -547,7 +582,8 @@ void FDuel::Tick(float Dt)
     ReceiptTime-=Delta;
     Visuals(Delta);
 #if !UE_BUILD_SHIPPING
-    if (Trial || LongRun || OutageTest) WatchMatch();
+    if (BotProbe) WatchProbe();
+    else if (Trial || LongRun || OutageTest) WatchMatch();
     else if (Lab || Probe) Observe();
 #endif
 }

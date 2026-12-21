@@ -128,7 +128,7 @@ void FDuel::Encode(int I,bool Inspect)
             int16(FMath::RoundToInt(FRotator::NormalizeAxis(P.Yaw)*100)),int16(FMath::RoundToInt(P.Pitch*100)),
             uint16(FMath::Clamp(FMath::RoundToInt(State.Ping[J]*10),0,50000)),uint8(P.HP),uint8(P.Armor),
             uint8(P.Ammo),uint8(P.Comb),uint8(P.Spindle),P.Weapon,P.Owned,
-            uint8(P.Active|(P.Ground<<1)|(P.Waiting<<2)|(P.Safe()?8:0))};
+            uint8(P.Active|(P.Ground<<1)|(P.Waiting<<2)|(P.Safe()?8:0)|(P.Bot<<4))};
     }
     const auto& P=State.P[I];
     const double Motion[]={P.Pos.X,P.Pos.Y,P.Pos.Z,P.Speed.X,P.Speed.Y,P.Speed.Z,P.Normal.X,P.Normal.Y,P.Normal.Z,
@@ -216,7 +216,8 @@ void FDuel::Decode(const uint8* Data,int Size)
             P.HP=V.HP; P.Armor=V.Armor; P.Ammo=V.Ammo; P.Comb=V.Comb; P.Spindle=V.Spindle;
             P.Weapon=V.Weapon; P.Owned=V.Owned;
             P.Active=V.Flags&1; P.Ground=(V.Flags>>1)&1; P.Waiting=(V.Flags>>2)&1; P.Shield=(V.Flags&8)?1:0;
-            if (V.Flags>15 || !Valid(P)) return;
+            P.Bot=V.Flags>>4;
+            if (P.Bot>5 || (P.Bot && J==H.Slot) || !Valid(P)) return;
         }
         auto& P=S.P[H.Slot];
         auto& M=B.Motion;

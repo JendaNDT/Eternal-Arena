@@ -1,4 +1,5 @@
 #include "Duel.h"
+#include "AvatarMotion.h"
 #include "Practice.h"
 #include "PrilivArena.h"
 #include "PrilivMesh.h"
@@ -325,7 +326,7 @@ void FDuel::DrawSites(double Dt)
 void FDuel::DrawPlayer(int Slot,double Dt)
 {
     auto& M=Models[Slot];
-    auto& Body=Remote[Slot];
+    const auto& Body=Remote[Slot];
     M.Kick=FMath::Max(0.,M.Kick-7*Dt);
     M.Hit=FMath::Max(0.,M.Hit-5*Dt);
     if (!M.Shell && !Body.Alive()) return;
@@ -394,10 +395,11 @@ void FDuel::DrawPlayer(int Slot,double Dt)
     for (int I=0;I<4;++I) M.Hand[I]->SetVisibility(Enemy && Body.Weapon==I);
     if (Enemy)
     {
-        M.Walk+=Body.Speed.Size2D()*Dt*.023;
+        const auto Motion=FAvatarMotion::Sample(Body,M.Walk,Dt);
+        M.Walk=Motion.Phase;
         FRotator Yaw(0,Body.Yaw,0);
-        const double Swing=Body.Ground?sin(M.Walk)*FMath::Min(1.,Body.Speed.Size2D()/300.):.68;
-        const V3 Mid=Body.Pos+AxisZ*(4*FMath::Abs(Swing));
+        const double Swing=Motion.Swing;
+        const V3 Mid=Motion.Center;
         M.Shell->SetWorldLocationAndRotation(Mid,Yaw);
         M.Head->SetWorldLocationAndRotation(Mid+AxisZ*65,Body.Aim());
         M.Hand[Body.Weapon]->SetWorldLocationAndRotation(Mid+AxisZ*32+Yaw.RotateVector({(Body.Weapon?32.:0.)-M.Kick*6,10,0}),Body.Aim());

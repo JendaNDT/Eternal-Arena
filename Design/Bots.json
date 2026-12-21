@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "map": "Priliv",
+  "rethink_s": 0.65,
+  "sight_m": 52,
+  "fov_deg": 155,
+  "memory_s": 2.4,
+  "waypoint_m": 0.77,
+  "retreat_hp": 52,
+  "avoid_m": 5,
+  "recover_s": 1.25,
+  "profiles": [
+    {"reaction_s":0.65, "error_deg":6.2, "turn_dps":185, "aggression":0.23, "timer_s":0, "lead":0.12},
+    {"reaction_s":0.46, "error_deg":4.3, "turn_dps":235, "aggression":0.39, "timer_s":0, "lead":0.31},
+    {"reaction_s":0.31, "error_deg":2.7, "turn_dps":295, "aggression":0.57, "timer_s":1.2, "lead":0.52},
+    {"reaction_s":0.21, "error_deg":1.65, "turn_dps":370, "aggression":0.74, "timer_s":2.6, "lead":0.76},
+    {"reaction_s":0.14, "error_deg":0.8, "turn_dps":480, "aggression":0.90, "timer_s":4.0, "lead":0.95}
+  ]
+}

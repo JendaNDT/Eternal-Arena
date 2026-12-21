@@ -86,10 +86,11 @@ void FDuel::Spawn(int I)
     }
     if (Index<0) { P.Active=1; P.HP=0; P.Return=.15; return; }
     Used[Index]=Last;
+    const uint8 Level=P.Bot;
     auto Stats=static_cast<FStats&>(P);
     Reservations[I].Source=-1;
     P=FPlayer{};
-    P.Active=1; P.Life=++Life; static_cast<FStats&>(P)=Stats;
+    P.Active=1; P.Life=++Life; P.Bot=Level; static_cast<FStats&>(P)=Stats;
     P.Pos=P.Spawn=Place; P.Yaw=Yaw;
     Peers[I].Queue.Reset();
     UE_LOG(LogTemp,Display,TEXT("DUEL spawn slot=%d S%d life=%u hp=%d ammo=%d shield=%.1f rank=%.1f"),
@@ -222,7 +223,7 @@ void FDuel::Shoot(int I,int Kind)
         // The displayed snapshot has travelled to the player AND the intent has travelled back.
         // Include display interpolation and bound the whole history search to 250 ms.
         int Frames=Delay+FMath::Clamp(FMath::RoundToInt(State.Ping[I]*.06)+Peers[I].Queue.Num(),0,11);
-        const auto& Past=History.Num()>=Frames?History[History.Num()-Frames]:State;
+        const auto& Past=!P.Bot && History.Num()>=Frames?History[History.Num()-Frames]:State;
         const int Rays=Kind==Fan?9:1;
         const double Reach=Kind==Fan?2400:Kind==Needle?8000:4800;
         int DamageSum[Capacity]={};

@@ -1,12 +1,29 @@
 ﻿param(
     [ValidateSet('Souboj','Ctyri','Pripojit','LAN','Host')][string]$Mode = 'Souboj',
     [string]$Windows = $PSScriptRoot,
+    [ValidateRange(0,7)][int]$Bots = 0,
+    [ValidateRange(1,5)][int]$BotLevel = 3,
+    [switch]$ConfigureBots,
     [switch]$Verify
 )
 $ErrorActionPreference = 'Stop'
 $game = (Resolve-Path -LiteralPath (Join-Path $Windows 'EternalArena\Binaries\Win64\EternalArena.exe')).Path
 $common = @('-NoMessaging','-nosplash','-NoSaveConfig','-NoScreenMessages','-NoSteam')
 $children = [System.Collections.Generic.List[System.Diagnostics.Process]]::new()
+function Read-ArenaNumber([string]$Label,[int]$Min,[int]$Max,[int]$DefaultValue) {
+    do {
+        $raw = Read-Host "$Label ($Min–$Max, Enter = $DefaultValue)"
+        if ([string]::IsNullOrWhiteSpace($raw)) { return $DefaultValue }
+        if ($raw -match '^[0-9]$' -and [int]$raw -ge $Min -and [int]$raw -le $Max) { return [int]$raw }
+    } while ($true)
+}
+if ($ConfigureBots) {
+    Write-Host 'PŘÍLIV  /  CLASSIC    1 = sólo   2 = dvě okna   3 = čtyři okna'
+    $Mode = @('Host','Souboj','Ctyri')[(Read-ArenaNumber 'Spuštění' 1 3 1)-1]
+    $slots = switch ($Mode) { 'Host' {7} 'Souboj' {6} 'Ctyri' {4} }
+    $Bots = Read-ArenaNumber 'Počet botů' 1 $slots 3
+    $BotLevel = Read-ArenaNumber 'Obtížnost od začátečníka po experta' 1 5 3
+}
 $server = $Mode -ne 'Pripojit'
 $four = $Mode -eq 'Ctyri'
 $dual = $Mode -eq 'Souboj' -or $four
@@ -37,6 +54,10 @@ if ($Mode -eq 'LAN') {
     $server = $choice -eq '1'
     $local = Read-PrivateIp 'Moje místní IPv4'
     if ($server) {
+        if (!$PSBoundParameters.ContainsKey('Bots')) {
+            $Bots = Read-ArenaNumber 'Počet botů v LAN, až 8 hráčů celkem' 0 6 0
+            if ($Bots) { $BotLevel = Read-ArenaNumber 'Obtížnost' 1 5 3 }
+        }
         $remote = $local
         $bytes = [byte[]]::new(8)
         $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
@@ -52,6 +73,8 @@ if ($Mode -eq 'LAN') {
         ($local -replace '\.\d+$','') -ne ($remote -replace '\.\d+$','')) { throw 'Zkontroluj místní adresy a kód.' }
     $common += @("-DuelLAN=$remote","-DuelBind=$local")
 }
+$windowsCount = if ($four) {4} elseif ($dual -or $Mode -eq 'LAN') {2} else {1}
+if ($Bots -and (!$server -or $windowsCount + $Bots -gt 8)) { throw 'Boty vybírá hostitel. Celkem může hrát nejvýš 8 hráčů.' }
 $common += "-DuelPort=$port"
 
 function Start-ArenaProcess([string]$Name,[string[]]$Flags) {
@@ -70,7 +93,8 @@ function Start-ArenaProcess([string]$Name,[string[]]$Flags) {
     if ($Verify) {
         $options += ('-abslog="' + (Join-Path $logs "$Name.log") + '"')
         if ($Name -ne 'server') { $options += '-DuelProbe' }
-        if ($Name -eq 'player') { $options += '-DuelWalk' }
+        if ($Bots -and $Name -ne 'server') { $options += @('-BotProbe=540',"-BotObserver=$seat") }
+        elseif ($Name -eq 'player') { $options += '-DuelWalk' }
     }
     $child = Start-Process -FilePath $game -WorkingDirectory $Windows -ArgumentList $options -PassThru -WindowStyle $style
     $children.Add($child)
@@ -78,7 +102,7 @@ function Start-ArenaProcess([string]$Name,[string[]]$Flags) {
 
 try {
     if ($server) {
-        Start-ArenaProcess 'server' @('-DuelHost','-nullrhi','-NoSound','-unattended','-ExecCmds="t.MaxFPS 120"')
+        Start-ArenaProcess 'server' @('-DuelHost','-nullrhi','-NoSound','-unattended','-ExecCmds="t.MaxFPS 120"',"-Bots=$Bots","-BotLevel=$BotLevel")
         Start-Sleep -Milliseconds 900
         if ($children[0].HasExited) { throw 'Server se nespustil. Ověř adresu a dostupnost portu.' }
     }
@@ -111,6 +135,10 @@ try {
         $expected = if ($dual) { @{left='DUEL normal ammo=0 weapon=0'; right='DUEL normal ammo=0 weapon=0'} }
                     else { @{player='DUEL solo done weapon=[1-3] stock=(2|5|7) ack=[1-9]'} }
         if ($four) { $expected.lowerLeft = $expected.left; $expected.lowerRight = $expected.right }
+        if ($Bots) {
+            if (!(Select-String -LiteralPath (Join-Path $logs 'server.log') -Pattern "BOT configured n=$Bots level=$BotLevel ")) { throw 'Server nepoužil zvolený profil.' }
+            foreach ($key in @($expected.Keys)) { $expected[$key]='BOT probe done' }
+        }
         foreach ($name in $expected.Keys) {
             if (!(Select-String -LiteralPath (Join-Path $logs "$name.log") -Pattern $expected[$name])) {
                 throw "Chybí výsledek klienta $name v $logs"

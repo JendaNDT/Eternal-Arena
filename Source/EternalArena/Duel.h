@@ -9,7 +9,8 @@ class UProceduralMeshComponent;
 // Win64 local duel protocol. Both ends must use the same build. All distances in cm.
 namespace Tide
 {
-constexpr uint32 Protocol=0x45410401;
+constexpr uint32 Protocol=0x45410501;
+struct FBotTeam;
 constexpr int Capacity=16, Seats=8, ProjectilesMax=128, MaxBytes=1200;
 enum EPhase : uint8 { Warmup, Countdown, Locked, Play, Extra, Paused, Resuming, Results };
 struct FRules
@@ -76,7 +77,7 @@ struct FPlayer : FStats
     int32& Stock(int W) { return W==2?Comb:W==3?Spindle:Ammo; }
     int32 Count(int W) const { return W==2?Comb:W==3?Spindle:W==1?Ammo:0; }
     uint32 Life=0, Ack=0;
-    uint8 Ground=1, Weapon=0, Active=0, Waiting=0;
+    uint8 Ground=1, Weapon=0, Active=0, Waiting=0, Bot=0;
     bool Alive() const { return Active && !Waiting && HP>0; }
     bool Safe() const { return Alive() && Clock<Shield; }
     FRotator Aim() const { return FRotator(Pitch,Yaw,0); }
@@ -204,6 +205,18 @@ private:
     void Read(const FState& S);
     void Disconnect(int I);
     void HostFrame();
+    TSharedPtr<Tide::FBotTeam> Bots;
+    void ConfigureBots();
+    void SeatBots();
+    void BotIntent(int Slot,Tide::FIntent& C);
+    void TraceBots();
+    bool BotProbe=false;
+#if !UE_BUILD_SHIPPING
+    int ProbeLength=0, ProbeSlot=0;
+    uint32 ProbeBegin=0, ProbeRound=0, ProbePhase=999;
+    void DriveProbe(Tide::FIntent& C);
+    void WatchProbe();
+#endif
     void ClientFrame();
     void Controls(float Dt);
     void Interpolate(double Dt);

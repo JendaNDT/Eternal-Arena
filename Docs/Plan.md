@@ -46,6 +46,8 @@ Možné cesty, rozhodnutí patří do verze 0.4: úspornější zápis stavu hr�
 
 ## Boti
 
+Ve verzi 0.5 se na Přílivu hraje Classic s volitelnými boty na pěti úrovních. [Popis chování, rozhraní pro další pohybové akce a zkoušky](Boti.md) odlišuje hotovou část od dalších plánů. Role pro týmy, řetězené skoky a navigace odrazem Pístu zůstávají otevřené.
+
 - Bot běží jen na serveru a vyrábí stejný vstup jako klient (`FIntent`). Simulace, zásahy ani pravidla se kvůli němu nemění.
 - Navigace jde po grafu tras uloženém v datech mapy. `routes_xyz` v [Priliv.json](../Design/Priliv.json) je dobrý základ. Hrany nesou druh pohybu: běh, skok, pád, odraz Pístem.
 - Rozhodování boduje možnosti: bojovat, ustoupit, jít pro zbraň, brnění, zdraví nebo vlajku. Vybere nejlepší a po chvíli hodnotí znovu.

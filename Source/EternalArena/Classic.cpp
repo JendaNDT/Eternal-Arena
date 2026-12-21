@@ -94,9 +94,11 @@ void FDuel::ResetArena(bool Staging)
         auto& Peer=Peers[I];
         Peer.Queue.Reset(); Peer.Event=State.LastCue;
         uint32 Id=State.P[I].Number;
+        const uint8 Level=State.P[I].Bot;
         State.P[I]=FPlayer{};
         Reservations[I]=FSeat{};
         if (!Peer.Confirmed) continue;
+        State.P[I].Bot=Level;
         State.P[I].Number=Id?Id:++Number;
         Reservations[I].Identity=Peer.Identity;
     }

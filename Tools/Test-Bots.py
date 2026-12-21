@@ -1,0 +1,244 @@
+"""Win64 UE tests on loopback. No client can write game state."""
+from pathlib import Path
+import argparse
+import collections
+from datetime import datetime
+import math
+import re
+import runpy
+import subprocess
+import tempfile
+import time
+
+ROOT=Path(__file__).resolve().parents[1]
+support=runpy.run_path(str(ROOT/'Tools/Test-Classic.py'))
+Route, endpoint=support['Route'], support['endpoint']
+
+
+def run(args):
+    with endpoint() as sock:
+        host=sock.getsockname()
+    folder=ROOT/'Generated'
+    folder.mkdir(exist_ok=True)
+    folder=Path(tempfile.mkdtemp(prefix='bots-',dir=folder))
+    print(folder,flush=True)
+    game=[str(args.game.resolve(strict=True))]
+    if 'UnrealEditor' in args.game.name:
+        game += [str(ROOT/'EternalArena.uproject'),'-game',
+                 '-ini:EditorPerProjectUserSettings:[/Script/ModelContextProtocol.ModelContextProtocolSettings]:bAutoStartServer=False']
+    procs, routes={},[]
+
+    def log(name):
+        p=folder/(name+'.log')
+        return p.read_text(encoding='utf-8',errors='replace') if p.exists() else ''
+
+    def wait(name,pattern,limit=60):
+        deadline=time.monotonic()+limit
+        while not re.search(pattern,log(name)):
+            if procs[name].poll() is not None or time.monotonic()>deadline:
+                raise RuntimeError(f'{name} missing {pattern} in {folder}')
+            time.sleep(.15)
+
+    def start(name,slot=0,frames=0):
+        server=name=='server'
+        port=host[1]
+        if not server and args.impaired:
+            link=Route(host)
+            routes.append(link)
+            port=link.sock.getsockname()[1]
+            link.start()
+        options=['-unattended','-NoMessaging','-nop4','-nosplash','-nosound','-NoLiveCoding',
+                 '-NoScreenMessages','-NoSaveConfig','-FORCELOGFLUSH',f'-abslog={folder/name}.log',
+                 f'-DuelPort={port}','-ExecCmds=t.MaxFPS '+('120' if server else '60')]
+        if args.exercise:
+            options.remove("-FORCELOGFLUSH")
+        if server:
+            options+=['-DuelHost',f'-Bots={args.bots}',f'-BotLevel={args.level}','-BotTrace']
+            if args.endurance:
+                options+=['-BotEndurance']
+            if args.exercise:
+                options+=['-BotExercise']
+        else:
+            options+=['-DuelJoin','-DuelProbe',f'-BotProbe={frames}',f'-BotObserver={slot}']
+        if server or not args.render or slot>1:
+            options+=['-nullrhi']
+        else:
+            options+=['-windowed','-RenderOffscreen','-ForceRes',f'-DuelShots={folder}',
+                      '-ResX=960' if args.split else '-ResX=1920','-ResY=540' if args.split else '-ResY=1080']
+        procs[name]=subprocess.Popen(game+options,cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW,
+                                     stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
+        wait(name,'DUEL ready' if server else 'DUEL connected')
+        print('ready',name,flush=True)
+
+    def finish(name,limit):
+        assert procs[name].wait(timeout=limit)==0,name
+        assert not re.search(r'Fatal error|: Error: |Ensure condition failed|cosmetic backlog|send retry',log(name)), name
+
+    try:
+        start('server')
+        if args.exercise:
+            finish('server',160)
+            verify(folder,args)
+            return
+        length=0 if args.endurance or args.complete else args.seconds*60
+        start('c0',0,length)
+        wait('server',r'FFA phase=3 ')
+        began=time.monotonic()
+        for i in range(1,args.clients):
+            start(f'c{i}',i,720 if args.rejoin and i==1 else length)
+        if args.rejoin:
+            finish('c1',60)
+            wait('server','DUEL leave slot=1')
+            start('back',1,length)
+        finish('c0',740 if not length else args.seconds+40)
+        duration=time.monotonic()-began
+        for name in procs:
+            if name not in ('server','c0'):
+                finish(name,70)
+        finish('server',30)
+        if routes:
+            assert all(link.failure is None and link.is_alive() for link in routes)
+            n,lost,dup,late=(sum(getattr(link,k) for link in routes) for k in ('total','lost','duplicates','delayed'))
+            delays=[s for link in routes for s in link.lags]
+            sizes=[max(link.maximum[k] for link in routes) for k in range(5)]
+            print('WIRE',n,'lost',lost,'duplicate',dup,'delayed',late,'mean ms',round(1000*sum(delays)/len(delays),2),'bytes',sizes)
+            assert .009<lost/n<.011 and min(delays)>=.04 and dup and late and max(sizes)<=1200
+        print('client wall seconds including exit',round(duration,2))
+        verify(folder,args)
+    finally:
+        for link in routes:
+            link.end.set()
+            link.join(2)
+        for proc in procs.values():
+            if proc.poll() is None:
+                proc.terminate()
+                proc.wait(15)
+
+
+def arguments():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('game',type=Path)
+    parser.add_argument('--bots',type=int,choices=range(1,8),default=3)
+    parser.add_argument('--clients',type=int,choices=range(1,8),default=1)
+    parser.add_argument('--level',type=int,choices=range(1,6),default=3)
+    parser.add_argument('--seconds',type=int,default=60)
+    parser.add_argument('--read',type=Path)
+    for k in ('rejoin','impaired','render','split','endurance','complete','exercise'):
+        parser.add_argument('--'+k,action='store_true')
+    a=parser.parse_args()
+    if not __debug__ or a.clients+a.bots>8 or a.seconds<15 or (a.clients<2 and a.rejoin):
+        parser.error('Require asserts, 2..8 players, >=15 seconds and >=2 clients for rejoin')
+    if a.exercise and (a.bots<2 or a.endurance or a.complete or a.impaired or a.rejoin):
+        parser.error('Isolated exercise requires 2..7 bots and no network options')
+    return a
+
+def windows(rows,seconds):
+    """Minimum box diagonal over all continuous same-life intervals (4 Hz)."""
+    length=4*seconds
+    for i in range(length,len(rows)):
+        window=rows[i-length:i+1]
+        a,b=window[0],window[-1]
+        if a[2]!=b[2] or b[3]<=0 or a[0]+seconds*60!=b[0]:
+            continue
+        coords=[r[4:7] for r in window]
+        span=math.sqrt(sum((max(c)-min(c))**2 for c in zip(*coords)))/100
+        yield round(span,2),a[0],a[2]
+
+
+def verify(folder,args):
+    server=(folder/'server.log').read_text(encoding='utf-8',errors='replace')
+    steps=collections.defaultdict(list)
+    for line in re.findall(r'BOT step (.*)',server):
+        row=list(map(int,line.split()))
+        steps[row[1]].append(row)
+    bad=[]
+    assert len(steps)==args.bots
+    for i,rs in steps.items():
+        short=list(windows(rs,6))
+        long=list(windows(rs,12))
+        minimum6=min(short,default=None)
+        minimum12=min(long,default=None)
+        print('slot',i,'eligible windows 6/12 s',len(short),len(long))
+        counts=[sum(max(x[k] for x in rs if x[2]==life) for life in {x[2] for x in rs}) for k in range(9,14)]
+        decks=sorted(set(r[6] for r in rs if r[6] in (0,400,800)))
+        recover=len(re.findall(rf'BOT escape i={i} ',server))
+        print('slot',i,'samples',len(rs),'min6/12',minimum6,minimum12,'escapes',recover,
+              'shots/alt/jump/pick/heal',counts,'score/K/D',rs[-1][14:17],'decks',decks)
+        if (minimum6 and minimum6[0]<3) or (minimum12 and minimum12[0]<8):
+            bad.append(i)
+        if args.exercise or args.endurance:
+            assert len(rs)>=2400 and short and counts[0]>0 and counts[3]>0 and len(decks)>=2
+            # At high density every life may be shorter than 12 s. Check the
+            # longest available whole-second span instead, with a stricter
+            # 8 m requirement, and still require 12 s in the smaller games.
+            if not long:
+                assert args.exercise and args.bots>3
+                for seconds in range(11,5,-1):
+                    alt=min(windows(rs,seconds),default=None)
+                    if alt:
+                        print('slot',i,'longest window',seconds,'min',alt)
+                        assert alt[0]>=8
+                        break
+    print('confined slots',bad)
+    truth=dict(re.findall(r'BOT truth (\d+) (.+)',server))
+    assert f'BOT configured n={args.bots} level={args.level}' in server
+    if args.exercise:
+        assert 'BOT exercise finished' in server and 'DUEL join ' not in server
+        assert all(len(rs)>=2400 for rs in steps.values())
+        assert not bad,bad
+        print('EXERCISE PASS')
+        return
+    assert 'DUEL idle shutdown' in server
+    ping=list(map(float,re.findall(r'BOT RTT i=\d+ ms=([\d.]+)',server)))
+    assert ping, "missing measured RTT"
+    if ping:
+        average=sum(ping)/len(ping)
+        print('RTT samples, mean ms',len(ping),round(average,2))
+        assert average>=80 if args.impaired else average<60
+    assert 'BOT unseen attack' not in server
+    for logfile in sorted(folder.glob('*.log')):
+        if logfile.name=='server.log':continue
+        txt=logfile.read_text(encoding='utf-8',errors='replace')
+        assert 'BOT probe done' in txt
+        full=compared=0
+        checked=set()
+        for frame,board in re.findall(r'BOT view (\d+) (.+)',txt):
+            if frame not in truth or frame in checked: continue
+            checked.add(frame)
+            assert truth[frame]==board,(logfile.name,frame,board,truth[frame])
+            players=[list(map(int,p.split(','))) for p in board.split()]
+            assert sum(p[1]==args.level for p in players)==args.bots
+            if len(players)==args.bots+args.clients:full+=1
+            compared+=1
+        print(logfile.stem,'matched boards',compared,'full',full)
+        assert compared>=5 and full>0
+    if args.rejoin:
+        seats=re.findall(r'FFA seated slot=1 id=(\d+) phase=\d+ score=(-?\d+) deaths=(\d+)',server)
+        print('rejoined',seats)
+        assert len(seats)==2 and seats[0][0]==seats[1][0] and int(seats[1][2])>=1
+    if args.complete or args.endurance:
+        assert 'FFA phase=7 ' in server and 'cancelled=1' not in server
+        if args.endurance:
+            begin=int(re.search(r'FFA phase=3 tick=\d+ frame=(\d+)',server)[1])
+            after=int(re.search(r'FFA phase=[47] tick=\d+ frame=(\d+)',server)[1])
+            assert after-begin==36000
+            stamps=re.findall(r'\[([0-9.:-]+)\]\[.*?FFA phase=[347] ',server)
+            a,b=(datetime.strptime(t,'%Y.%m.%d-%H.%M.%S:%f') for t in stamps[:2])
+            wall=(b-a).total_seconds()
+            print('regulation steps',after-begin,'server wall seconds',wall)
+            assert 598<=wall<610
+            assert re.search(r'BOT pickup .* site=H[1-4] task=3',server)
+            assert re.search(r'BOT pickup .* site=W3 ',server)
+            assert all(rs[-1][15]>0 and rs[-1][16]>0 for rs in steps.values())
+        else:
+            assert max(map(int,re.findall(r'FFA final id=\d+ score=(-?\d+) ',server)))>=25
+    assert not bad,bad
+    print('BOTS PASS')
+
+
+if __name__=='__main__':
+    args=arguments()
+    if args.read:
+        verify(args.read,args)
+    else:
+        run(args)
