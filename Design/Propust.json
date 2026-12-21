@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "Propust",
+  "revision": "Navrh-01",
+  "status": "draft: no tool or code reads this file yet, see Docs/Propust.md",
+  "frame": "m: east,south,up; yaw clockwise from east; points at feet",
+  "arena": {"size": [96, 40], "ceiling": 16, "shell": 0.4, "kill_below": -3},
+  "notes": {"decks_xyxyz": "fifth value is the top surface, solid down to the floor", "slabs_xyxyz": "fifth value is the top surface, thickness 0.4", "walls_xyxyzz": "bottom and top", "movers_xyxyzz": "one box per state: bottom and top; collision switches in one step"},
+  "mode": "ctf",
+  "cycle": {"states": ["upper", "lower"], "state_s": 45, "warn_s": 5, "credit_s": 3},
+  "flags_xyz": {"west": [5, 20, 4], "east": [91, 20, 4]},
+  "decks_xyxyz": {
+    "BaseW": [0,0,20,40,4],
+    "BaseE": [76,0,96,40,4],
+    "C1": [32,18,36,22,3],
+    "C2": [60,18,64,22,3],
+    "C3": [38,4,42,8,3],
+    "C4": [54,4,58,8,3],
+    "C5": [38,32,42,36,3],
+    "C6": [54,32,58,36,3]
+  },
+  "slabs_xyxyz": {"Catwalk": [20, 16, 76, 24, 8]},
+  "walls_xyxyzz": {
+    "PierN": [47,0,49,8,0,16],
+    "PierS": [47,32,49,40,0,16],
+    "Sill": [47,8,49,32,4,7.6],
+    "HeadN": [47,8,49,16,8,16],
+    "HeadS": [47,24,49,32,8,16]
+  },
+  "movers_xyxyzz": {"GateUpper": {"upper": [47, 16, 49, 24, 15.6, 16], "lower": [47, 16, 49, 24, 8, 16]}, "GateLower": {"upper": [47, 8, 49, 32, 0, 4], "lower": [47, 8, 49, 32, -0.1, 0]}},
+  "ramps": {
+    "R1": {"low":[28,8,0],"high":[20,8,4],"width":6,"shape":"wedge"},
+    "R2": {"low":[28,32,0],"high":[20,32,4],"width":6,"shape":"wedge"},
+    "R3": {"low":[68,8,0],"high":[76,8,4],"width":6,"shape":"wedge"},
+    "R4": {"low":[68,32,0],"high":[76,32,4],"width":6,"shape":"wedge"},
+    "R5": {"low":[12,20,4],"high":[20,20,8],"width":8,"shape":"wedge"},
+    "R6": {"low":[84,20,4],"high":[76,20,8],"width":8,"shape":"wedge"}
+  },
+  "spawns_xyzyaw": {
+    "W1": [3,6,4,0],
+    "W2": [3,14,4,0],
+    "W3": [3,26,4,0],
+    "W4": [3,34,4,0],
+    "W5": [10,4,4,0],
+    "W6": [10,36,4,0],
+    "W7": [16,27,4,0],
+    "E1": [93,6,4,180],
+    "E2": [93,14,4,180],
+    "E3": [93,26,4,180],
+    "E4": [93,34,4,180],
+    "E5": [86,4,4,180],
+    "E6": [86,36,4,180],
+    "E7": [80,27,4,180]
+  },
+  "pickups": {
+    "W1": [14,6,4,"piston"],
+    "W2": [82,6,4,"piston"],
+    "W3": [34,20,8,"spindle"],
+    "W4": [62,20,8,"spindle"],
+    "W5": [26,20,0,"comb"],
+    "W6": [70,20,0,"comb"],
+    "B1": [14,34,4,"plate25"],
+    "B2": [82,34,4,"plate25"],
+    "H1": [40,20,0,"health25"],
+    "H2": [56,20,0,"health25"],
+    "H3": [8,30,4,"health25"],
+    "H4": [88,30,4,"health25"],
+    "M1": [34,36,0,"ammo"],
+    "M2": [62,36,0,"ammo"],
+    "M3": [34,4,0,"ammo"],
+    "M4": [62,4,0,"ammo"]
+  }
+}
