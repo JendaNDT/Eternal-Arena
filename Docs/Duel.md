@@ -50,6 +50,8 @@ python -B Tools/Test-Duel.py $g --normal
 
 ## Naměřeno v sestavě Windows Development 0.2
 
+Údaje tabulky pocházejí z prvního úplného srovnání revize `fe7383c`. Po něm následovala oprava upozornění na munici a nový průchod z čistého klonu, popsaný níže.
+
 | Scéna | Výsledek při místním spojení i při ztrátách |
 |---|---|
 | 1 • pohyb a oprava | Druhý hráč viděl běh, vrchol 122,5 cm a otočení na 125°. Po odchylce 25 cm přišla oprava, po zastavení rozdíl 0,000 cm. |
@@ -77,5 +79,16 @@ Druhý klient se přidal za chodu. Po odpojení se v novém procesu připojil na
 Odezvy jsou souhrnem 26 vyhlazených serverových odečtů na koncích scén. V sestavě Windows čekaly pakety v prostřednících průměrně 46,25 a 41,59 ms na průchod. Cílových 80 ms představuje spodní mez cesty tam i zpět. Plánování vláken, simulace a čekání na příští vstup zvyšují naměřenou hodnotu.
 
 **Regrese tréninku.** Prošlo 18 offline testů a 1 033 kontrol v UE při řízených krocích 60/120/240 Hz. Skok 5,600 m, odraz k W3 1,0833 s, sto opakování na frekvenci. Kontrola ovládání skončila bez chyby a s aktivním zdrojem zvuku. Vykreslený sólový průchod 1920 × 1080 mimo obrazovku naměřil 60,00 / 120,00 / 239,99 FPS při příslušných limitech. Tato čísla popisují pouze trénink.
+
+### Závěrečný průchod z čistého klonu
+
+Z revize `50dccbc` byl znovu sestaven editor a celý balíček Windows. Po vyprázdnění Pístu už při přechodu na nový život nezůstává upozornění na chybějící nálože. Kontrola proběhla i na snímku s viditelnou ochranou druhého hráče. Všechny scénáře 1–13 prošly v obou režimech. Při novém náhodném výběru se druhý hráč po smrti vrátil na S7 v přímé zkoušce a na S6 při zpoždění.
+
+| Opakování | Výsledek |
+|---|---|
+| Dva vykreslené pohledy | Odezva 8,3 / 12,5 / 16,7 ms. Kompenzace u běžícího cíle 5 kroků. Uloženo 26 snímků. |
+| Dva klienti se simulací | Odezva 99,4 / 106,6 / 111,8 ms. Kompenzace 11 kroků. Zahozeno 80 ze 7 946 paketů (1,01 %). Průměrné čekání v prostřednících 45,64 a 46,21 ms. |
+| Běžná pravidla a spouštěč | Odmítnutí jiného kódu, vstupy obou klientů i kontrolní běh spouštěče prošly. |
+| Trénink a editor | Znovu prošlo 18 testů dat, 1 033 kontrol pohybu, vstupy ve hře a 40 kontrol klávesnice v Play. Při inicializaci editoru před otevřením úrovně se dvakrát objevilo obecné hlášení `LogAutomationTest: Error: Condition failed`. Příčina není určená. Samotný test `EternalArena.Priliv.EditorPlay` skončil výsledkem Success a proces vrátil 0. |
 
 **Meze.** Všechna měření jsou z jednoho počítače. Neproběhlo spojení dvou fyzických PC ani zkouška internetu, fyzického ovladače nebo poslechové srovnání. Síťové testy používají vypnutý zvuk. Prověřují reprodukovatelné vstupy, vybrané kolize, časování, připojení a pravidla. Při velkém kolísání časů snímků může dojít k odlišné dráze a korekcím. Test se ztrátami používá pravidelné jednotlivé výpadky, nikoli dlouhé výpadky celé trasy.
