@@ -1,5 +1,5 @@
 #include "PrilivArena.h"
-#include "CurrentMesh.h"
+#include "CurrentPlant.h"
 #include "FlowData.h"
 #include "TideCycle.h"
 #include "ProceduralMeshComponent.h"
@@ -15,14 +15,14 @@ UProceduralMeshComponent* APrilivArena::Finish(FPrilivMesh& G)
     return Part;
 }
 
-void APrilivArena::FloodView(double Cm,bool Warn)
+void APrilivArena::FloodView(double Cm,bool Warn,bool Ebb)
 {
     if(!Pool) return;
     // Keep a registered surface at all times. Park it below the solid slab
     // while dry, so the first flood does not need to recreate a render proxy.
     Pool->SetRelativeLocation(AxisZ*(Cm>0.?Cm:-65.));
     Beacons->SetVisibility(Warn||Cm>0.);
-    Shell->SetScalarParameterValue(TEXT("FloodCm"),Warn?-1.f:float(Cm));
+    Shell->SetScalarParameterValue(TEXT("FloodCm"),Warn?-1.f:float(Cm+(Ebb?400.:0.)));
 }
 
 namespace
@@ -104,7 +104,6 @@ void Exit(FCasing& G,FCasing& L,FCasing& Alarm,V3 Foot,V3 Travel)
 void Housing(FCasing& G,FCasing& L,V3 Base,V3 Size,int Model)
 {
     const double H=Size.Z;
-    const bool Control=Model==2;
     const bool Pump=Model==0;
     const double R=FMath::Min(Pump?23.:32.,Size.GetMin()*.12);
     auto Belt=[&](double A,double B,double In,double Out,C Col)
@@ -131,7 +130,7 @@ void Housing(FCasing& G,FCasing& L,V3 Base,V3 Size,int Model)
         }
     };
     double S=Base.Z<1?328.:84.;
-    double Waist=Control?H*.39:Pump?H*.65:H*.58;
+    double Waist=Pump?H*.65:H*.58;
     Belt(0,S-24,2,2,Navy);
     Belt(S-24,S-8,2,1,Trim);
     Belt(S-8,S+7,1,1,Amber);
@@ -139,17 +138,49 @@ void Housing(FCasing& G,FCasing& L,V3 Base,V3 Size,int Model)
     Belt(S+13,Waist-42,0,0,White);
     Belt(Waist-42,Waist-15,0,7,Pearl);
     Belt(Waist-15,Waist,7,18,Silver);
-    const double Band=Control?H*.75:Waist+(Pump?36.:103.);
-    Belt(Waist,Band,18,18,Control?Pane:Seal);
+    const double Band=Waist+(Pump?36.:103.);
+    Belt(Waist,Band,18,18,Seal);
     Belt(Band,Band+8,18,8,Trim);
     Belt(Band+8,Band+20,8,0,White);
-    Belt(Band+20,H-101,0,0,Pump?Pearl:White);
-    Belt(H-101,H-97,0,1,Trim);
-    Belt(H-97,H-50,1,1,Pearl);
-    Belt(H-50,H-28,1,6,White);
-    Belt(H-28,H-12,6,17,White);
-    Belt(H-12,H,17,30,Silver);
-    G.Plate(Base+AxisZ*H,AxisX*(Size.X*.5-29),AxisY*(Size.Y*.5-29),Trim);
+    // Cooled exhaust jackets and a convex cap, different profile on each service stack.
+    double Neck=Model==3?H-355.:Pump?H-186.:H-273.;
+    Belt(Band+20,Neck,0,1,White);
+    Belt(Neck,Neck+14,1,3,Silver);
+    Belt(Neck+14,Neck+31,3,21,Trim);
+    Belt(Neck+31,H-78,21,21,Navy);
+    for(int K=0;K<4;K++)
+    {
+        double V=Neck+38+(H-130-Neck)*K/4.;
+        Belt(V,V+6,10,10,Model==1?Silver:Pearl);
+    }
+    Belt(H-78,H-59,20,1,Pearl);
+    Belt(H-59,H-39,1,0,White);
+    Belt(H-39,H-19,0,8,White);
+    Belt(H-19,H-5,8,22,White);
+    Belt(H-5,H,22,36,Silver);
+    G.Plate(Base+AxisZ*H,AxisX*(Size.X*.5-34),AxisY*(Size.Y*.5-34),Trim);
+    for(auto N:{AxisX,-AxisX,AxisY,-AxisY})
+    {
+        const double Span=(abs(N.X)>.5?Size.Y:Size.X);
+        const V3 U=AxisZ^N;
+        V3 Q=Base+N*((abs(N.X)>.5?Size.X:Size.Y)*.5);
+        // Longitudinal division between the removable and fixed shells.
+        for(double K:{1.,-1.})
+        {
+            V3 P=Q+U*(K*(Span*.5-R-25.));
+            double Z0=Band+36,Z1=Neck-18;
+            if(Z1-Z0>78)
+            {
+                G.Panel(P+AxisZ*((Z1+Z0)*.5),U,AxisZ,22,Z1-Z0,10,1.3,Trim,4);
+                L.Plate(P+AxisZ*(Z0*.3+Z1*.7)+N*1.6,U*2.7,AxisZ*((Z1-Z0)*.15),Cyan);
+            }
+        }
+        if(Span>=270 && Neck-Band>150)
+        {
+            Porthole(G,L,Q+AxisZ*(Neck-63.),N,Span*.48,57);
+            for(int J=0;J<3;J++) G.Plate(Q+AxisZ*(Band+44+J*10.)+N*.48,U*(Span*.26),AxisZ*1.6,Navy);
+        }
+    }
     for(auto N:{AxisX,-AxisX,AxisY,-AxisY})
     {
         const V3 U=V3::CrossProduct(AxisZ,N);
@@ -158,24 +189,19 @@ void Housing(FCasing& G,FCasing& L,V3 Base,V3 Size,int Model)
         const V3 Q=Base+N*((abs(N.X)>.5?Size.X:Size.Y)*.5);
         auto Panel=[&](double X,double Z,double Width,double Height,double Bend,double D,C Col)
         { G.Panel(Q+U*X+AxisZ*Z+N*(D-.68),U,AxisZ,Width,Height,Bend,.72,Col); };
-        if (Control)
-        {
-            const int M=FMath::CeilToInt(A/75.);
-            for(int K=1;K<M;K++)
-            {
-                double X=A*(double(K)*2/M-1.);
-                V3 P=Q+U*X+AxisZ*((Waist+Band)*.5)-N*13;
-                G.Block(P,U*2.85,AxisZ*((Band-Waist)*.5),N*6,Trim);
-            }
-            for(int J=0;J<2;J++)
-                L.Plate(Q+AxisZ*(Band-22.-9*J)-N*16,U*(A*.86),AxisZ*1.25,RGB(0x74afbc));
-        }
-        else
-        {
-            for(int K=0;K<(Pump?2:5);K++)
-                G.Plate(Q+AxisZ*(Waist+10+15*K)-N*11,U*A,AxisZ*2.6,Trim);
-        }
+        for(int K=0;K<(Pump?2:5);K++)
+            G.Plate(Q+AxisZ*(Waist+10+15*K)-N*11,U*A,AxisZ*2.6,Trim);
         // Service doors, turbine inlets and heat exchangers have distinct frontages.
+        if (Model==1 && Waist>520.)
+        {
+            for(int J=0;J<3;J++)
+                Porthole(G,L,Q+AxisZ*(Waist-118.-J*49.),N,A*(1.46-J*.14),35);
+            if(A>185.)
+            {
+                Panel(A*.58,178,42,183,18,1.,Seal);
+                L.Plate(Q+U*(A*.58)+AxisZ*212+N*1.4,U*4,AxisZ*37,Cyan);
+            }
+        }
         if (Model==1 && A>115)
         {
             V3 D=Q-U*(A*.29);
@@ -202,6 +228,22 @@ void Housing(FCasing& G,FCasing& L,V3 Base,V3 Size,int Model)
         }
         else
         {
+            if(Waist>510.)
+            {
+                double Length=Waist-410.;
+                V3 Port=Q+AxisZ*(329.+Length*.48);
+                G.Panel(Port,U,AxisZ,A*1.52,Length,43,1.3,Silver);
+                G.Panel(Port+N*1.45,U,AxisZ,A*1.44,Length-13,41,1.3,Navy);
+                // Folded intake vanes taper towards the service end of the housing.
+                for(int I=-4;I<=4;I++)
+                {
+                    double T=I/4.;
+                    V3 Center=Port+U*(T*A*.551)+N*3.1;
+                    double Z=(Length*.43-13.)*(1.-.2*abs(T));
+                    G.Bar(Center-AxisZ*Z-U*9.,Center+AxisZ*Z+U*9.,A*.057,3.,Trim);
+                }
+                L.Plate(Port+N*3+AxisZ*(Length*.46),U*(A*.38),AxisZ*1.4,Cyan);
+            }
             double Sign=N.Y<0?-1.:1.;
             for(int J=0;J<3;J++)
             {
@@ -219,48 +261,153 @@ void Housing(FCasing& G,FCasing& L,V3 Base,V3 Size,int Model)
         if(Base.Z<1)
             for(int I=-8;I<=8;I++)
                 Panel(I*A/9.,S*.49,9,S*.69,4,-1,Trim);
-        for(double K:{-1.,1.})
-        {
-            const double T=K*A*.65;
-            Panel(T,H-132,A*.35,10,4,.87,Trim);
-        }
-        if(Model==3)
-        {
-            Panel(0,Band+99,A*1.5,89,22,.86,Navy);
-            for(int I=0;I<5;I++) Panel(0,Band+65+I*17,A*1.38,4,1,1.34,Trim);
-        }
     }
 }
 
-void Outer(FCasing& G,FCasing& L,V3 Foot,V3 N,double W,int I)
+void Outer(FCasing& G,FCasing& L,FCasing& Windows,V3 Foot,V3 N,double W,int I)
 {
-    V3 U=V3::CrossProduct(AxisZ,N);
-    auto Panel=[&](double X,double Z,double Width,double Height,double R,double D,C Col)
-    {G.Panel(Foot+U*X+AxisZ*Z+N*D,U,AxisZ,Width,Height,R,1,Col);};
-    G.Plate(Foot+AxisZ*600,U*(W*.5),AxisZ*600,Pearl);
-    Panel(0,59,W-1,116,6,.1,Navy);
-    Panel(0,114,W,7,2,1.2,Amber);
-    bool Glass=I%3!=1;
-    Panel(0,632,W-8,1004,96,.15,White);
-    if(Glass)
+    const V3 U=AxisZ^N;
+    const bool North=N.X<-.5;
+    // The west & east rescue ramps point to large sealed observation windows.
+    const bool Window=North?(I==2 || I==3 || I==6 || I==7):
+        (I==1 || I==2 || I==3 || I==5);
+    auto Frame=[&](double X,double Z,double Width,double Height,double D,double Thick,C Col)
+    {G.Block(Foot+U*X+AxisZ*Z+N*D,U*(Width*.5),AxisZ*(Height*.5),N*(Thick*.5),Col);};
+    Frame(0,40,W,80,-13.,26,Seal);
+    Frame(0,75,W,7,1.,2.,Amber);
+    if(Window)
     {
-        Panel(0,622,W-36,573,72,1.34,Navy);
-        Panel(0,630,W-62,514,67,2.52,Pane);
-        for(int J=-2;J<=2;J++)
-            G.Plate(Foot+U*(J*124.)+AxisZ*630+N*4,U*2,AxisZ*259,Trim);
-        L.Plate(Foot+AxisZ*858+N*4.4,U*305,AxisZ*1.5,RGB(0xb2c2bf));
+        // Full-height ocean-side barrier. Mullions, feet and a continuous sill make it legible.
+        Windows.Plate(Foot+AxisZ*636.-N*6,U*(W*.5),AxisZ*562,Pane);
+        Frame(0,94,W,28,-6,19,White);
+        Frame(0,111,W,8,-3,14,Silver);
+        Frame(0,1177,W,46,-7,26,Trim);
+        for(int J=-1;J<1;J++){
+            Frame(W*.5*J,629,12,1058,-6,17,Trim);
+            Frame(W*.5*J,209,24,202,-7,20,White);
+            L.Plate(Foot+AxisZ*192.+U*(W*.5*J)+N*4,U*3,AxisZ*64,Cyan);
+        }
+        for(int K=-4;K<=4;K++) G.Plate(Foot+U*(K*86.)+AxisZ*156,U*21,AxisZ*1.1,Pearl);
+        // Exterior structural arch and tapered counterbrace, beyond the playable plane.
+        for(int J=0;J<18;J++)
+        {
+            auto Edge=[&](double T)
+            {
+                return Foot-N*(220+450*sin(T*UE_HALF_PI))-U*(W*.5-45*T*T)+AxisZ*(1240*T-60);
+            };
+            V3 A=Edge(J/18.),B=Edge((J+1.)/18.);
+            G.Bar(A,B,52,80,Navy);G.Bar(A+N*28,B+N*28,39,68,White);
+        }
+        G.Block(Foot-N*360+AxisZ*1190,U*(W*.5),AxisZ*37,N*348,White);
+        L.Plate(Foot-N*64+AxisZ*1159,U*(W*.42),AxisZ*4,Lamp);
+        return;
+    }
+    const double Half=W*.5;
+    V3 A=Foot-N*36;
+    G.Plate(A+AxisZ*636,U*Half,AxisZ*566,Seal);
+    for(double J:{-1.,1.})
+    {
+        V3 End=Foot+U*(J*(Half-54))-N*15;
+        G.Panel(End+AxisZ*595,U,AxisZ,108,1167,44,16,White);
+        G.Panel(End+AxisZ*625+N*16,U,AxisZ,36,913,18,1.,Navy);
+        L.Plate(End+AxisZ*835+N*17.4,U*3.1,AxisZ*170,Cyan);
+    }
+    G.Panel(Foot+AxisZ*286-N*21,U,AxisZ,W-192,410,67,22,Pearl);
+    G.Panel(Foot+AxisZ*805-N*21,U,AxisZ,W-207,603,130,21,White);
+    if(I%2==0)
+    {
+        for(int K=0;K<3;K++) Porthole(G,L,Foot+AxisZ*(188.+58*K),N,320.+60.*K,42);
+        G.Panel(Foot+AxisZ*806,U,AxisZ,509,418,94,1.3,Seal);
+        for(int K=-5;K<=5;K++)
+        {
+            V3 P=Foot+AxisZ*806+U*(K*39.)+N*3;
+            G.Bar(P-AxisZ*167-U*28,P+AxisZ*167+U*28,21,12,Trim);
+        }
     }
     else
     {
-        Panel(0,755,397,641,145,1.3,Seal);
-        for(int J=0;J<18;J++)Panel(0,511.+J*28.,J<3||J>14?265.:350.,13,6,2.5,Trim);
+        G.Panel(Foot+AxisZ*238+N*1.1,U,AxisZ,323,314,58,1.1,Seal);
+        G.Panel(Foot+AxisZ*235+N*2.35,U,AxisZ,300,298,58,1.1,Amber);
+        G.Panel(Foot+AxisZ*232+N*3.55,U,AxisZ,280,290,48,1.,Trim);
+        for(int K=-3;K<=3;K++) G.Plate(Foot+N*4.85+AxisZ*(220+29*K),U*119,AxisZ*1.5,Navy);
+        L.Plate(Foot+AxisZ*338+N*5,U*66,AxisZ*3,Lamp);
+        G.Panel(Foot+AxisZ*788,U,AxisZ,502,403,99,1.,Pane);
+        for(int K=-1;K<=1;++K)Frame(K*128.,789,6,412,3,7,Trim);
     }
-    for(double J:{1.,-1.})
+    Frame(0,1153,W,103,-16,30,Navy);
+    Frame(0,1192,W,22,1,6,Silver);
+    for(int K=-3;K<=3;K++) G.Bar(Foot+U*(K*84.)+AxisZ*1196-N*33,
+        Foot+U*(K*84.)+AxisZ*(1300.+(I%3)*49)-N*130,26,73,Pearl);
+}
+
+void Bridge(FCasing& G,FCasing& L,V3 Mid,V3 Size,V3 Dn,bool Flat)
+{
+    const V3 F=Dn.GetSafeNormal(),Across=AxisZ^F,Up=F^Across;
+    V3 Low=Mid-AxisZ*20.8;
+    const double Half=Dn.Size(), Span=Size.Y*.5;
+    // Bridge hull follows each sloped underside. A separate narrow beam at either edge.
+    for(double J:{-1.,1.})
     {
-        Panel(J*(W*.5-48),162,20,232,9,1.3,Seal);
-        L.Plate(Foot+U*(J*(W*.5-48))+AxisZ*197+N*2.6,U*3,AxisZ*55,Cyan);
+        V3 Edge=Low+Across*(J*(Span-15));
+        G.Bar(Edge-Dn,Edge+Dn,30,8,Navy);
+        G.Bar(Edge-Dn+Up*4.,Edge+Dn+Up*4.,31,6,Silver);
+        V3 Line=Low+Across*(J*Span)+AxisZ*21.+Across*(J*1.05);
+        G.Bar(Line-Dn,Line+Dn,2,18,Navy);
+        G.Bar(Line-Dn+Up*9.5,Line+Dn+Up*9.5,2.4,2.5,Amber);
+        for(int I=-3;I<=3;I++)
+        {
+            V3 P=Line+F*(I*Half*.27)+Across*(J*1.6);
+            L.Bar(P-F*22.,P+F*22.,1.1,3.,Cyan);
+        }
     }
-    Panel(0,1177,W-20,32,14,.2,Silver);
+    int Bays=Flat?8:4;
+    for(int I=0;I<Bays;I++)
+    {
+        const double Step=Half/Bays;
+        const V3 P=Low+F*((2*I+1-Bays)*Step);
+        G.Block(P,F*(Step-.75),Across*(Span-31),Up*.95,Trim);
+        for(int K=-1;K<=1;K++)
+        {
+            V3 A=P+Across*(K*Span*.54)-Up*1.4;
+            G.Panel(A,Across,F,Span*.53,2*Step-4,9,2.3,Pearl,3);
+            if(!K) for(double J:{-1.,1.})
+            {
+                V3 Rail=A+Across*(J*Span*.21)-Up*2.7;
+                G.Panel(Rail,Across,F,17,Step*1.79,7,2.4,Navy,3);
+                L.Plate(Rail-Up*2.65,Across*4,F*(Step*.81),Lamp);
+            }
+        }
+        if(!Flat) continue;
+        // Variable-depth gussets against the existing generator and only at that junction.
+        if(abs((P-V3(-2800,4600,779)).X)<600)
+        {
+            for(int K=0;K<14;K++)
+            {
+                auto Arch=[&](double T){return P+AxisY*(-399.+99.*(1.-cos(T*UE_HALF_PI)))
+                    -AxisZ*(90.*(1.-sin(T*UE_HALF_PI))+4.);};
+                V3 A=Arch(K/14.),B=Arch((K+1)/14.);
+                G.Bar(A,B,24,10,White);
+                G.Bar(A+AxisX*12.,B+AxisX*12.,3.2,9.,Trim);
+            }
+        }
+    }
+    // Suspended service spine and recessed transverse treads.
+    int Count=Flat?14:8;
+    for(int I=0;I<Count;I++)
+    {
+        V3 A=Mid+F*(Half*((I+.5)*2/Count-1))+AxisZ*20.39;
+        for(double K:{-1.,1.})
+        {
+            G.Plate(A+Across*(K*(Span-112)),F*1.95,Across*42,Trim);
+            G.Plate(A+Across*(K*(Span-112))+Up*.12,F*.7,Across*42,White);
+        }
+        if(!Flat && I%2==1)for(double J:{1.,-1.})
+        {
+            V3 Front=A+F*12+Up*.04,Plume=Across*(J*61)-F*21;
+            if(J>0)G.Face(Front,Front+Plume,Front+Plume+F*8,Front+F*8,Amber);
+            else G.Face(Front+F*8,Front+Plume+F*8,Front+Plume,Front,Amber);
+        }
+    }
 }
 
 void SideIntake(FCasing& G,FCasing& L,V3 P,V3 N)
@@ -309,6 +456,11 @@ void Wall(FCasing& G,FCasing& L,FCasing& Alarm,V3 A,V3 N,int Count)
             L.Panel(LampBase+N*1.3,U,AxisZ,47,5,2,1,RGB(0xffdf96));
             Alarm.Panel(LampBase+N*2.5,U,AxisZ,60,12,4,.65,Lamp);
         }
+        if(Count==18 && (N.X<0?I>=2 && I<=5:I>=12 && I<=15))
+        {
+            for(int J=0;J<2;J++) Porthole(G,L,P+AxisZ*(216.+J*47.)+N*.32,N,164.,32.);
+            G.Plate(P+AxisZ*131+N*1.3,U*98,AxisZ*6,Amber);
+        }
         for(double K:{-87.,87.})
             for(double J:{78.,331.}) G.Ring(P+AxisZ*J+N*.56+U*K,U,AxisZ,1.8,1.8,Trim,8);
     }
@@ -343,7 +495,7 @@ void APrilivArena::WhiteCurrent()
         Sun->SetLightColor(C(1.f,.942f,.835f));
         Sun->SetLightSourceAngle(1.34f);
     }
-    FCasing G,L,Alarm;
+    FCasing G,L,Alarm,Windows;
     FPrilivMesh WaterPlane;
     Tide::FBasin Basin;
     Basin.Load();
@@ -373,20 +525,11 @@ void APrilivArena::WhiteCurrent()
         }
         if(Type==TEXT("cover"))
         {
-            const bool Close=Id==TEXT("K12")||Id==TEXT("K8")||Id==TEXT("K2")||
-                Base.Z<1||Base.Z>700||Id==TEXT("K9")||Id==TEXT("K11");
-            const int Model=Id==TEXT("K12")||Id==TEXT("K2")||Id==TEXT("K10")?2:
-                (Base.Z<1. || Base.Z>700.)?0:FCString::Atoi(*Id.Mid(1))%2?1:3;
-            Housing(G,L,Base,Size,Model);
-            if(Close)
-            {
-                for(double J:{-1.,1.})
-                {
-                    V3 AX=AxisX*(Size.X*.5+24),AY=AxisY*(Size.Y*.5+24),Q=Base+AxisZ*1.;
-                    Channel(G,Q+J*(AX+AY),Q+J*(AY-AX),14,false);
-                    Channel(G,Q+J*(AY-AX),Q-J*(AX+AY),14,false);
-                }
-            }
+            const int Index=FCString::Atoi(*Id.Mid(1));
+            if(Index==2 || Index==10 || Index==12)
+                Dispatch(G,L,Windows,Base,Size,Index);
+            else Housing(G,L,Base,Size,Index>12?0:Index%2?1:3);
+            Drain(G,Base,Size);
             continue;
         }
         if(Type==TEXT("wall") && Id!=TEXT("SouthBase"))
@@ -397,7 +540,7 @@ void APrilivArena::WhiteCurrent()
             for(int I=0;I<Count;I++)
             {
                 V3 Q=Base+N*20+U*((I+.5-Count*.5)*800)+AxisZ*440;
-                Outer(G,L,Q,N,800,I);
+                Outer(G,L,Windows,Q,N,800,I);
             }
             continue;
         }
@@ -423,25 +566,8 @@ void APrilivArena::WhiteCurrent()
                 V3 M=Mid+AxisZ*21.+AxisY*(J*(Size.Y*.5-29.));
                 Channel(G,M-Dn,M+Dn,16,false);
                 G.Bar(M-Dn+AxisY*(J*19.),M+Dn+AxisY*(J*19.),9,.7,Amber);
-                V3 E=M+AxisY*(J*29.4)-AxisZ*25;
-                G.Bar(E-Dn,E+Dn,2,18,Navy);
-                L.Bar(E-Dn,E+Dn,3,3,RGB(0x62bacb));
             }
-            if(Flat)
-            {
-                for(int I=-4;I<=4;I++)
-                {
-                    V3 Soffit=Mid-AxisZ*21.+AxisY*(I*87.);
-                    G.Box(Soffit,{1599,78,2},White);
-                    G.Box(Soffit+AxisY*41.,{1599,6,3},Trim);
-                    if(abs(I)==3)for(int J=-3;J<=3;J++)
-                    {
-                        V3 P=Soffit+AxisX*(J*220.)-AxisZ*2;
-                        G.Box(P,{158,19,2},Navy);
-                        L.Box(P-AxisZ*1.1,{138,5,1.3},Lamp);
-                    }
-                }
-            }
+            Bridge(G,L,Mid,Size,Dn,Flat);
         }
     }
     Exit(G,L,Alarm,P(18,19,0),-AxisY);
@@ -459,13 +585,27 @@ void APrilivArena::WhiteCurrent()
         for(double K:{-1.,1.})
         {
             V3 B=P(X,Y+K*3.19,4.01);
-            Channel(G,B,B-AxisY*(J*1200),16,false);
-            B-=AxisX*(K*18);
-            G.Bar(B,B-AxisY*(J*1200),9,1,Amber);
+            // The western lip meets K12 and the eastern one K6.
+            // Close the grate before each plinth instead of crossing its curved drain.
+            auto Route=[&](double Start,double End)
+            {
+                V3 A=B-AxisY*(J*Start),C0=B-AxisY*(J*End);
+                Channel(G,A,C0,16,false);
+                G.Bar(A-AxisX*(K*18),C0-AxisX*(K*18),9,1,Amber);
+            };
+            if(J*K>0)
+            {
+                Route(0,J>0?343.:143.);
+                Route(856.,1200.);
+            }
+            else Route(0.,1200.);
         }
         V3 Sill=P(18,J>0?11.8:44.2,4.01);
-        Channel(G,Sill,Sill+AxisY*2400,18,true);
-        Channel(G,Sill+AxisY*3300,Sill+AxisY*3600,18,true);
+        auto SillRun=[&](double X1,double X2)
+        {Channel(G,Sill+AxisY*((X1-18)*100.),Sill+AxisY*((X2-18)*100.),18,true);};
+        SillRun(18.,J>0?23.41:33.41);
+        SillRun(J>0?30.59:40.59,41.91);
+        SillRun(51.,54.);
         Channel(G,P(26,J>0?13:35,.009),P(26,J>0?21:43,.009),48,true);
         Channel(G,P(29.65,J>0?22:34,.009),P(29.65,28,.009),32,true);
         Channel(G,P(36,J>0?13:35,.009),P(36,J>0?21:43,.009),38,true);
@@ -475,6 +615,7 @@ void APrilivArena::WhiteCurrent()
         for(int I=1;I<=32;I++)G.Plate(Gauge+AxisZ*(I*10.+10)+AxisY*(J*1.5),R*(I%5?5.:13.),AxisZ*.9,Seal);
     }
     Finish(G);
+    CurrentSurface(*this,Windows,TEXT("/Game/Art/M_CurrentGlass.M_CurrentGlass"));
     Mesh(L,true);
     Beacons=Mesh(Alarm,true);
     FloodView(0,false);

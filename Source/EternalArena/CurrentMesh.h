@@ -4,7 +4,7 @@
 // Painted parts have a tagged vertex alpha. Signal geometry uses the original unlit material.
 namespace Strait
 {
-enum EFinish { Enamel, Deck, Titanium, Window, Rock, Foil };
+enum EFinish { Enamel, Deck, Titanium, Window, Rock, Foil, Highland, Gear, Signal, Visor, Grip, Alloy };
 inline C Ink(int Hex,EFinish Finish=Enamel)
 {
     C Result=RGB(Hex);

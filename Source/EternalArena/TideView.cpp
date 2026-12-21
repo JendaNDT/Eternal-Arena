@@ -49,7 +49,7 @@ void FDuel::WaterView(double Dt)
     if (!FApp::CanEverRender()) return;
     if (R.Plant->Current)
     {
-        R.Plant->FloodView(Basin.Level(N)*.1,PhaseNow==EWater::Alarm);
+        R.Plant->FloodView(Basin.Level(N)*.1,PhaseNow==EWater::Alarm,PhaseNow==EWater::Fall);
         return;
     }
     if (!Water)

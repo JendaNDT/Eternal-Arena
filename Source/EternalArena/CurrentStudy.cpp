@@ -46,7 +46,27 @@ void ARunner::CurrentStudy(double Now)
         {TEXT("24-Cesta"),P(21.7,11.44,9.12),P(20.3,25.,6.46),0,108},
         {TEXT("25-Polovina"),P(21.7,11.44,9.12),P(20.3,25.,6.46),3840,108},
         {TEXT("26-Smer"),P(21.7,11.44,5.63),P(20.3,25.,6.46),0,105},
-        {TEXT("27-Lopaty"),P(17.42,38.2,5.63),P(25.2,26.4,6.65),4800,98}
+        {TEXT("27-Lopaty"),P(17.42,38.2,5.63),P(25.2,26.4,6.65),4800,98},
+        {TEXT("28-Velin"),P(17.5,31.75,5.63),P(11.9,24.5,8.),4800,92},
+        {TEXT("29-Sklo"),P(19.2,7.25,8.5),P(26.9,8.4,9.3),0,74},
+        {TEXT("30-Severni-trasa"),P(7.6,8.7,5.63),P(27.,9.,6.4),0,100},
+        {TEXT("31-Zapad"),P(11.6,35.8,5.63),P(7.,23.,7.14),0,100},
+        {TEXT("32-Vychod"),P(65,40.5,5.63),P(63,20.,6.),0,102},
+        {TEXT("33-Podpera"),P(48.15,34.9,1.63),P(42.4,24,5.1),0,102},
+        {TEXT("34-Ochoz"),P(51,50,5.63),P(36.,46,6.1),0,97},
+        {TEXT("35-Paluba"),P(45.75,21.,9.63),P(46.,42.,7.8),4800,100},
+        {TEXT("36-Spoj"),P(15.88,27.3,5.63),P(14.,25.95,4.27),0,77},
+        {TEXT("37-Brevy"),P(39.,54.5,5.63),P(42,143,12.),0,72},
+        {TEXT("38-Pobrezi"),P(50.,52.55,5.63),P(32.,134.,10.4),0,85},
+        {TEXT("39-Odliv-W3"),P(42.4,35.,9.63),P(49.,26.,2.8),6910,100},
+        {TEXT("40-Dno"),P(27.,14.,1.63),P(26.,30.,2.4),7180,101},
+        {TEXT("41-Vetrani"),P(54.,15.,5.63),P(68.,8.,8.1),0,102},
+        {TEXT("42-Most-od-more"),P(46.,50.,5.63),P(46.,28.,9.6),0,89},
+        {TEXT("43-Jih"),P(22.,50.,5.63),P(7.,48.,6.41),0,101},
+        {TEXT("44-Vjezd"),P(60.,37.,3.63),P(69.,37.,5.68),3940,90},
+        {TEXT("45-Velin-noc"),P(16.2,41.5,5.63),P(10.,42.,7.85),3440,79},
+        {TEXT("46-Podlaha"),P(6.,46.5,5.63),P(7.,43.9,4.2),0,88},
+        {TEXT("47-Velin-R1"),P(16.9,15.2,5.63),P(11.9,22.64,8.3),0,89}
     };
     if(Frames==1)
     {
@@ -75,24 +95,26 @@ void ARunner::CurrentStudy(double Now)
         }
     }
     const double Age=Now-StartTime;
-    int32 I=Tour?int32(Age/3.):FMath::Max(0,Frames-440)/64;
-    if(I>=(Tour?10:int(UE_ARRAY_COUNT(Views))))
+    constexpr int Cuts[]={0,1,2,3,4,5,6,8,27,28,30,32,34,35,38,36};
+    const int32 Cut=Tour?int32(Age/3.):FMath::Max(0,Frames-440)/64;
+    if(Cut>=(Tour?int(UE_ARRAY_COUNT(Cuts)):int(UE_ARRAY_COUNT(Views))))
     {
         FPlatformMisc::RequestExit(false);
         return;
     }
+    const int32 I=Tour?Cuts[Cut]:Cut;
     const auto& V=Views[I];
     if(Frames==1 || Tour || (Frames>=440 && (Frames-440)%64==0))
     {
         const auto& Basin=StudyBasin;
         const int Tick=Tour && I<=2?int(FMath::Clamp(Age-1.5,0.,6.)*100)+3600:V.Step;
-        Plant->FloodView(Basin.Level(Tick)*.1,Basin.Phase(Tick)==Tide::EWater::Alarm);
+        Plant->FloodView(Basin.Level(Tick)*.1,Basin.Phase(Tick)==Tide::EWater::Alarm,Basin.Phase(Tick)==Tide::EWater::Fall);
         FVector Eye=V.From;
         if(Tour && I>=3)
         {
             double Alpha=FMath::SmoothStep(0.,1.,FMath::Fmod(Age,3.)/3.);
             if(I==4 || I==5) Eye+=FVector(0,-1010,296)*Alpha;
-            else Eye+=(V.To-V.From).GetSafeNormal()*(I==3?90:168)*Alpha;
+            else Eye+=(V.To-V.From).GetSafeNormal()*(I==3?90:I==35?50:I==36?56:145)*Alpha;
         }
         Eyes->SetFieldOfView(V.Fov);
         Look=(V.To-Eye).Rotation();

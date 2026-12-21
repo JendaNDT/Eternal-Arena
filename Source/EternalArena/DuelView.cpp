@@ -2,13 +2,14 @@
 #include "AvatarMotion.h"
 #include "Practice.h"
 #include "PrilivArena.h"
-#include "PrilivMesh.h"
+#include "CurrentEquipment.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "ProceduralMeshComponent.h"
 using namespace Tide;
 
 void FPeerModel::Clear()
 {
-    for (auto* Cmp:{Shell,Head,Leg[0],Leg[1],Field,Badge,Hand[0],Hand[1],Hand[2],Hand[3]})
+    for (auto* Cmp:{Shell,Head,Leg[0],Leg[1],Forearm[0],Forearm[1],Field,Badge,Hand[0],Hand[1],Hand[2],Hand[3]})
         if (IsValid(Cmp)) Cmp->DestroyComponent();
     *this=FPeerModel{};
 }
@@ -71,54 +72,9 @@ void FDuel::Visuals(double Dt)
         auto Part=[&](FPrilivMesh& G,bool Light=false){ return R.Plant->Mesh(G,Light); };
         for (int I=0;I<4;++I)
         {
-            FPrilivMesh Gun;
-            Gun.Bar({-12,7,-16},{4,3,-7},11,12,Hull);
-            Gun.Box({4,3,-7},{12,10,11},Dark);
-            Gun.Bar({-21,-11,-16},{16,-4,-7},10,12,Sea);
-            Gun.Box({15,-4,-7},{10,10,9},Dark);
-            if (I>=2)
-            {
-                Gun.Arsenal(I);
-                WeaponBody[I]=Part(Gun);
-                WeaponBody[I]->SetCastShadow(false);
-                continue;
-            }
-            Gun.Box({0,0,0},{29,13,13},Dark);
-            Gun.Box({-11,0,1},{8,14,12},Hull);
-            Gun.Box({-15.2,0,1},{1,10,6},Dark);
-            for (int J=-1;J<=1;++J) Gun.Box({-15.8,J*2.7,1},{.45,1.3,3},I?Gold:Ice);
-            for (int S:{-1,1})
-            {
-                Gun.Bar({-13,S*6.,4},{-4,S*6.,7},2.4,2.4,I?Copper:Chalk);
-                Gun.Box({4,S*6.,6},{17,2.4,3},I?Copper:Chalk);
-                Gun.Box({1,S*4.,6.6},{14,1,.6},I?Gold:Ice);
-            }
-            if (!I)
-            {
-                Gun.Box({22,0,0},{24,8,7},Hull);
-                Gun.Box({26,0,4},{24,3,2},Ice);
-                for (int S:{-1,1})
-                {
-                    Gun.Box({24,S*5.,2},{25,4,8},Chalk);
-                    Gun.Box({34,S*5.,2},{4,4.4,9},Sea);
-                    Gun.Box({24,S*5.,6.2},{13,1.7,.45},Dark);
-                }
-                Gun.Box({7,0,7},{7,6,2},Sea);
-                Gun.Box({4,0,8},{1,3,1},Ice);
-            }
-            else
-            {
-                Gun.Box({21,0,0},{24,12,12},Dark);
-                for (int J=0;J<10;J++)
-                {
-                    double A=J*Circle/10;
-                    V3 Rad(0,cos(A),sin(A)), Tang(0,-sin(A),cos(A));
-                    Gun.Block(V3(19,0,0)+Rad*7,AxisX*10,Rad*1.4,Tang*2.1,Copper);
-                    for (int K:{12,25,31}) Gun.Block(V3(K,0,0)+Rad*7.5,AxisX*1.2,Rad*1.7,Tang*2.8,K==25?Gold:Hull);
-                }
-                Gun.Box({-3,0,7},{11,7,2},Copper);
-            }
-            WeaponBody[I]=Part(Gun);
+            Strait::FCasing Gun;
+            Skiff::Carbine(Gun,I,true);
+            WeaponBody[I]=R.Plant->Current?R.Plant->Finish(Gun):Part(Gun);
             WeaponBody[I]->SetCastShadow(false);
         }
         FPrilivMesh Empty;
@@ -148,7 +104,7 @@ void FDuel::Visuals(double Dt)
     {
         const auto& Body=Remote[J]; const auto& M=Models[J];
         if (Me!=J && Body.Alive() && M.Kick>.5)
-            Spark(M.Hand[Body.Weapon]->GetComponentLocation()+Body.Aim().Vector()*(Body.Weapon?49:72),11*M.Kick,Gold);
+            Spark(M.Hand[Body.Weapon]->GetComponentLocation()+Body.Aim().Vector()*(Body.Weapon==3?51:43),11*M.Kick,Gold);
     }
     for (auto& B:State.Bolts) if (B.Id)
     {
@@ -254,7 +210,8 @@ void FDuel::DrawSites(double Dt)
         const C Tint=Tints[S.Type];
         if (!Goods[K])
         {
-            FPrilivMesh Body,Base,Light;
+            Strait::FCasing Body;
+            FPrilivMesh Base,Light;
             Base.Ring({0,0,2},AxisX,AxisY,85,85,Dark);
             Base.Ring({0,0,2.4},AxisX,AxisY,78,6,Hull);
             Base.Box({0,0,3},{39,10,1},Hull);
@@ -275,7 +232,7 @@ void FDuel::DrawSites(double Dt)
             Signal[K]=R.Plant->Mesh(Halo,true);
             if (S.Type<=3)
             {
-                Body.Arsenal(S.Type);
+                Skiff::Carbine(Body,S.Type,false);
                 for (auto& V:Body.Points) V=(V-V3(10,0,0))*2.15;
             }
             else if (S.Type<=5)
@@ -309,7 +266,7 @@ void FDuel::DrawSites(double Dt)
                     Body.Box({0,15.*J,19},{15,10,8},Tint*1.7f);
                 }
             }
-            Goods[K]=R.Plant->Mesh(Body,false);
+            Goods[K]=R.Plant->Current && S.Type<=3 ? R.Plant->Finish(Body):R.Plant->Mesh(Body,false);
             Goods[K]->SetCastShadow(false);
         }
         auto Ready=State.Ready[K];
@@ -356,45 +313,22 @@ void FDuel::DrawPlayer(int Slot,double Dt)
     if (!M.Shell)
     {
         M.Side=Body.Team;
-        const C Red=RGB(M.Side==1?0x00a6ff:M.Side==2?0xff5118:0xff3926), Amber=RGB(0xff9538);
         auto Part=[&](FPrilivMesh& G,bool Light=false){ return R.Plant->Mesh(G,Light); };
-        // Salvage suit with a split life vest, pressure tank and forward visor.
-        FPrilivMesh Chest,Helm,Arm,Shield;
-        Chest.Box({0,0,-1},{27,34,32},Dark);
-        Chest.Box({0,0,23},{36,49,38},Red);
-        Chest.Box({-22,0,19},{15,34,52},Hull);
-        Chest.Box({-30,0,20},{3,21,24},Amber);
-        Chest.Box({0,0,-8},{31,45,11},Hull);
-        Chest.Box({16,0,-8},{5,15,7},Gold);
-        Chest.Box({19,0,25},{5,10,26},Dark);
-        Chest.Box({22,0,30},{3,6,9},Ice);
-        Helm.Box({0,0,-17},{23,25,11},Dark);
-        Helm.Box({0,0,1},{31,33,32},Red);
-        Helm.Box({-1,0,17},{26,29,5},Chalk);
-        Helm.Box({13,0,2},{13,36,17},Dark);
-        Helm.Box({20,0,4},{3,30,7},Ice*2);
-        Helm.Box({16,0,-10},{10,19,10},Hull);
-        Helm.Box({-16,0,0},{4,22,6},Gold);
+        auto Skin=[&](Strait::FCasing& G){return R.Plant->Current?R.Plant->Finish(G):Part(G);};
+        Strait::FCasing Chest,Helm;
+        FPrilivMesh Shield;
+        Skiff::Diver(Chest,Helm,M.Side);
+        Shield.Ring({0,0,0},AxisY,AxisZ,107,2,Ice,32);
+        Shield.Ring({0,0,0},AxisX,AxisZ,107,2,Ice,32);
         for (int I=0;I<2;++I)
         {
             double S=I?1:-1;
-            Chest.Box({1,30*S,33},{29,17,25},Red);
-            Chest.Box({0,30*S,44},{25,18,6},Chalk);
-            Chest.Bar({20,20*S,36},{20,5*S,23},6,4,Chalk);
-            Chest.Bar({0,31*S,27},{7,32*S,5},13,15,Dark);
-            Chest.Bar({7,32*S,5},{34,14*S,26},15,15,Red);
-            Helm.Box({-3,17*S,1},{14,5,21},Hull);
-            Helm.Box({-3,20*S,1},{8,2,9},Gold);
-            FPrilivMesh Limb;
-            Limb.Bar({0,0,0},{6,4*S,-34},19,22,Hull);
-            Limb.Bar({4,0,-5},{10,4*S,-23},20,18,Red);
-            Limb.Box({7,4*S,-35},{24,19,14},Dark);
-            Limb.Bar({5,4*S,-38},{-4,6*S,-69},16,18,Red);
-            Limb.Box({-2,6*S,-61},{21,20,7},Chalk);
-            Limb.Box({2,6*S,-73},{32,21,14},Dark);
-            M.Leg[I]=Part(Limb);
-            Shield.Ring({0,0,0},AxisY,AxisZ,107,2,Ice,32);
-            Shield.Ring({0,0,0},AxisX,AxisZ,107,2,Ice,32);
+            Strait::FCasing Limb;
+            Skiff::Boot(Limb,M.Side,S);
+            M.Leg[I]=Skin(Limb);
+            Strait::FCasing Sleeve;
+            Skiff::Gauntlet(Sleeve,M.Side);
+            M.Forearm[I]=Skin(Sleeve);
             Shield.Ring({0,0,81*S},AxisX,AxisY,50,5,Ice,32);
         }
         if (M.Side)
@@ -419,28 +353,18 @@ void FDuel::DrawPlayer(int Slot,double Dt)
             }
             M.Badge=Part(Marking,true);
             M.Badge->SetCastShadow(false);
-            for (int S:{-1,1})
-                if (M.Side==1) Chest.Box({S*23.,0,27},{19,37,8},Ice);
-                else Chest.Bar({S*26.,-14,18},{S*26.,14,34},14,7,Gold);
         }
-        Arm.Box({33,0,0},{40,17,16},Dark);
-        Arm.Box({59,0,0},{23,12,10},Hull);
-        Arm.Box({68,0,0},{5,14,12},Amber);
-        Arm.Box({35,0,9},{27,10,3},Chalk);
-        M.Shell=Part(Chest); M.Head=Part(Helm); M.Hand[0]=Part(Arm); M.Field=Part(Shield,true);
+        M.Shell=Skin(Chest); M.Head=Skin(Helm); M.Field=Part(Shield,true);
         for (int I=0;I<4;++I)
         {
-            if (I)
-            {
-                FPrilivMesh HeldWeapon;
-                HeldWeapon.Arsenal(I);
-                M.Hand[I]=Part(HeldWeapon);
-                M.Hand[I]->SetWorldScale3D(V3(1.43));
-            }
+            Strait::FCasing Gun;
+            Skiff::Carbine(Gun,I,false,true);
+            M.Hand[I]=Skin(Gun);
+            M.Hand[I]->SetWorldScale3D(V3(1.24));
         }
     }
     const bool Enemy=Body.Alive();
-    for (auto* Section:{M.Shell,M.Head,M.Leg[0],M.Leg[1]}) Section->SetVisibility(Enemy);
+    for (auto* Section:{M.Shell,M.Head,M.Leg[0],M.Leg[1],M.Forearm[0],M.Forearm[1]}) Section->SetVisibility(Enemy);
     M.Field->SetVisibility(Body.Safe());
     if (M.Badge)
     {
@@ -460,12 +384,18 @@ void FDuel::DrawPlayer(int Slot,double Dt)
         const V3 Mid=Motion.Center;
         M.Shell->SetWorldLocationAndRotation(Mid,Yaw);
         M.Head->SetWorldLocationAndRotation(Mid+AxisZ*65,Body.Aim());
-        M.Hand[Body.Weapon]->SetWorldLocationAndRotation(Mid+AxisZ*32+Yaw.RotateVector({(Body.Weapon?32.:0.)-M.Kick*6,10,0}),Body.Aim());
+        const V3 Grip=Mid+AxisZ*32+Yaw.RotateVector({33.-M.Kick*6,8,0});
+        M.Hand[Body.Weapon]->SetWorldLocationAndRotation(Grip,Body.Aim());
         M.Field->SetWorldLocationAndRotation(Body.Pos,Yaw);
-        M.Shell->SetMaterial(0,M.Hit>.5?R.Plant->Beam.Get():R.Plant->Metal.Get());
+        UMaterialInterface* Suit=R.Plant->Current?static_cast<UMaterialInterface*>(R.Plant->Shell.Get()):R.Plant->Metal.Get();
+        M.Shell->SetMaterial(0,M.Hit>.5?R.Plant->Beam.Get():Suit);
         for (int I=0;I<2;++I)
         {
             int S=I?1:-1;
+            const V3 Elbow=Mid+Yaw.RotateVector({9,31.*S,4});
+            const V3 HandPoint=Grip+Body.Aim().RotateVector(Skiff::Cuff(Body.Weapon,I)*1.24);
+            const V3 Arm=HandPoint-Elbow;
+            M.Forearm[I]->SetWorldTransform(FTransform(Arm.Rotation(),Elbow,V3(Arm.Size()/35.,1,1)));
             M.Leg[I]->SetWorldLocationAndRotation(Mid+Yaw.RotateVector({0,12.*S,-16}),FRotator(S*Swing*34,Body.Yaw,0));
         }
     }

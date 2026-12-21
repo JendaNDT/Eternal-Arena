@@ -1,6 +1,75 @@
 // The fourth vertex channel is a finish index, shared across each triangle.
 float3 N=normalize(Basis.xyz);
 float id=floor(Kind*255.+.5);
+// Distant terrain is shaded with a separate height and slope law. No floor micro-detail here.
+if(id==6. || id==4.)
+{
+    float2 horizontal=posM.xy-float2(-28.,36.);
+    float dist=length(horizontal);
+    float3 faceN=normalize(cross(ddy(posM),ddx(posM)));
+    if(dot(faceN,N)<0.) faceN=-faceN;
+    float3 scaleP=posM*(id==6.?.22:1.);
+    float fissure=coast.stone(scaleP*.46);
+    float rock=coast.stone(scaleP*1.28+fissure*.6);
+    float gran=coast.stone(scaleP*4.3)-.5;
+    float ridge=1.-smoothstep(.0,.043,abs(rock-.52));
+    float ledge=smoothstep(.35,.68,fissure+.36*gran);
+    float3 block=normalize(lerp(N,faceN,.58)+float3(rock-.5,fissure-.5,gran)*.8);
+    float sun=saturate(dot(block,sunDir)*.49+.46+(rock-.49)*.87+gran*.36);
+    float3 shaded=lerp(float3(.005,.011,.021),float3(.091,.127,.16),pow(sun,2.1));
+    shaded*=.35+ledge*.52+rock*.39+.12*ridge+.3*gran;
+    shaded+=float3(.081,.095,.134)*smoothstep(.43,.64,block.z*.34+fissure*.65+gran*.22)*sun;
+    shaded*=.55+.45*smoothstep(-3.,-1.,posM.z+gran);
+    if(id==6.)
+    {
+        float elevation=posM.z*(dist>540.?.55:1.);
+        float snow=smoothstep(.52,.71,rock*.32+fissure*.27+gran*.27+block.z*.4+elevation*.0054-.16);
+        shaded=lerp(shaded,float3(.53,.71,.98)*(.57+.82*sun),snow);
+    }
+    float haze=saturate(smoothstep(99.,1220.,dist)+.17*smoothstep(145.,355.,dist));
+    BumpWS=N;Grain=.88;Conduct=.01;
+    AmbientFill=lerp(shaded,float3(.265,.438,.644),haze*.94);
+    return float3(.003,.004,.006);
+}
+// Equipment uses object colours without world-locked floor mapping.
+if(id>=7. && id<=11.)
+{
+    float3 reflected=reflect(ray,N);
+    float3 coat=coast.horizon(reflected)*.25;
+    float f=pow(1.-saturate(dot(N,-ray)),3.);
+    float3 tint=Paint.rgb;
+    float band=pow(saturate(1.-abs(reflected.z-.18)),23.);
+    BumpWS=N;
+    Grain=.48;
+    Conduct=.13;
+    AmbientFill=tint*(.27+.24*saturate(N.z));
+    if(id==10.) // Rubber and glove weave
+    {
+        Grain=.86;
+        Conduct=.01;
+        AmbientFill+=tint*.19+.009*f;
+    }
+    else if(id==11.) // Machined fittings and slide rails
+    {
+        Grain=.235;
+        Conduct=.86;
+        AmbientFill*=.75;
+        AmbientFill+=tint*(coat*.69+.61*band+.08*f);
+    }
+    else if(id==9.)
+    {
+        Grain=.18;
+        Conduct=.7;
+        AmbientFill+=tint*.34+float3(.11,.29,.45)*(band+.33*reflected.z*reflected.z);
+    }
+    else if(id==8.)
+    {
+        Grain=.41;
+        AmbientFill=tint*1.12;
+    }
+    else AmbientFill+=(coat*.18+band*.09)*(.08+f);
+    return tint;
+}
 bool floorPanel=id==1.;
 bool metal=id==2.;
 bool glazing=id==3.;
@@ -18,9 +87,13 @@ float speckle=(coast.n(grainUV)-.5)*limit;
 float salt=coast.n(uv*8.6);
 float3 base=Paint.rgb;
 float3 viewDir=-ray;
-float d=FloodCm*.01-posM.z;
+float ebb=step(399.,FloodCm);
+float depthLevel=(FloodCm-400.*ebb)*.01;
+float d=depthLevel-posM.z;
 float immersed=smoothstep(-.018,.032,d)*step(.01,FloodCm);
-float wet=saturate(smoothstep(.505,.65,macro+salt*.09)*.89+immersed+.05);
+float wet=saturate(smoothstep(.559,.637,macro*.86+salt*.078+.08*micro+.054)*.95+immersed+.04);
+float drying=ebb*(1.-smoothstep(3.,3.16,posM.z))*saturate(.89+.085*d+.18*macro);
+wet=max(wet,drying);
 float3 small=float3(micro-.5,salt-.5,speckle)*limit;
 float seam=0.;
 float contact=1.;
@@ -32,15 +105,23 @@ if (floorPanel)
     float2 gap=(.5-abs(frac(tile)-.5))*float2(2.,2.5);
     float edge=min(gap.x,gap.y);
     float aa=clamp(length(fwidth(uv))*.42,.001,.04);
-    seam=1.-smoothstep(.006-aa,.008+aa,edge);
+    seam=1.-smoothstep(.008-aa,.013+aa,edge);
     float inset=1.-smoothstep(.008,.025,edge);
     groove=(1.-seam)*inset;
     float screw=length(gap-.071);
-    float bolt=1.-smoothstep(.012-aa,.014+aa,screw);
+    float bolt=1.-smoothstep(.018-aa,.021+aa,screw);
+    float bevel=smoothstep(.022-aa,.029+aa,screw)-smoothstep(.031-aa,.035+aa,screw);
+    float2 dotgrid=abs(frac(uv*float2(53.,98.))-.5);
+    float grit=limit*(1.-smoothstep(.09,.3,dotgrid.x+.25*dotgrid.y));
+    base*=1.-grit*.13;
+    base+=bevel*.13;
     base*=1.-.72*seam-.25*inset-.48*bolt;
     float2 b=sign(frac(tile)-.5)*groove*float2(step(gap.x,gap.y),step(gap.y,gap.x));
     base*=.91+.14*coast.hash(floor(tile))+.32*speckle+.065*(micro-.5)+.1*salt;
-    base*=1.-.24*wet;
+    base*=1.-.36*wet;
+    float bead=length(frac(uv*132.+micro*1.8)-.5);
+    float spray=limit*smoothstep(.49,.74,salt)*(1.-smoothstep(.08,.27,bead));
+    base*=1.-spray*.3;
     small+=float3(speckle*2.,(coast.n(grainUV.yx)-.5)*limit,0);
     N=normalize(N+float3(b*.25,0)+small*(.075-.05*wet));
     // Grounding at the real wall lines and machine plinth. Coordinates are UE world XY.
@@ -55,19 +136,30 @@ if (floorPanel)
 else if(brushed)
 {
     float radius=length(float2(posM.x+28.,posM.z-(posM.y<36.?9.63:11.86)));
-    float lathe=coast.n(float2(radius*410.,0.))*limit;
+    float axis=abs(posM.x+28.)<5.4&&abs(abs(posM.y-36.)-6.)<1.6?radius:dot(uv,float2(.06,1.));
+    float lathe=coast.n(float2(axis*410.,micro*.08))*limit;
     base*=.88+.12*micro+.21*lathe;
     N=normalize(N+.018*small);
-}
-else if(basalt)
-{
-    base*=.5+macro*.84+micro*.33;
-    N=normalize(N+small*.28);
 }
 else
 {
     base*=.94+.08*macro+.075*speckle+.04*micro;
     if(posM.z<4.)base*=.63+.32*smoothstep(2.94,3.04,posM.z+.04*salt);
+    // White panels have gasket recesses, salt wash and a narrow bead along the joint.
+    if(abs(N.z)<.06 && id==0. && base.r>.39)
+    {
+        float2 k=uv*float2(.416667,.52);
+        float2 joint=(.5-abs(frac(k)-.5))*float2(2.4,1.923);
+        float edge=min(joint.x,joint.y);
+        float aa=clamp(length(fwidth(uv))*.54,.003,.035);
+        seam=(1.-smoothstep(.004-aa,.006+aa,edge))*saturate(.022/aa);
+        base*=1.-seam*.53;
+        float slot=smoothstep(.005,.013,edge)-smoothstep(.018,.029,edge);
+        base+=.026*slot;
+        N=normalize(N+float3(sign(frac(k)-.5)*.046,0.)*slot);
+        float streak=coast.n(float2(uv.x*38.,uv.y*1.1));
+        base*=1.-.093*(1.-smoothstep(.0,.32,joint.y))*streak;
+    }
     N=normalize(N+small*.014);
 }
 float3 refl=reflect(ray,N);
@@ -79,7 +171,8 @@ env+=float3(2.,1.98,1.93)*pow(saturate(dot(refl,sunDir)),28.);
 float3 fill=base*lerp(float3(.145,.195,.25),float3(.48,.58,.75),saturate(.49+N.z*.5));
 Conduct=metal?.84:(rotor?.55:(glazing?.53:.035));
 Grain=metal?.29:(rotor?.24:(floorPanel?.62:(glazing?.16:.39)));
-Grain=clamp(Grain+.095*(micro-.5)-wet*(floorPanel?.385:.075)+seam*.25,.13,.86);
+float flake=smoothstep(.64,.74,coast.n(uv*112.))*limit;
+Grain=clamp(Grain+.095*(micro-.5)-wet*(floorPanel?.426:.139)+seam*.25-.16*flake,.135,.86);
 float3 specTint=lerp(float3(.032,.032,.032),base*.78,Conduct);
 float3 spec=env*(specTint+fres*(1.-specTint))*(1.-Grain);
 if(glazing)
@@ -92,7 +185,20 @@ if(glazing)
     spec=env*(.062+.21*fres)*float3(.23,.48,.64);
     spec+=float3(.013,.036,.048)*smoothstep(.2,.8,sin(dot(uv,float2(.32,1.7))));
 }
-if(floorPanel)spec*=.36+.84*wet;
+if(floorPanel)
+{
+    spec*=.31+.93*wet;
+    float2 floorQ=posM.xy-float2(-28.,36.);
+    float2 vv=sign(refl.xy)/max(abs(refl.xy),.0001);
+    float2 room=-floorQ*vv+abs(vv)*float2(28.,36.);
+    float reach=min(room.x,room.y);
+    float rimH=posM.z+reach*refl.z+macro*.86+small.x*.04;
+    float wall=smoothstep(3.,5.,rimH)*(1.-smoothstep(14.,17.,rimH));
+    float lamp=1.-smoothstep(.0,.12,abs(frac(rimH*.29)-.5));
+    spec+=lerp(float3(.138,.204,.259),float3(.054,.103,.154),wall)*wet*fres*(.31+lamp*.46);
+    base*=.78+.1*salt;
+    spec+=lerp(float3(.016,.052,.11),float3(.15,.23,.27),smoothstep(.13,.74,refl.z))*wet;
+}
 if(immersed>.0)
 {
     float c=coast.caustic(uv+posM.z*.27,Sec);

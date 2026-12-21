@@ -131,7 +131,7 @@ struct FState
 };
 struct FPeerModel
 {
-    UProceduralMeshComponent *Shell=nullptr,*Head=nullptr,*Hand[4]={},*Field=nullptr,*Leg[2]={};
+    UProceduralMeshComponent *Shell=nullptr,*Head=nullptr,*Hand[4]={},*Field=nullptr,*Leg[2]={},*Forearm[2]={};
     uint8 Side=0;
     UProceduralMeshComponent* Badge=nullptr;
     void Clear();

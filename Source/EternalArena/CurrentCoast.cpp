@@ -17,76 +17,105 @@ void APrilivArena::Coast()
         if(V3::DotProduct(Sky.Normals[Sky.Indices[I]],Sky.Points[Sky.Indices[I]]-P(36,28,0))>0)
             Swap(Sky.Indices[I],Sky.Indices[I+1]);
     CurrentSurface(*this,Sky,TEXT("/Game/Art/M_CurrentSky.M_CurrentSky"));
-    Ocean.Plate(P(36,605,-2.9),AxisX*58000,AxisY*140000,White);
+    Ocean.Plate(P(36,28,-2.9),AxisX*98000,AxisY*98000,White);
     CurrentSurface(*this,Ocean,TEXT("/Game/Art/M_CurrentOcean.M_CurrentOcean"));
 
-    // Terrain behind the southern sea glass. Self-lit distance colours include aerial perspective.
+    // Annular ridges. Smooth shared vertex normals keep the distant snow fields continuous.
+    const V3 Origin=P(36,28,0);
     for(int Band=0;Band<2;Band++)
     {
-        const double Scale=Band?1.:.63;
-        auto Mountain=[&](int I,int J)
+        constexpr int Around=1136, Deep=36;
+        const double Scale=Band?1.82:1.;
+        TArray<V3> Surface;
+        Surface.SetNum(Around*Deep);
+        auto At=[&](int I,int J)->V3&
+        { return Surface[((I+Around)%Around)*Deep+FMath::Clamp(J,0,Deep-1)]; };
+        for(int I=0;I<Around;I++)for(int J=0;J<Deep;J++)
         {
-            double X=(I-240)*4.4,Y=J*4.5;
+            double Azimuth=Circle*I/Around;
+            V3 Dir=Radial(AxisX,AxisY,Azimuth);
+            double Distance=277.+J*6.+1.9*sin(I*5.45+J*2.35);
+            Dir=Radial(AxisX,AxisY,Azimuth+sin(J*1.72+I*3.13)*.001);
             auto Noise=[&](double F)
             {
-                return double(FMath::PerlinNoise2D(FVector2D((X+127)*F,(Y+227.4*Band)*F)));
+                return double(FMath::PerlinNoise2D({Dir.X*Distance*F+12.*Band,Dir.Y*Distance*F+3.46}));
             };
-            double T=FMath::Max(0.,1.-abs(Y-108.+Noise(.013)*56.)/112.);
-            double H=14.+T*(102.+Noise(.006)*101.-39.*abs(Noise(.021)))+
-                14.*Noise(.051)+6.*Noise(.134)+3.*Noise(.333);
-            return P(36+X*Scale,(Band?593.:305.)+Y*Scale,H*Scale-21.);
-        };
-        auto Facet=[&](V3 A,V3 B,V3 D)
+            const double M=Noise(.007),V=Noise(.021),W=Noise(.052);
+            double Crest=32.+12.*Band+71.*abs(M)+52.*V-20.*abs(W)+8.*Noise(.11);
+            double Cut=abs((Distance-386.)/94.+M*.62+V*.19);
+            double Height=FMath::Max(0.,(1.-Cut)*Crest+12.*V+9.*W+4.*Noise(.19))+3.;
+            At(I,J)=Origin+(Dir*(Distance+M*12.)+AxisZ*(Height-7.))*Scale*100.;
+        }
+        int Base=Cliff.Points.Num();
+        for(int I=0;I<Around;I++)for(int J=0;J<Deep;J++)
         {
-            V3 N=V3::CrossProduct(B-A,D-A).GetSafeNormal();
-            double T=FMath::Clamp(.55+N.X*.31-N.Y*.33+N.Z*.37,0.,1.);
-            C Col=FMath::Lerp(RGB(0x446482),RGB(0x7d99b2),T);
-            if ((A.Z+B.Z+D.Z)/300./Scale+23*N.Z>double(Band?76:99))
-                Col=FMath::Lerp(RGB(0x7794b7),RGB(0xfafdfb),T*T);
-            Col=FMath::Lerp(Col,RGB(0x9ec9e9),Band?.47:.19);
-            Col*=Band?.285f:.173f;
-            L.Tri(A,B,D,Col,Col,Col);
-        };
-        for(int I=0;I<480;I++) for(int J=0;J<32;J++)
-        {
-            V3 A=Mountain(I,J),B=Mountain(I+1,J),D=Mountain(I+1,J+1),E=Mountain(I,J+1);
-            Facet(A,B,D); Facet(A,D,E);
+            V3 Tangent=At(I+1,J)-At(I-1,J),Across=At(I,J+1)-At(I,J-1);
+            Cliff.Corner(At(I,J),Across^Tangent,Ink(0x456682,Highland));
+            if(J+1==Deep)continue;
+            int A=Base+I*Deep+J,B=Base+((I+1)%Around)*Deep+J;
+            Cliff.Indices.Append({A,B+1,A+1,A,B,B+1});
         }
     }
-    FRandomStream Stream(94053);
-    auto Stack=[&](V3 Center,double Diameter,double High)
+
+    auto Stack=[&](V3 Center,double Diameter,double High,double Tilt,double XScale,int Index)
     {
+        constexpr int Steps=51, Layers=24;
+        // Intersect a fractured buttress with slanted break planes.
+        // Each fracture shears the crest and leaves a new local shelf.
+        const double Seed=Index*9.872;
         auto Point=[&](int I,int J)
         {
-            double T=J/24.,A=(I%56)*Circle/56;
-            double Seed=Center.Y*.021;
+            double T=J/double(Layers),A=((I+Steps)%Steps)*Circle/Steps;
             V3 Axis=Radial(AxisX,AxisY,A);
-            double Flute=FMath::PerlinNoise2D({Axis.X*3+Seed+T*.28,Axis.Y*3-T*.74});
-            double Shelf=FMath::PerlinNoise2D({Axis.X*5.+Seed+T*3.1,Axis.Y*6.+T*4.5});
-            double R=(.58-.5*pow(T,1.18))*(1.+Flute*.48+Shelf*.22)*Diameter;
-            double X=T*Diameter*(.17*sin(Seed)+.049*sin(T*6.+Seed));
-            double Y=T*Diameter*(.27*cos(Seed)+.073*cos(T*7.+Seed));
-            return Center+V3(R*cos(A)+X,R*sin(A)+Y,High*(T+.053*Flute+.02*Shelf));
+            auto PNoise=[&](double F,double G){
+                return double(FMath::PerlinNoise2D({Axis.X*F+Seed+T*G*.37,Axis.Y*F-T*G}));};
+            double Ridge=PNoise(2.4,1.8),Shelf=PNoise(6.6,4.7),B=PNoise(13.,6.);
+            double Crown=1.-pow(T,Index%2==0?4.:2.);
+            double R=(.36+.32*pow(1.-T,4.2))*pow(Crown,.47)*(1.+Ridge*.58+Shelf*.24+B*.14)*Diameter;
+            double Facet=1.;
+            for(int K=0;K<6;K++)
+            {
+                double A0=K*Circle/6.+Seed;
+                double Density=.86+.18*cos(A0*8.14)-.12*abs(T-.37);
+                double Cut=Density/FMath::Max(.04,cos(A-A0));
+                Facet=FMath::Min(Cut,Facet);
+            }
+            R*=Facet;
+            double Flare=sin(T*7.+Seed)*.056*T;
+            double Lip=FMath::Clamp(T*3.,0.,1.);
+            double Height=High*T+FMath::Clamp(R*(.32*sin(A+Seed)+.12*B+.10*Shelf),
+                -High*.28,High*.28)*Lip;
+            double Lean=cos(Seed*3.18)*.14*FMath::Max(0.,T-.54);
+            return Center+V3(R*cos(A)*XScale+T*Diameter*(Tilt+Flare),
+                R*sin(A)+T*Diameter*(.17*cos(Seed)+Flare+Lean),Height);
         };
-        for(int I=0;I<56;I++)for(int J=0;J<24;J++)
+        int Start=Cliff.Points.Num();
+        for(int I=0;I<Steps;I++)for(int J=0;J<=Layers;J++)
         {
-            C Col=Ink(J<5?0x20333e:0x414951,Rock);
-            Cliff.Face(Point(I,J),Point(I+1,J),Point(I+1,J+1),Point(I,J+1),Col);
-        }
-        for(int I=0;I<130;I++)
-        {
-            V3 B=Center+Radial(AxisX,AxisY,Stream.FRandRange(0.,Circle))*Diameter*Stream.FRandRange(.44,.8);
-            B.Z=-274+Stream.FRandRange(0.,62.);
-            L.Plate(B,AxisX*Stream.FRandRange(24.,97.),AxisY*Stream.FRandRange(40.,176.),RGB(0xbde5f4));
+            V3 Up=Point(I,FMath::Min(J+1,Layers))-Point(I,FMath::Max(J-1,0));
+            V3 N=J==Layers?AxisZ:((Point(I+1,J)-Point(I-1,J))^Up);
+            Cliff.Corner(Point(I,J),N,Ink(0x303d49,Rock));
+            if(J==Layers) continue;
+            int A=Start+I*(Layers+1)+J,B=Start+((I+1)%Steps)*(Layers+1)+J;
+            Cliff.Indices.Append({A,B+1,B,A,A+1,B+1});
         }
     };
-    Stack(P(35,141,-6),2040,3550);
-    Stack(P(50,148,-6),1110,2370);
-    Stack(P(23,153,-6),1770,1230);
-    Stack(P(-59,193,-6),4300,2840);
-    Stack(P(-44,189,-6),3600,1960);
-    Stack(P(127,200,-6),3530,2540);
-    Stack(P(105,174,-6),2530,1190);
+    // Offset stacks form a split horn at the south window, low skerries at the flanks.
+    int Id=0;
+    auto RockAt=[&](double X,double Y,double D,double H,double S,double Ratio)
+    {Stack(P(X,Y,-6),D*100,H*100,S,Ratio,++Id);};
+    RockAt(36,141,29,34,-.31,.91);RockAt(31,141,15,28,.26,.95);
+    RockAt(43,137,19,17,-.41,.63);RockAt(35,137,12,22,-.33,1.33);
+    RockAt(46,145,17,26,.17,.85);RockAt(38,132,11,11,-.16,.9);
+    RockAt(47,136,9,15,.55,.91);RockAt(41,143,12,23,.16,.73);
+    RockAt(47,146,11,30,.19,.88);RockAt(53,150,18,14,.32,.71);
+    RockAt(25,139,17,11,-.19,.88);RockAt(17,151,23,9,.16,.51);
+    RockAt(64,161,39,14,-.21,.77);RockAt(73,154,31,9,.12,.43);
+    RockAt(-59,193,52,29,.07,.87);RockAt(-42,184,30,18,.4,.7);
+    RockAt(133,180,48,38,-.2,1.3);RockAt(111,175,29,18,.42,.8);
+    RockAt(-91,20,34,25,.1,.76);RockAt(-84,33,23,13,-.1,.7);
+    RockAt(184,52,36,39,-.24,.94);RockAt(171,43,17,13,.4,.8);
+    RockAt(14,-122,48,23,.39,1.2);RockAt(43,-140,40,30,.12,.72);
     Finish(Cliff)->SetCastShadow(false);
     // Preserve the south barrier as transparent glazing.
     for(int I=0;I<=12;I++)

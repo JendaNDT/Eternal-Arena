@@ -22,6 +22,14 @@ struct FStrait
         p=spin(p)*2.17+2.6; v+=.14*n(p);
         return v+.09*n(spin(p)*2.11);
     }
+    // Orthonormal projections for the sea cliffs. Evaluate at world position
+    // including height, independent of vertex spacing and of camera direction.
+    float stone(float3 p)
+    {
+        float2 a=float2(dot(p,float3(.68,.57,.45)),dot(p,float3(-.69,.67,.26)));
+        float2 b=float2(dot(p,float3(.21,-.5,.84)),dot(p,float3(-.66,.57,.49)));
+        return .54*f(a)+.46*f(b+13.55);
+    }
     float2 sea(float2 p,float t)
     {
         float2 d=float2(.68,-.52)*t;

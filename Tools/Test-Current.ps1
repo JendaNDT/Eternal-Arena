@@ -39,9 +39,9 @@ for($i=1;$i -le $Passes;$i++){
     if($p.ExitCode -or $logs -match 'Fatal error|: Error: |Ensure condition failed|Failed to compile|default material will be used' -or
        $logs -notmatch 'WHITE rotors=2' -or $logs -notmatch 'TIDE water noCollision=1'){throw "Check $log"}
     $levels=[regex]::Matches($logs,'WHITE surface z=(-?[\d.]+) bounds=[\d.]+ compile=0 pso=0')
-    if($levels.Count -ne 27 -or (($levels[0..2]|ForEach-Object {$_.Groups[1].Value}) -join '/') -ne '-65.0/120.0/300.0'){throw "Level sequence missing"}
+    if($levels.Count -ne 47 -or (($levels[0..2]|ForEach-Object {$_.Groups[1].Value}) -join '/') -ne '-65.0/120.0/300.0'){throw "Level sequence missing"}
     $pictures=@(Get-ChildItem -LiteralPath (Join-Path $user 'Saved/Study') -Filter '*.png'|Sort-Object Name)
-    if($pictures.Count -ne 27){throw 'Missing pictures'}
+    if($pictures.Count -ne 47){throw 'Missing pictures'}
     $imgs=@{}
     try{
         foreach($k in 1,2,3,5,6,27){
@@ -54,7 +54,7 @@ for($i=1;$i -le $Passes;$i++){
         $wheel=Compare-CurrentRegion $imgs[3] $imgs[27] 1130 231 277 317
         $wall=Compare-CurrentRegion $imgs[3] $imgs[27] 763 245 105 170
         $ramp=Compare-CurrentRegion $imgs[5] $imgs[6] 440 758 800 290
-        "Pass $i, 27 frames. RGB delta lake=$dry waves=$moving rotor=$wheel wall=$wall ramp=$ramp"
+        "Pass $i, 47 frames. RGB delta lake=$dry waves=$moving rotor=$wheel wall=$wall ramp=$ramp"
         if($dry -lt 14 -or $moving -lt 3 -or $wheel -lt 3 -or $wall -gt 3 -or $ramp -lt 14){throw 'Inspect render and animation'}
     }finally{
         foreach($img in $imgs.Values){$img.Dispose()}

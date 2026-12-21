@@ -1,11 +1,31 @@
+// Breakers follow the shore in world space. Secondary foam drifts past each rock.
 float2 q=posM.xy;
 float t=Sec;
+float2 chart=float2(q.y,-q.x);
 float2 waves=coast.sea(q*.28,t);
 float crest=coast.f(q*float2(.21,.17)+waves*.31+float2(-t*.24,0));
 float3 normal=normalize(float3(waves*1.7,1));
 float3 r=reflect(ray,normal);
 float spec=pow(saturate(dot(sunDir,r)),90.);
-float froth=smoothstep(.625,.812,crest+waves.x*.26);
-float3 c=lerp(float3(.012,.068,.135),float3(.009,.135,.188),crest);
-c+=coast.horizon(r)*(.022+.16*saturate(r.z))*(.2+.65*abs(waves.y));
-return lerp(c,float3(.46,.64,.78),froth)+spec*1.7;
+float distance=length(chart-float2(36,28));
+float tide=Sec*1.72;
+float2 swell=q+float2(2.4*sin(q.y*.13+t*.43),1.7*cos(q.x*.32+t*.27));
+float self=coast.f(q*float2(.45,1.1)+waves*2.-t*.21);
+float band=coast.n(swell*float2(.17,.067)+t*.15);
+float shore=min(length((chart-float2(39.,143.))*float2(.64,1.1))-12.,
+                length((chart-float2(67.,156.))*float2(.71,1.37))-13.);
+shore=min(shore,length((chart-float2(23.,145.))*float2(.6,1.))-8.);
+shore=min(shore,length((chart-float2(-88.,24.))*float2(1.,.79))-14.);
+shore=min(shore,length((chart-float2(183.,50.))*float2(1.,.88))-14.);
+shore=min(shore,length((chart-float2(-54.,188.))*float2(.75,1.))-19.);
+shore=min(shore,length((chart-float2(126.,179.))*float2(.63,1.))-16.);
+shore=min(shore,length((chart-float2(14.,-122.))*float2(.84,1.))-19.);
+shore=min(shore,length((chart-float2(43.,-140.))*float2(.91,1.))-17.);
+float white=1.-smoothstep(-2.,8.,shore+waves.x*9.+band*3.);
+float surge=white*smoothstep(.15,.55,self+.12*cos(shore*2.-tide+band*14.));
+float froth=smoothstep(.673,.799,crest+(self-.45)*.34+waves.x*.16);
+float3 c=lerp(float3(.005,.047,.085),float3(.017,.218,.268),saturate(.6+waves.y*1.2-band*.45+white*.43));
+c+=coast.horizon(r)*(.013+.13*abs(waves.y));
+c+=saturate(spec)*float3(.95,.88,.69);
+c=lerp(c,float3(.59,.82,.87),saturate(froth*.61+surge+.065*white));
+return lerp(c,float3(.149,.296,.409),smoothstep(127.,463.,distance));

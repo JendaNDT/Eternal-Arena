@@ -1,4 +1,4 @@
-// Editor-only source for the four cooked White Current materials. No map write.
+// Editor-only source for the five cooked White Current materials. No map write.
 #if WITH_EDITOR
 #include "Materials/Material.h"
 #include "Materials/MaterialExpressionCustom.h"
@@ -21,7 +21,7 @@ bool CurrentMaterial(const FString& Name, bool Refresh)
     FString Common,Program;
     if (!FFileHelper::LoadFileToString(Common,*(Root/TEXT("Noise.hlsl"))) ||
         !FFileHelper::LoadFileToString(Program,*(Root/(Name+TEXT(".hlsl"))))) return false;
-    const bool Lit=Name==TEXT("Shell"), Water=Name==TEXT("Lagoon");
+    const bool Lit=Name==TEXT("Shell"), Water=Name==TEXT("Lagoon"), Glass=Name==TEXT("Glass");
     const FString Asset=TEXT("M_Current")+Name, Path=TEXT("/Game/Art/")+Asset;
     const FString Label=TEXT("Priliv.D.")+Name;
     UMaterial* M=nullptr;
@@ -43,7 +43,7 @@ bool CurrentMaterial(const FString& Name, bool Refresh)
         M=NewObject<UMaterial>(Package,*Asset,RF_Public|RF_Standalone);
         M->SetShadingModel(Lit?MSM_DefaultLit:MSM_Unlit);
         M->bTangentSpaceNormal=false;
-        if (Water)
+        if (Water || Glass)
         {
             M->BlendMode=BLEND_Translucent;
             M->TwoSided=true;
@@ -88,8 +88,8 @@ bool CurrentMaterial(const FString& Name, bool Refresh)
         {
             In(TEXT("OpaqueDepth"),NewObject<UMaterialExpressionSceneDepth>(M));
             In(TEXT("SurfaceDepth"),NewObject<UMaterialExpressionPixelDepth>(M));
-            Out(TEXT("Coverage"),CMOT_Float1);
         }
+        if (Water || Glass) Out(TEXT("Coverage"),CMOT_Float1);
         H->RebuildOutputs();
         H->MaterialExpressionEditorX=-360;
         auto* D=M->GetEditorOnlyData();
@@ -101,7 +101,7 @@ bool CurrentMaterial(const FString& Name, bool Refresh)
             D->Metallic.Connect(3,H);
             D->Normal.Connect(4,H);
         }
-        if (Water) D->Opacity.Connect(1,H);
+        if (Water || Glass) D->Opacity.Connect(1,H);
         FAssetRegistryModule::AssetCreated(M);
     }
     H->Code=Common+TEXT("\n")+Program;
@@ -115,7 +115,7 @@ bool CurrentMaterial(const FString& Name, bool Refresh)
 
 int32 BakeWhiteCurrent(bool Refresh)
 {
-    for (const TCHAR* Name:{TEXT("Shell"),TEXT("Lagoon"),TEXT("Sky"),TEXT("Ocean")})
+    for (const TCHAR* Name:{TEXT("Shell"),TEXT("Lagoon"),TEXT("Sky"),TEXT("Ocean"),TEXT("Glass")})
     {
         if (!CurrentMaterial(Name,Refresh))
         {

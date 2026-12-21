@@ -45,6 +45,20 @@ void APrilivArena::MakeWheel(FVector O,FVector N,double Radius)
             Frame.Plate(Lower+V*(I*20.+24)+N*4.5,U*(I%5?7.:15.),V*1.35,Seal);
     }
     const auto Foot=O-V*O.Z;
+    if(N.Y>.5)
+    {
+        for(int K=-2;K<=2;K++)
+        {
+            V3 Support=Foot+U*(K*200.);
+            Frame.Panel(Support+V*478+N*2.5,U,V,54,437,21,2.1,Pearl);
+            Frame.Panel(Support+V*488+N*4.75,U,V,33,359,15,1.4,Navy);
+            Light.Plate(Support+V*504.+N*6.5,U*3,V*73,Cyan);
+            for(int J=0;J<4;J++)
+                Frame.Plate(Support+V*(366.-J*11.)+N*6.5,U*12,V*2,Silver);
+        }
+        Frame.Plate(Foot+V*263+N*2.2,U*491,V*18,Trim);
+        Light.Plate(Foot+V*269+N*2.5,U*484,V*2,Lamp);
+    }
     Frame.Plate(Foot+V*(Bottom*.5)-N*22,U*600,V*(Bottom*.5),Seal);
     for(int I=-24;I<=24;I++)
     {

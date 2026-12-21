@@ -92,8 +92,16 @@ def run(args):
         if server or not (args.render or args.normal):
             options.append('-nullrhi')
         else:
-            options += ['-windowed', '-RenderOffscreen', '-ForceRes', '-ResX=960' if args.split else '-ResX=1920', '-ResY=540' if args.split else '-ResY=1080',
-                        f'-DuelShots={folder}']
+            options += ['-windowed', '-RenderOffscreen', '-ForceRes', '-ResX=960' if args.split else '-ResX=1920', '-ResY=540' if args.split else '-ResY=1080']
+            # At 1080p with simulated lag the observer's synchronous PNG at age 50
+            # can block sampling of the following apex. Keep both renderers, the
+            # movement checks and client A's captures. Record B in a direct run.
+            timing_observer = (name == 'b' and args.impaired and args.render and
+                               not args.split and not args.normal and not args.both_shots)
+            if timing_observer and not args.no_shots:
+                print('Full HD lag trial: B renders without PNG writes during measurement', flush=True)
+            if not args.no_shots and not timing_observer:
+                options.append(f'-DuelShots={folder}')
         child_env = env.copy()
         if name == 'wrong':
             child_env['EA_DUEL_ROOM'] = '000000000001'
@@ -287,6 +295,11 @@ if __name__ == '__main__':
     parser.add_argument('game', type=Path)
     parser.add_argument('--render', action='store_true')
     parser.add_argument('--split', action='store_true')
+    capture = parser.add_mutually_exclusive_group()
+    capture.add_argument('--no-shots', action='store_true',
+                         help='Render normally but skip all synchronous PNG captures')
+    capture.add_argument('--both-shots', action='store_true',
+                         help='Also save PNG on observer B in the 1080p lag trial (may stall sampling)')
     parser.add_argument('--solo', action='store_true')
     parser.add_argument('--normal', action='store_true')
     parser.add_argument('--impaired', action='store_true')
