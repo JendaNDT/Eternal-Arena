@@ -1,5 +1,7 @@
 # Eternal Arena • Příliv 0.7 I
 
+**Druhá oprava plynulosti** · [Kratší záseky a dvě grafická rozhraní](Docs/Priliv-stabilita.md) · [Data](Docs/Prijemka/Stabilita.json)
+
 **Oprava plynulosti** · [Příčiny záseků, měření a kontrola sestavy](Docs/Priliv-plynulost.md) · [Data](Docs/Prijemka/Plynulost.json)
 
 **Kandidát k převzetí** · [Výsledky, výkon a opakování](Docs/Priliv-prevzeti.md) · [Knihovna dílů](Docs/Priliv-knihovna.md) · [Zkouška s hráči](Docs/Prijemka/README.md)

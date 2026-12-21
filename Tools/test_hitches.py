@@ -56,19 +56,42 @@ class HitchProbe(unittest.TestCase):
                 writer.writerow(['EVENTS','PSO/PSOMisses','NewColumn'])
             self.assertEqual(probe['pso_counts'](Path(temp))['every_600'],[600]*4+[603])
 
+    def test_backend_checks_initialised_device(self):
+        for api in ('D3D11','D3D12'):
+            log=(f'LogRHI: Using Forced RHI: {api}\nLogRHI: Using Highest Feature Level of {api}: SM5\n'
+                 f'Chosen {api} Adapter')
+            self.assertEqual(probe['backend'](log,api.lower()),api)
+            self.assertEqual(probe['backend'](log,'default'),api)
+            for bad in [log.replace('Chosen','Missing'),log.replace('SM5','SM6'),
+                        log+'\nLogRHI: Using Default RHI: Other']:
+                with self.assertRaises(RuntimeError):
+                    probe['backend'](bad,'default')
+        with self.assertRaises(RuntimeError):
+            probe['backend'](log,'d3d11')
+
     def test_exported_track_alignment(self):
         log = """[2026.01.01-23.59.59:000][  0]Engine is initialized.
 [2026.01.02-00.00.07:000][ 80]LogTemp: Display: REVIEW view step=1 segment=1100
+[2026.01.02-00.00.27:000][280]LogTemp: Display: REVIEW line step=1200 seats=8
 [2026.01.02-00.02.07:000][280]LogTemp: Display: REVIEW worst period=1 step=200"""
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/'ticks.csv'
             with path.open('w',newline='') as stream:
                 writer=csv.writer(stream)
-                writer.writerow(['ThreadName','TimerId','StartTime','Duration'])
+                writer.writerow(['ThreadName','TimerId','StartTime','Duration','TimerName'])
+                for t,dt in [(1,.050),(8.05,.101),(8.08,.011),(9,.010),(128,.040)]:
+                    writer.writerow(['RHISubmissionThread',5,t,dt,'FD3D12Queue::ExecuteCommandLists'])
                 writer.writerows(['Game Frames',i,i/10,.1] for i in range(1290))
             data=[dict(period=1,frame=dict(samples=1200))]
             series=probe['trace_times'](path,log,data)
             self.assertEqual(series['120'],100)
+            self.assertEqual(data[0]['insights']['over12_5_during_submission_over10'],2)
+            self.assertEqual(data[0]['insights']['d3d12_submissions_over10'],2)
             self.assertEqual(data[0]['insights']['over50'],1200)
+            self.assertEqual(data[0]['insights']['switch_frame'],280)
+            self.assertEqual(data[0]['insights']['switch_ms'],100)
+            self.assertEqual(data[0]['insights']['switch_nearby_max_ms'],100)
+            with self.assertRaises(RuntimeError):
+                probe['trace_times'](path,log.replace('[280]','[480]',1),data)
             with self.assertRaises(RuntimeError):
                 probe['trace_times'](path,log.replace('[280]','[281]'),data)

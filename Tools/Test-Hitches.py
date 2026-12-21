@@ -84,9 +84,19 @@ def trace_times(file, log, periods):
         h,m,s,ms = map(int,re.search(r'-(\d+)\.(\d+)\.(\d+):(\d+)\]', line).groups())
         return h*3600 + m*60 + s + ms*.001
 
+    timeline = []
+    submissions = []
+    saw_submit = False
     with file.open(encoding='utf-8-sig',newline='') as stream:
-        timeline = [(int(r['TimerId']),float(r['StartTime']),1000*float(r['Duration']))
-                    for r in csv.DictReader(stream) if r['ThreadName']=='Game Frames']
+        for r in csv.DictReader(stream):
+            if r['ThreadName']=='Game Frames':
+                timeline.append((int(r['TimerId']),float(r['StartTime']),1000*float(r['Duration'])))
+            elif r.get('TimerName')=='FD3D12Queue::ExecuteCommandLists':
+                saw_submit = True
+                duration = float(r['Duration'])
+                if duration > .010:
+                    t = float(r['StartTime'])
+                    submissions.append((t,t+duration))
     require(timeline and all(i==row[0] for i,row in enumerate(timeline)), 'Need full Game Frames track')
     start = timeline[0][1]
     ix = int(re.search(r'\[\s*(\d+)\]LogTemp: Display: REVIEW view step=1 segment=1100',log)[1])
@@ -104,9 +114,45 @@ def trace_times(file, log, periods):
             p999=round(values[-1-len(values)//1000],3),
             over12_5=sum(v>12.5 for v in values), over25=sum(v>25 for v in values),
             over50=sum(v>50 for v in values))
+        # ReviewLine respawns all eight and switches their equipment together.
+        # Use the actual frame counter, not a nominal FPS times elapsed seconds.
+        step = 7200*(row['period']-1)+1200
+        marker = f'REVIEW line step={step} seats=8'
+        event = re.search(r'\[\s*(\d+)\]LogTemp: Display: '+marker, log)
+        if event:
+            time = timeline[candidates[0]][1]+(stamp(marker)-stamp('REVIEW view step=1 '))%86400
+            matches = [i for i in range(offset,end)
+                       if i%1000==int(event[1]) and abs(timeline[i][1]-time)<.6]
+            require(len(matches)==1, 'Ambiguous equipment switch')
+            i = matches[0]
+            row['insights']['switch_frame'] = i
+            row['insights']['switch_ms'] = round(timeline[i][2],3)
+            row['insights']['switch_nearby_max_ms'] = round(max(
+                d for _,t,d in timeline[offset:end] if abs(t-timeline[i][1])<=.050),3)
+        if saw_submit:
+            # Time overlap, not an attribution of all wait time to the driver.
+            slow = [(t,t+ms/1000) for _,t,ms in timeline[offset:end] if ms>12.5]
+            calls = [(t,e) for t,e in submissions
+                     if t<timeline[end][1] and e>timeline[offset][1]]
+            row['insights']['d3d12_submissions_over10'] = len(calls)
+            row['insights']['over12_5_during_submission_over10'] = sum(
+                any(a<e and b>t for a,b in calls) for t,e in slow)
+            row['insights']['longest_submission_over10_ms'] = round(
+                max((e-t for t,e in calls),default=0)*1000,3)
         offset = end
     return {str(k):round(max(ms for _,t,ms in timeline if k-.02<t-start<k+.5),3)
             for k in range(10,120*len(periods)+1,10)}
+
+def backend(log, wanted):
+    # A launch option alone does not establish which path ended up in use.
+    apis = set(re.findall(r'LogRHI: Using (?:Forced|Default) RHI: (\w+)',log))
+    require(len(apis)==1, ('ambiguous RHI',apis))
+    actual = apis.pop()
+    require(actual in ('D3D11','D3D12') and
+            (wanted=='default' or wanted.upper()==actual), ('RHI',actual,wanted))
+    require('Chosen '+actual+' Adapter' in log and
+            'Using Highest Feature Level of '+actual+': SM5' in log, 'RHI/SM5')
+    return actual
 
 def run(args):
     with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
@@ -123,6 +169,8 @@ def run(args):
            '-ResX=1920','-ResY=1080','-MeasureCurrent',
            f'-ExecCmds=t.MaxFPS {args.fps},r.Vsync 0,r.ScreenPercentage 100,r.DynamicRes.OperationMode 0,r.pso.evictiontime {args.eviction}',
            '-LogCmds=LogGarbage Verbose,LogGarbageCollection Verbose',f'-seconds={seconds}']
+    if args.rhi!='default':
+        flags.append('-'+args.rhi)
     if args.visibility != 'default':
         command = {'off':'r.AllowOcclusionQueries 0', 'on':'r.AllowOcclusionQueries 1',
                    'buffer':'r.AllowOcclusionQueries 1,r.NumBufferedOcclusionQueries 2'}[args.visibility]
@@ -142,6 +190,8 @@ if __name__=='__main__':
     cli.add_argument('game',type=Path)
     cli.add_argument('--fps',type=int,choices=[0,240],default=0)
     cli.add_argument('--periods',type=int,choices=[1,2,3,4],default=1)
+    cli.add_argument('--rhi',choices=['default','d3d11','d3d12'],default='default',
+                     help='Override the Windows backend on this launch only')
     cli.add_argument('--eviction',type=int,choices=[10,60],default=60,
                      help='10 is only a diagnostic control on the old build')
     cli.add_argument('--trace',choices=['off','frame,bookmark','cpu,frame,bookmark,log','cpu,frame,bookmark,log,gpu'],default='frame,bookmark')
@@ -165,6 +215,7 @@ if __name__=='__main__':
         print(counts)
         raise SystemExit(0)
     results=report(log,a.fps,a.periods,a.eviction,a.visibility)
+    results['rhi']=backend(log,a.rhi)
     if a.ticks:
         results['insights_window_max_ms']=trace_times(a.ticks,log,results['periods'])
     (folder/'hitches.json').write_text(json.dumps(results,indent=2)+'\n',encoding='utf-8')
