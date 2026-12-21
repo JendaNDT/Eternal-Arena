@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zatmění – 3D model mapy</title>
+<meta name="claude:search" content="Interaktivní 3D model herní arény Zatmění pro arena střílečku. Modelem lze otáčet, přepínat pohledy a střídat den se zatměním: ve dne halou prochází zraňující sluneční paprsek, za zatmění hala potemní a zůstanou vidět jen světla. Hala solárního relé s křídly, lávkou a kryty. Level design, greybox, blockout.">
+<style>
+html,body{margin:0;height:100%;background:#0E1116;color:#E8EDF2;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#top{position:fixed;left:12px;top:12px;right:12px;pointer-events:none}
+#top h1{margin:0;font-size:18px;letter-spacing:.08em;text-transform:uppercase}
+#state{margin-top:4px;font-size:14px;font-weight:600}
+#hint{margin-top:2px;font-size:13px;color:#9FB0C0}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:linear-gradient(transparent,rgba(14,17,22,.9) 40%)}
+button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #47627F;background:#18202A;color:#E8EDF2;font:600 14px system-ui,sans-serif}
+button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+#toggle{background:var(--acc);border-color:var(--acc);color:#0E1116}
+#err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:#9FB0C0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body style="--acc:#5CC8E8">
+<canvas id="c" aria-label="3D model arény Zatmění" role="img"></canvas>
+<div id="top">
+  <h1>Zatmění</h1>
+  <div id="state"></div>
+  <div id="hint">Táhni pro otáčení, dvěma prsty přibližuj. Dvě figurky ukazují, jak je za tmy vidět svítící hledí.</div>
+</div>
+<div id="bar">
+  <button id="toggle" type="button"></button>
+  <button data-view="all" type="button">Celek</button>
+  <button data-view="top" type="button">Shora</button>
+  <button data-view="wing" type="button">Z křídla</button>
+  <button data-view="cat" type="button">Z lávky</button>
+</div>
+<div id="err">3D zobrazení se v tomto prohlížeči nepodařilo spustit.</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// Geometrie z Design/Zatmeni.json. Metry: x na východ, y dat = z scény (na jih), výška = y scény.
+const MAP = {"arena": {"size": [72, 48], "ceiling": 16, "shell": 0.4, "kill_below": -3}, "beam": {"xyxy": [33, 21, 39, 27], "damage_per_s": 25, "credit_s": 3}, "decks_xyxyz": {"WingW": [0, 8, 14, 48, 4], "WingE": [58, 8, 72, 48, 4], "South": [14, 40, 58, 48, 4], "TowerW": [0, 0, 14, 8, 8], "TowerE": [58, 0, 72, 8, 8], "C1": [26, 14, 30, 18, 3], "C2": [42, 14, 46, 18, 3], "C3": [26, 30, 30, 34, 3], "C4": [42, 30, 46, 34, 3]}, "slabs_xyxyz": {"Catwalk": [14, 2, 58, 6, 8]}, "ramps": {"R1": {"low": [22, 24, 0], "high": [14, 24, 4], "width": 6, "shape": "wedge"}, "R2": {"low": [50, 24, 0], "high": [58, 24, 4], "width": 6, "shape": "wedge"}, "R3": {"low": [36, 32, 0], "high": [36, 40, 4], "width": 6, "shape": "wedge"}, "R4": {"low": [7, 16, 4], "high": [7, 8, 8], "width": 6, "shape": "wedge"}, "R5": {"low": [65, 16, 4], "high": [65, 8, 8], "width": 6, "shape": "wedge"}}, "pickups": {"W1": [7, 30, 4, "piston"], "W2": [65, 30, 4, "piston"], "W3": [36, 4, 8, "spindle"], "W4": [36, 12, 0, "comb"], "W5": [36, 44, 4, "comb"], "B1": [36, 24, 0, "plate50"], "B2": [7, 4, 8, "plate25"], "B3": [65, 4, 8, "plate25"], "H1": [20, 6, 0, "health25"], "H2": [52, 6, 0, "health25"], "H3": [7, 42, 4, "health25"], "H4": [65, 42, 4, "health25"], "M1": [20, 44, 4, "ammo"], "M2": [52, 44, 4, "ammo"], "M3": [27, 24, 0, "ammo"], "M4": [45, 24, 0, "ammo"]}};
+const A = MAP.arena, [W, D] = A.size, TOP = A.ceiling, BM = MAP.beam.xyxy;
+const STATES = {
+  day:  { name: 'Den · paprsek zraňuje 25 zdraví za sekundu', css: '#FFC857', next: 'Spustit zatmění', k: 0 },
+  dark: { name: 'Zatmění · střed je volný, vidět je na 25 m', css: '#5CC8E8', next: 'Spustit den', k: 1 }
+};
+let state = 'day', k = 0;   // k: 0 = den, 1 = tma
+const canvas = document.getElementById('c');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
+catch (e) { document.getElementById('err').style.display = 'flex'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0B0F14);
+scene.fog = new THREE.Fog(0x020304, 200, 400);
+const camera = new THREE.PerspectiveCamera(55, 1, 0.3, 400);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 2; controls.maxDistance = 170;
+
+const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, metalness: 0.15 });
+const edgeMat = new THREE.LineBasicMaterial({ color: 0x7C93AD, transparent: true, opacity: 0.45, fog: false });
+const world = new THREE.Group(); scene.add(world);
+function box(x0, x1, y0, y1, z0, z1, material, edges = true) {
+  const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m = new THREE.Mesh(g, material);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); world.add(m);
+  if (edges) { const l = new THREE.LineSegments(new THREE.EdgesGeometry(g), edgeMat); l.position.copy(m.position); world.add(l); }
+  return m;
+}
+// --- hala
+function wallTexture() {
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; const x = cv.getContext('2d');
+  x.fillStyle = '#1A222C'; x.fillRect(0, 0, 1024, 256); x.strokeStyle = '#2A3644'; x.lineWidth = 2;
+  for (let i = 0; i < 1024; i += 48) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 256); x.stroke(); }
+  x.fillStyle = '#2A3644'; x.fillRect(0, 60, 1024, 6); x.fillRect(0, 190, 1024, 4);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const wallMat = new THREE.MeshBasicMaterial({ map: wallTexture(), side: THREE.BackSide });
+const ceilMat = new THREE.MeshBasicMaterial({ color: 0x2A3644, side: THREE.BackSide });
+const none = new THREE.MeshBasicMaterial({ visible: false });
+const hall = new THREE.Mesh(new THREE.BoxGeometry(W, TOP, D), [wallMat, wallMat, ceilMat, none, wallMat, wallMat]);
+hall.position.set(W / 2, TOP / 2, D / 2); world.add(hall);
+box(0, W, -0.4, 0, 0, D, mat(0x1B2430), false);
+// --- plošiny, kryty, lávka
+const tone = h => h >= 8 ? 0x47627F : h >= 4 ? 0x2C3B4D : 0x3A4D63;
+for (const [x0, y0, x1, y1, h] of Object.values(MAP.decks_xyxyz)) box(x0, x1, 0, h, y0, y1, mat(tone(h)));
+for (const [x0, y0, x1, y1, h] of Object.values(MAP.slabs_xyxyz)) box(x0, x1, h - 0.4, h, y0, y1, mat(0x56708C));
+// --- klínové rampy
+const mRamp = mat(0x3A4D63);
+for (const r of Object.values(MAP.ramps)) {
+  const [x, y, z] = r.low, [u, v, w] = r.high, ax = x !== u, len = Math.abs(ax ? u - x : v - y), rise = w - z;
+  const g = new THREE.BoxGeometry(len, rise, r.width), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) if (p.getY(i) > 0 && p.getX(i) < 0) p.setY(i, -rise / 2);
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mRamp); m.position.set((x + u) / 2, z + rise / 2, (y + v) / 2);
+  m.rotation.y = ax ? (u > x ? 0 : Math.PI) : (v > y ? -Math.PI / 2 : Math.PI / 2); world.add(m);
+  const l = new THREE.LineSegments(new THREE.EdgesGeometry(g), edgeMat); l.position.copy(m.position); l.rotation.copy(m.rotation); world.add(l);
+}
+// --- sluneční paprsek: sloup světla, jádro a zář na podlaze
+const beamMat = new THREE.MeshBasicMaterial({ color: 0xFFD66B, transparent: true, opacity: 0.3, depthWrite: false, fog: false });
+const coreMat = new THREE.MeshBasicMaterial({ color: 0xFFF3C4, transparent: true, opacity: 0.55, depthWrite: false, fog: false });
+const padMat = new THREE.MeshBasicMaterial({ color: 0xFFC857, fog: false });
+const bx = (BM[0] + BM[2]) / 2, bz = (BM[1] + BM[3]) / 2;
+const beam = [box(BM[0], BM[2], 0, TOP, BM[1], BM[3], beamMat, false), box(bx - 1, bx + 1, 0, TOP, bz - 1, bz + 1, coreMat, false)];
+const pad = box(BM[0], BM[2], 0, 0.05, BM[1], BM[3], padMat, false);
+const ring = []; { const e = 0.25, y = 0.06, m = new THREE.MeshBasicMaterial({ color: 0xE5484D, fog: false });
+  ring.push(box(BM[0] - e, BM[2] + e, 0, y, BM[1] - e, BM[1], m, false), box(BM[0] - e, BM[2] + e, 0, y, BM[3], BM[3] + e, m, false),
+    box(BM[0] - e, BM[0], 0, y, BM[1], BM[3], m, false), box(BM[2], BM[2] + e, 0, y, BM[1], BM[3], m, false)); }
+// --- předměty (svítí i za tmy)
+const COLORS = { piston: 0xF2A33A, spindle: 0xB58BFF, comb: 0x6FCF7C, plate50: 0x5CC8E8, plate25: 0x5CC8E8, health25: 0xFFFFFF, ammo: 0x9FB0C0 };
+const picks = Object.values(MAP.pickups).map(([x, y, z, type]) => {
+  const big = ['piston', 'spindle', 'comb', 'plate50'].includes(type);
+  const m = new THREE.Mesh(new THREE.OctahedronGeometry(big ? 0.8 : 0.5), new THREE.MeshBasicMaterial({ color: COLORS[type], fog: false }));
+  m.position.set(x, z + 1.3, y); world.add(m); return m;
+});
+// --- dvě figurky se svítícím hledím
+for (const [x, y, z, rot] of [[21, 31, 0, 0.6], [50, 4, 8, 2.6], [64, 36, 4, -1.2]]) {
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 1.08, 4, 10), mat(0x8E2A30)); body.position.set(x, z + 0.96, y); world.add(body);
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.2), new THREE.MeshBasicMaterial({ color: 0xFFF1D6, fog: false }));
+  visor.position.set(x + Math.sin(rot) * 0.36, z + 1.62, y + Math.cos(rot) * 0.36); visor.rotation.y = rot; world.add(visor);
+}
+// --- světla
+const amb = new THREE.AmbientLight(0xffffff, 0.55); scene.add(amb);
+const hemi = new THREE.HemisphereLight(0xfff0d0, 0x1a2028, 0.8); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff4dc, 2.0); sun.position.set(-18, 40, 26); scene.add(sun);
+const glow = new THREE.PointLight(0xFFD66B, 1.2, 0, 0); glow.position.set(bx, 6, bz); scene.add(glow);
+const cool = new THREE.PointLight(0x5CC8E8, 0, 0, 0); cool.position.set(bx, 14, bz); scene.add(cool);
+
+const toggle = document.getElementById('toggle'), label = document.getElementById('state');
+const lerp = (a, b) => a + (b - a) * k, cA = new THREE.Color(), cB = new THREE.Color();
+const mix = (a, b) => cA.setHex(a).lerp(cB.setHex(b), k);
+function inside() { const p = camera.position; return p.y < TOP && p.x > 0 && p.x < W && p.z > 0 && p.z < D; }
+function show() {
+  amb.intensity = lerp(0.55, 0.05); hemi.intensity = lerp(0.8, 0.04); sun.intensity = lerp(2.0, 0); glow.intensity = lerp(1.2, 0); cool.intensity = lerp(0, 0.18);
+  scene.background.copy(mix(0x0B0F14, 0x020304));
+  wallMat.color.copy(mix(0xffffff, 0x30363E)); ceilMat.color.copy(mix(0x2A3644, 0x07090C));
+  edgeMat.color.copy(mix(0x7C93AD, 0x5CC8E8)); edgeMat.opacity = lerp(0.45, 0.85);
+  beam.forEach(m => m.visible = k < 0.98); beamMat.opacity = 0.3 * (1 - k); coreMat.opacity = 0.55 * (1 - k);
+  padMat.color.copy(mix(0xFFC857, 0x1B2430)); ring.forEach(m => m.visible = k < 0.98);
+}
+function applyState() {
+  const S = STATES[state]; document.body.style.setProperty('--acc', S.css);
+  label.textContent = S.name; label.style.color = S.css; toggle.textContent = S.next;
+}
+toggle.addEventListener('click', () => { state = state === 'day' ? 'dark' : 'day'; applyState(); });
+const VIEWS = {
+  all: { p: [-2, 36, 66], t: [36, 2, 23] },
+  top: { p: [36, 92, 24.5], t: [36, 0, 24] },
+  wing: { p: [11, 5.62, 34], t: [36, 1, 22] },
+  cat: { p: [18, 9.62, 4], t: [44, 0, 26] }
+};
+function setView(v) {
+  const o = VIEWS[v]; camera.position.set(...o.p); controls.target.set(...o.t); controls.update();
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
+}
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 70 : 55; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+applyState(); show(); setView('all');
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  const target = STATES[state].k;
+  if (k !== target) { k = still.matches ? target : (target > k ? Math.min(1, k + dt / 2) : Math.max(0, k - dt / 2)); show(); }
+  // mlha na 25 m platí jen při pohledu zevnitř haly, zvenku by zakryla celý model
+  const fogOn = inside() ? k : 0;
+  scene.fog.near = 200 + (6 - 200) * fogOn; scene.fog.far = 400 + (30 - 400) * fogOn;
+  if (!still.matches) picks.forEach(m => { m.rotation.y += dt * 1.2; });
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__zatmeni = { setView, toggle: () => toggle.click() };
+</script>
+</body>
+</html>

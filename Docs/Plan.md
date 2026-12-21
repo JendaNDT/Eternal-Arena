@@ -64,7 +64,7 @@ Každá aréna má dva až tři stavy a v pevném intervalu mezi nimi přepíná
 
 | Mapa | Prostředí | Co se mění | Náročnost |
 |---|---|---|---|
-| Zatmění | Solární relé | Zhasnou světla, zůstane nouzové osvětlení a svítící předměty | Jen obraz |
+| [Zatmění](Zatmeni.md) | Solární relé | Den se zraňujícím paprskem uprostřed, za zatmění tma a volný střed | Zóna poškození a obraz |
 | [Odstředivka](Odstredivka.md) | Rotační prstenec stanice | Běžná a nízká tíže | Jedno číslo v pohybu |
 | [Příliv](Priliv-zaplavovani.md) | Pobřežní elektrárna, stávající mapa | Moře zaplavuje jímku, spodní patro je nedostupné nebo zraňuje | Jedna vodorovná plocha |
 | Reaktor | Jádro elektrárny | Stěny kolem středu se na 20 s spustí a odkryjí nejsilnější předmět, před zavřením projde zraňující puls | Pohyblivé kolize |
