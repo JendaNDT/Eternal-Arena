@@ -7,7 +7,7 @@ Na tomto PC → Týmový souboj → Cyklus → Spustit zápas.
 Kruh označuje Vlnu, trojúhelník Žár. Po 55 sekundách dá výstraha
 5 sekund na únik z jímky. Sleduj šipky R1 a R2. Kliknutím na
 kartu Příliv otevřeš přehled vody. Esc otevře nabídku v zápase.
-Pro LAN použijte shodnou verzi I na všech počítačích.
+Pro LAN použijte shodnou verzi 0.7 J na všech počítačích.
 
 Postavy.cmd   •  36 s v enginu bez zvuku. Esc ukončí ukázku.
  0– 9 s   Vlna, Žár, červená výstroj pro hru každý proti každému.
