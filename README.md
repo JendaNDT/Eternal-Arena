@@ -1,31 +1,42 @@
-# Eternal Arena • Příliv 0.3
+# Eternal Arena • Příliv 0.4
 
-Dva hráči, čtyři zbraně, osm způsobů střelby a 16 společných stanovišť. Odraz se Pístem na ochoz, vezmi Vřeteno a zajisti si rampu šipkou. Dole u turbíny tě může soupeř zaskočit vějířem Hřebenu. Skóre se počítá průběžně.
+**Classic Deathmatch pro 2–8 hráčů.** Všichni proti všem, čtyři zbraně, osm způsobů střelby a 16 společných stanovišť. Odraz se pomocí Pístu na ochoz, vezmi Vřeteno a zajisti si rampu šipkou. Dole u turbíny tě může soupeř zaskočit vějířem Hřebenu. Vyhrává 25 bodů nebo nejlepší skóre po 10 minutách.
 
 **Chceš si všechny zbraně vyzkoušet sám?** Spusť **Host.cmd**. Hned můžeš sbírat a střílet. Nápovědu otevřeš přes **H**. Samotné **EternalArena.exe** spouští původní pohybový trénink.
 
 ## Hraní ve Windows
 
-V sestavené složce **Windows** spusť **Souboj.cmd**. Otevře dvě okna a samostatný místní server. Klikni do levého okna pro myš a klávesnici. Pravé umí současně číst první ovladač XInput. Bez ovladače přepínej okna přes Alt + Tab. Číslo hráče určí pořadí připojení. Server skončí šest sekund po odchodu obou hráčů, při výpadku klienta připočti pět sekund. Před novým spuštěním počkej na uvolnění portu.
+V sestavené složce **Windows** spusť **Souboj.cmd**. Otevře dvě okna a samostatný místní server. Klikni do levého okna pro myš a klávesnici. Pravé umí současně číst první ovladač XInput. Bez ovladače přepínej okna přes Alt + Tab. Číslo hráče určí pořadí připojení. Server skončí šest sekund po odchodu posledního hráče, při výpadku klienta připočti pět sekund. Před novým spuštěním počkej na uvolnění portu.
 
 | Spuštění | K čemu slouží |
 |---|---|
 | `Souboj.cmd` | Dva pohledy na jednom počítači, každý s limitem 60 FPS |
+| `Ctyri.cmd` | Čtyři okna na jednom PC. Myš ovládá aktivní okno, XInput přísluší pravému hornímu. |
 | `Host.cmd` a poté `Pripojit.cmd` | Místní server s jedním hráčem a samostatné přidání nebo návrat druhého |
-| `LAN.cmd` | Dvě PC v důvěryhodné domácí síti podle postupu níže |
+| `LAN.cmd` | 2–8 počítačů v důvěryhodné domácí síti podle postupu níže |
 | `EternalArena.exe` nebo Play v editoru | Sólový trénink |
 
 Spouštěče používají PowerShell 7 (`pwsh.exe`). Pro ruční místní spuštění lze ve složce Windows otevřít Příkazový řádek a použít přímo hru.
 
 ```bat
 start "" EternalArena.exe -DuelHost -nullrhi -NoSound -unattended -NoMessaging
-start "" EternalArena.exe -DuelJoin -windowed -ResX=960 -ResY=540 -WinX=0 -WinY=80 -NoMessaging
-start "" EternalArena.exe -DuelJoin -windowed -ResX=960 -ResY=540 -WinX=970 -WinY=80 -DuelPad -NoMessaging
+start "" EternalArena.exe -DuelJoin -DuelSeat=1 -windowed -ResX=960 -ResY=540 -WinX=0 -WinY=80 -NoMessaging
+start "" EternalArena.exe -DuelJoin -DuelSeat=2 -windowed -ResX=960 -ResY=540 -WinX=970 -WinY=80 -DuelPad -NoMessaging
 ```
+
+## Jak probíhá zápas
+
+1. **Rozcvičení.** Před příchodem dalšího hráče můžeš běhat, sbírat a střílet. Skóre se zatím nepočítá. Připravenost potvrzuje hra po načtení.
+2. **Odpočet 8 s.** Poslední 3 s stojí všichni na nových startech se stejnou výbavou. Pokud zůstane jediný hráč, odpočet se zruší.
+3. **Zápas.** Za vyřazení získáš bod. Vlastní smrt stojí bod, ledaže tě v posledních 4 s zasáhl soupeř. Pak získá bod on. Klávesou **Tab** zobrazíš pořadí, body, fragy, úmrtí a odezvu. Nově příchozí mohou vstoupit do běžného kola.
+4. **Shoda.** Při shodě na čele pokračují všichni. První samostatný lídr vítězí. Pokud shoda trvá i po dalších 90 s, všichni na čele vyhrávají společně.
+5. **Výsledky.** Po 12 s se aréna vrátí do rozcvičení. Hráč připojený během prodloužení nebo výsledků nastoupí v dalším kole.
+
+**Výpadek.** Při poklesu pod dva hráče se hra pozastaví až na 30 s. Po návratu zbývají 3 s do pokračování. Jinak se kolo uzavře bez vítěze. Běžící klient se pokusí obnovit spojení sám. Po zavření okna se připoj ze stejného PC se stejnou místní identitou, například přes `Pripojit.cmd` pro druhé okno. Pro ruční spuštění vyber stejné `-DuelSeat=1` až `-DuelSeat=8`. Po odchodu všech hráčů server skončí.
 
 ## První souboj
 
-Oba začínáte se **Sponou**, 100 zdraví a nulovým brněním. Červená silueta se světlým hledím je soupeř. Doběhni přes zářící stojan a novou zbraň vyber ručně. Stisk čísla chybějící zbraně napoví její polohu.
+Všichni začínáte se **Sponou**, 100 zdraví a nulovým brněním. Červená silueta se světlým hledím je soupeř. Doběhni přes zářící stojan a novou zbraň vyber ručně. Stisk čísla chybějící zbraně napoví její polohu.
 
 | Volba | Kde ji vzít | Levé tlačítko | Pravé tlačítko |
 |---|---|---|---|
@@ -44,16 +55,16 @@ Oba začínáte se **Sponou**, 100 zdraví a nulovým brněním. Červená silue
 | Primární režim | Levé, lze držet | RT |
 | Alternativní režim | Pravé, jednotlivý stisk | LT |
 | Nápověda | H nebo F1 | Start |
-| Síťové údaje / šipky / citlivost | Tab / L / numerické + a − | Použij klávesnici |
+| Tabulka / šipky / citlivost | Tab / L / numerické + a − | Použij klávesnici |
 | Zavřít nápovědu nebo skončit | Esc | Zavři okno |
 
-Bedna M doplní všechny nesené zbraně. Brnění B pohltí polovinu poškození zaokrouhlenou dolů, dokud vystačí. Odraz Pístem stojí 8 zdraví a dvě nálože. Léčení H přidá až 25 zdraví. R ani čísla v souboji nepřemístí hráče. Zásah potvrzuje zvuk, křížek a číslo. Červený oblouk ukazuje směr příchozího poškození. Po smrti následuje nový život za dvě sekundy. Tyrkysová ochrana trvá nejvýše 0,9 s a skončí i výstřelem, sebráním předmětu nebo vzdálením o více než 3 m od startu.
+Bedna M doplní munici do všech nesených zbraní. Brnění B pohltí polovinu poškození zaokrouhlenou dolů, dokud vystačí. Odraz Pístem stojí 8 zdraví a dvě nálože. Lékárny H1–H4 přidají až 25 zdraví. R ani čísla v souboji nepřemístí hráče. Zásah potvrzuje zvuk, křížek a číslo. Červený oblouk ukazuje směr příchozího poškození. Po smrti následuje nový život za dvě sekundy. Tyrkysová ochrana trvá nejvýše 0,9 s a skončí i výstřelem, sebráním předmětu nebo vzdálením o více než 3 m od startu.
 
-### Dva počítače v domácí síti
+### Dva až osm počítačů v domácí síti
 
-1. Přenes celou složku Windows na druhý počítač se stejnou verzí. Na obou zjisti místní IPv4 aktivního adaptéru přes `ipconfig`. Spouštěč přijme soukromé adresy se stejnými prvními třemi čísly, například `192.168.1.20` a `192.168.1.21`.
-2. Na prvním PC spusť **LAN.cmd**, vyber **1** a zadej svou místní adresu. Otevře se hra. Soupeři sděl adresu a vygenerovaný dvanáctimístný kód. Okno s kódem pak můžeš zavřít klávesou Enter.
-3. Na druhém PC spusť **LAN.cmd**, vyber **2**, zadej vlastní adresu, adresu prvního PC a kód. Oba hrajete myší a klávesnicí. Pro návrat zopakuj tento krok, dokud hostitel hraje.
+1. Přenes celou složku Windows na všechny herní počítače. Na každém zjisti místní IPv4 aktivního adaptéru přes `ipconfig`. Spouštěč přijme soukromé adresy se stejnými prvními třemi čísly, například `192.168.1.20` a `192.168.1.21`.
+2. Na prvním PC spusť **LAN.cmd**, vyber **1** a zadej svou místní adresu. Otevře se hra. Ostatním sděl adresu a vygenerovaný dvanáctimístný kód. Okno s kódem pak můžeš zavřít klávesou Enter.
+3. Na každém dalším PC spusť **LAN.cmd**, vyber **2**, zadej vlastní adresu, adresu prvního PC a kód. Všichni hrajete myší a klávesnicí. Pro návrat zopakuj tento krok, dokud hostitel hraje.
 4. Přenos používá UDP 28742. Kód omezuje náhodné připojení, přenos je nešifrovaný. Používej výhradně v důvěryhodné síti s již povoleným provozem. Spouštěč nemění firewall ani směrovač. Při blokovaném spojení zůstává dostupná místní dvojice. Dvě fyzická zařízení zatím nebyla ověřena.
 
 ## První minuta v tréninku
@@ -105,6 +116,8 @@ Copy-Item -Path .\Tools\Play\* -Destination "$out\Windows"
 ## Podklady a ověření
 
 - [Jak se mapa skládá a jak ji aktualizovat](Docs/Import.md)
+- [Classic 0.4, protokol, opakování zkoušek a výsledky](Docs/Classic.md)
+- [Plán dalších verzí a proměnlivých arén](Docs/Plan.md)
 - [Arzenál, mapa předmětů a testy verze 0.3](Docs/Arsenal.md)
 - [Původní síťová architektura a testy souboje 0.2](Docs/Duel.md)
 - [Výsledky původního tréninku 0.1](Docs/Tests.md)
@@ -115,4 +128,4 @@ Mapa už obsahuje data. Pro běžné hraní ani první sestavení není třeba P
 
 ### Rozsah verze
 
-Hra je určena pro dva živé hráče nebo individuální trénink. Oba hráči potřebují stejnou verzi. Časově omezený zápas FFA, menu a boti jsou mimo rozsah 0.3.
+Hra podporuje až osm živých hráčů se shodnou verzí a individuální trénink. Classic má schopnosti vypnuté. Boti, týmy, menu, proměnlivé arény, vlajky a volitelný Enhanced patří do dalších verzí. Sestavuje se Příliv. Ostatní mapy ve složce Design jsou návrhy.

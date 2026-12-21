@@ -42,6 +42,8 @@ Stavový paket má ve verzi 0.3 velikost 1 376 B z limitu 1 400 B a nese právě
 
 Možné cesty, rozhodnutí patří do verze 0.4: úspornější zápis stavu hráče (menší typy, kvantizace), rozdělení na často a zřídka se měnící části, nebo posílání jen změn proti potvrzenému snímku. Pole `P[2]` a `Peers[2]` se mění na počet podle zápasu.
 
+**Realizace 0.4.** [Classic Deathmatch a výsledky zkoušek](Classic.md) používá úplný stav hráčů, stránkované projektily se zónami a zvlášť potvrzované události. Datový formát má rezervu pro 16 hráčů. V zápase je dostupných 8 míst.
+
 ## Boti
 
 - Bot běží jen na serveru a vyrábí stejný vstup jako klient (`FIntent`). Simulace, zásahy ani pravidla se kvůli němu nemění.
