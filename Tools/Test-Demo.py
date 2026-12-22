@@ -53,7 +53,7 @@ def reports(saved, size, mode):
     print('FEEDBACK PASS', mode, len(files), flush=True)
 
 
-def verify(demo, mode, backend, size, feedback=False):
+def verify(demo, mode, backend, size, feedback=False, blocked=False):
     demo = demo.resolve(strict=True)
     require((demo.parent / 'EternalArena/Binaries/Win64/EternalArena-Win64-Shipping.exe').is_file(),
             'Need Shipping layout')
@@ -85,6 +85,10 @@ def verify(demo, mode, backend, size, feedback=False):
         saved = seat / 'Saved'
         saved.mkdir(parents=True)
         (saved / 'Priliv-player.ini').write_bytes(SEED)
+        if blocked and role == 'A':
+            # A pre-existing file blocks creation of the report folder in
+            # this disposable profile. No system permissions are changed.
+            (saved / 'Hlaseni').write_bytes(b'preserve-me')
         proc = sp.Popen([demo, *flags, f'-UserDir={seat}', *extra], cwd=demo.parent,
                         creationflags=sp.CREATE_NO_WINDOW, stdout=sp.DEVNULL, stderr=sp.STDOUT)
         processes.append(proc)
@@ -123,7 +127,14 @@ def verify(demo, mode, backend, size, feedback=False):
             screen(other / '03-Druhy-klient.png', size)
         completed(player, saved, 155)
         result = note.read_text(encoding='utf-8-sig')
-        if feedback:
+        if blocked:
+            require(result.count('REPORT FAIL') == 4 and 'REPORT SAVED' not in result, result)
+            require((saved/'Hlaseni').read_bytes() == b'preserve-me', 'overwrote a file')
+            for name in ['07-Hlaseni','08-Namet','09-Voda','10-Classic']:
+                screen(saved / (name+'.png'), size)
+            result=result.replace('REPORT FAIL\n','')
+            print('BLOCKED PATH PASS', flush=True)
+        elif feedback:
             require(result.count('REPORT SAVED') == 4 and 'REPORT FAIL' not in result, result)
             reports(saved, size, mode)
             result=result.replace('REPORT SAVED\n','')
@@ -154,6 +165,9 @@ if __name__ == '__main__':
     parser.add_argument('--api', choices=['11', '12'], default='11')
     parser.add_argument('--size', default=None)
     parser.add_argument('--feedback', action='store_true', help='Test the local report, without a browser or clipboard')
+    parser.add_argument('--blocked', action='store_true', help='Simulate an unavailable output path in a temporary profile')
     args = parser.parse_args()
+    if args.mode == 'probe' and (args.feedback or args.blocked):
+        parser.error('Report checks require a game, use solo or pair.')
     res = tuple(map(int, (args.size or ('1920x1080' if args.mode == 'probe' else '1280x720')).split('x')))
-    verify(args.game, args.mode, args.api, res, args.feedback)
+    verify(args.game, args.mode, args.api, res, args.feedback or args.blocked, args.blocked)

@@ -1,6 +1,10 @@
-# Eternal Arena • Příliv 0.7 N
+# Eternal Arena • Příliv 0.7 O
 
-**Demo pro Windows x64** · [Obsah balíčku, tichá zkouška a výsledky](Docs/Priliv-demo.md)
+**Demo pro Windows x64** · [První spuštění](Tools/Play/0-START.txt) · [Hlášení chyb](Tools/Play/Hlaseni.txt) · [Distribuce a výsledky 0.7 O](Docs/Priliv-vydani.md)
+
+Stiskem **F8** otevřeš Zpětnou vazbu v nabídce, při zakládání a připojování i během zápasu. Vyber téma, případně vypni technické údaje a zkopíruj podklad nebo si ho ulož jako TXT. Doplň vlastní popis. Hra nic sama neodesílá. [Formulář na GitHubu](https://github.com/JendaNDT/Eternal-Arena/issues/new) vyžaduje účet a odeslané hlášení je veřejné. Ve hře běží síťový zápas dál.
+
+**První sestava Shipping** · [Obsah balíčku, tichá zkouška a výsledky](Docs/Priliv-demo.md)
 
 Rozbal celý ZIP a ve složce **Windows** spusť **Overit-soubory.cmd**. Pak otevři **EternalArena.exe** a stiskni Enter pro týmovou hru se třemi boty. **Tise.cmd** otevře tutéž nabídku bez zvuku. **Zkouska-dema.cmd** projde za necelé dvě minuty trénink, týmový zápas s přílivem a Classic se sedmi boty. Běží bez zvuku a končí automaticky. Vše potřebné k hraní včetně návodu **Jak-hrat.txt** je v balíčku.
 
@@ -30,7 +34,7 @@ Po návratu sleduj dva údaje pod časem zápasu. Máš nejvýš **0,9 sekundy a
 
 Kliknutím na kartu **Příliv** si zobrazíš průběh vody. Po 55 sekundách aktivního kola začíná pětisekundová výstraha. V jímce sleduj bíložluté šipky na rampy R1 a R2. Trojúhelník označuje Žár, kruh s bodem Vlnu.
 
-Sestava je připravená na hraní a zkoušku v LAN. Finální přijetí arény čeká na test více lidí, dvě fyzická PC a schválení hráčem.
+Sestava je připravená na hraní a zkoušku v LAN. Zkoušky na různých počítačích a skutečnou LAN chceme provést s hráči přímo v demu.
 
 **Postavy a animace** · [Přehlídka, řízení kostry a výsledky H](Docs/Priliv-postavy.md)
 
@@ -77,7 +81,7 @@ Z ochozu u Vřetena se rozhlédni po dně kolem turbíny. Pro víc příležitos
 
 ### Připojení bez skriptů
 
-1. Na každém PC spusť stejnou sestavu 0.7 N. Na prvním vyber **Vlastní zápas → Založit LAN**, režim, Sucho nebo Cyklus, 0–6 botů a obtížnost. Zkontroluj místní IPv4 a potvrď. V rozehraném zápase otevři **Esc** a předej spoluhráčům adresu a 12místný kód. Chcete-li začít společně bez rozběhnutého kola, založte hru bez botů.
+1. Na každém PC spusť stejnou sestavu 0.7 O. Na prvním vyber **Vlastní zápas → Založit LAN**, režim, Sucho nebo Cyklus, 0–6 botů a obtížnost. Zkontroluj místní IPv4 a potvrď. V rozehraném zápase otevři **Esc** a předej spoluhráčům adresu a 12místný kód. Chcete-li začít společně bez rozběhnutého kola, založte hru bez botů.
 2. Na dalším PC vyber **Připojit se → Domácí LAN**, zkontroluj vlastní IPv4 a zadej adresu hostitele a kód. Po výběru pole přepíšeš jeho hodnotu číslicemi. Delete vymaže pole. Backspace při zahájení přepisu smaže starou hodnotu, při zadávání odebere poslední číslici. Používej důvěryhodnou privátní síť se stejnými prvními třemi čísly IPv4 a průchozím UDP 28742. Přenos je nešifrovaný. Hra nemění firewall ani nastavení sítě.
 3. Na jednom PC spusť první hru přes **Na tomto PC**. V druhém okně vyber **Připojit se → Na tomto PC**. Celkem je osm míst včetně botů. V oknech můžeš přepínat přes Alt + Tab.
 
@@ -146,7 +150,7 @@ Bedna M doplní munici do všech nesených zbraní. Brnění B pohltí polovinu 
 ### Volitelný spouštěč LAN.cmd pro hru každý proti všem
 
 1. Přenes celou složku Windows na všechny herní počítače. Na každém zjisti místní IPv4 aktivního adaptéru přes `ipconfig`. Spouštěč přijme soukromé adresy se stejnými prvními třemi čísly, například `192.168.1.20` a `192.168.1.21`.
-2. Na prvním PC spusť **LAN.cmd**, vyber **1** a zadej svou místní adresu. Enter zachová hru bez botů. Můžeš také přidat 1–6 botů a zvolit obtížnost. Počítej s nejvýše osmi místy včetně botů a používej všude verzi 0.7 N. Otevře se hra. Ostatním sděl adresu a vygenerovaný dvanáctimístný kód. Okno s kódem pak můžeš zavřít klávesou Enter.
+2. Na prvním PC spusť **LAN.cmd**, vyber **1** a zadej svou místní adresu. Enter zachová hru bez botů. Můžeš také přidat 1–6 botů a zvolit obtížnost. Počítej s nejvýše osmi místy včetně botů a používej všude verzi 0.7 O. Otevře se hra. Ostatním sděl adresu a vygenerovaný dvanáctimístný kód. Okno s kódem pak můžeš zavřít klávesou Enter.
 3. Na každém dalším PC spusť **LAN.cmd**, vyber **2**, zadej vlastní adresu, adresu prvního PC a kód. Všichni hrajete myší a klávesnicí. Pro návrat zopakuj tento krok, dokud hostitel hraje.
 4. Přenos používá UDP 28742. Kód omezuje náhodné připojení, přenos je nešifrovaný. Používej výhradně v důvěryhodné síti s již povoleným provozem. Spouštěč nemění firewall ani směrovač. Při blokovaném spojení zůstává dostupná místní dvojice. Dvě fyzická zařízení zatím nebyla ověřena.
 
@@ -195,13 +199,13 @@ $out = Join-Path (Get-Location) 'Artifacts'
 Copy-Item -Path .\Tools\Play\* -Destination "$out\Windows"
 ```
 
-Pro předání si z čistého sestavení vytvoř ještě kontrolovaný balíček. Vol **novou** výstupní složku mimo archiv UAT. Zahrne kontrolní seznam pro `Overit-soubory.cmd`, ověří knihovnu DirectML a instalační soubory Visual C++ proti enginu a po rozbalení ZIPu znovu porovná obsah. Vyžaduje Python 3.11 nebo novější. Postup a meze najdeš v [protokolu N](Docs/Priliv-demo.md).
+Pro předání si z čistého sestavení vytvoř ještě kontrolovaný balíček. Vol **novou** výstupní složku mimo archiv UAT. Zahrne kontrolní seznam pro `Overit-soubory.cmd`, ověří knihovnu DirectML a instalační soubory Visual C++ proti enginu a po rozbalení ZIPu znovu porovná obsah. Vyžaduje Python 3.11 nebo novější. Postup a meze najdeš v [protokolu O](Docs/Priliv-vydani.md).
 
 ```powershell
-python -B Tools/Pack-Windows.py "$out\Windows" $ue "$out\Predani-N" --label Eternal-Arena-0.7-N-Demo-Windows
+python -B Tools/Pack-Windows.py "$out\Windows" $ue "$out\Predani-O" --label Eternal-Arena-0.7-O-Demo-Windows
 ```
 
-Pro herní regresní testy s interní diagnostikou vytvoř zvlášť sestavení `-clientconfig=Development` do jiné prázdné složky. Pro vydání Shipping používej `Tools/Test-Demo.py` podle [návodu k ověření](Docs/Priliv-demo.md).
+Pro herní regresní testy s interní diagnostikou vytvoř zvlášť sestavení `-clientconfig=Development` do jiné prázdné složky. Pro vydání Shipping používej `Tools/Test-Demo.py` podle [návodu k ověření](Docs/Priliv-vydani.md).
 
 ## Podklady a ověření
 
