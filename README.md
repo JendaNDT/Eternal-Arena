@@ -1,4 +1,10 @@
-# Eternal Arena • Příliv 0.7 J
+# Eternal Arena • Příliv 0.7 K
+
+**Demo s jednou mapou** · [Nabídka, nastavení a kontroly](Docs/Priliv-nabidka.md)
+
+Spusť **Windows\Tise.cmd** pro tichou hru nebo **Windows\EternalArena.exe** se zvukem. Stiskni **Enter** pro rychlý týmový zápas se třemi boty na úrovni 2 z 5. **F1** nebo **H** otevře přehled Jak hrát. Pod **Vlastní zápas** vybereš režim, boty, vodu a možnost založit LAN. **Trénink** zůstává suchý.
+
+V **Nastavení** upravíš obraz, zvuk, citlivost, zorné pole, zaměřovač a osm herních kláves. Stiskni **Použít** pro uložení všech karet. Když změnu režimu obrazovky nepotvrdíš do 15 sekund, hra ji vrátí. Pro nouzový start v okně máš **Bezpecny-obraz.cmd**. Během zápasu otevři nabídku přes **Esc**. Síťová hra běží dál.
 
 **Vyvážení pro demo s jedinou mapou** · [Návraty, střelba a výsledky](Docs/Priliv-vyvazeni.md) · [Riziko na mapě](Docs/Prijemka/Vyvazeni.svg) · [Měření](Docs/Prijemka/Vyvazeni.json)
 
@@ -10,7 +16,7 @@ Po návratu sleduj dva údaje pod časem zápasu. Máš nejvýš **0,9 sekundy a
 
 **Kandidát k převzetí** · [Výsledky, výkon a opakování](Docs/Priliv-prevzeti.md) · [Knihovna dílů](Docs/Priliv-knihovna.md) · [Zkouška s hráči](Docs/Prijemka/README.md)
 
-Pro hru bez zvuku spusť **Windows\\Tise.cmd**. Pro běžný zvuk použij **Windows\\EternalArena.exe**. Není potřeba otvírat editor. Vyber **Na tomto PC → Týmový souboj → Cyklus → Spustit zápas**. V nabídce nově poznáš tiché spuštění a po rozkliknutí karty Příliv uvidíš průběh vody. Po 55 sekundách aktivního kola začíná pětisekundová výstraha. V jímce sleduj bíložluté šipky na rampy R1 a R2. Trojúhelník označuje Žár, kruh s bodem Vlnu.
+Kliknutím na kartu **Příliv** si zobrazíš průběh vody. Po 55 sekundách aktivního kola začíná pětisekundová výstraha. V jímce sleduj bíložluté šipky na rampy R1 a R2. Trojúhelník označuje Žár, kruh s bodem Vlnu.
 
 Sestava je připravená na hraní a zkoušku v LAN. Finální přijetí arény čeká na test více lidí, dvě fyzická PC a schválení hráčem.
 
@@ -18,19 +24,19 @@ Sestava je připravená na hraní a zkoušku v LAN. Finální přijetí arény �
 
 Spusť `Windows\Postavy.cmd` pro 36sekundovou tichou ukázku v aréně. Uvidíš obě týmové výstroje, červený oblek pro hru každý proti každému, pohyb po rampách, skoky, střelbu i návrat po zásahu. Esc ukázku ukončí.
 
-Pro vlastní hru otevři `Windows\EternalArena.exe`, vyber týmový zápas se třemi boty, nech zapnutý **Cyklus** a potvrď **Spustit zápas**. Vlna má kruh s bodem, Žár trojúhelník. Ledově bílé oblouky u postavy označují ochranu po návratu. Hra si zachovává zvuk. Pro hru zcela potichu otevři `Windows\Tise.cmd`. Použije parametr `-NoSound` pouze pro tento běh.
+Pro vlastní hru otevři `Windows\EternalArena.exe`, vyber **Vlastní zápas** a týmový souboj se třemi boty, nech zapnutý **Cyklus** a potvrď **Spustit zápas**. Vlna má kruh s bodem, Žár trojúhelník. Ledově bílé oblouky u postavy označují ochranu po návratu. Hra si zachovává zvuk. Pro hru zcela potichu otevři `Windows\Tise.cmd`. Použije parametr `-NoSound` pouze pro tento běh.
 
 **Zbraně a předměty** · [Prohlídka, pravidla odezvy a zkoušky G](Docs/Priliv-zbrane.md)
 
 Spusť `Windows\Zbrane.cmd`. Za 35 sekund si projdeš střelbu A i B u všech čtyř zbraní, vlastní odraz, souboj pod hladinou a sedm typů odměn. Esc prohlídku ukončí. Na konci se zkracuje čekání na velké brnění střihem na poslední sekundu. V zápase trvá obnova B1 celých 30 sekund.
 
-Pro vlastní střelbu spusť `Windows\EternalArena.exe`, nech zvolený zápas a potvrď **Spustit zápas**. Když chceš klid, před spuštěním nastav nula botů. Začínáš se Sponou. Hledej oranžový Píst na W1 nebo W2, zelený Hřeben na W4 nebo dole na W5 a fialové Vřeteno na mostě W3. Zbraně volíš čísly 1–4, Q nebo kolečkem. Levé tlačítko můžeš držet, pravé funguje na stisk. Pod vodou přeškrtnutá vlna označuje dočasně uzavřený stojan.
+Pro vlastní střelbu spusť `Windows\EternalArena.exe`, vyber **Vlastní zápas** a potvrď **Spustit zápas**. Když chceš klid, před spuštěním nastav nula botů. Začínáš se Sponou. Hledej oranžový Píst na W1 nebo W2, zelený Hřeben na W4 nebo dole na W5 a fialové Vřeteno na mostě W3. Zbraně volíš čísly 1–4, Q nebo kolečkem. Levé tlačítko můžeš držet, pravé funguje na stisk. Pod vodou přeškrtnutá vlna označuje dočasně uzavřený stojan.
 
 **Poslechová trasa** · [Zvuk vody, výstrahy a měření](Docs/Priliv-poslech.md)
 
 Spusť `Windows\Poslech.cmd`. Za 35 sekund uslyšíš hráče nad hlavou, střelbu za turbínou z obou stran, dvojtón před vzestupem, dopad do vody a výstup oběma výjezdy. Esc prohlídku ukončí. Pro nejčitelnější směr použij stereo a nech okno hry v popředí. Jde o předvedení zvuku v místní scéně bez připojení k zápasu.
 
-V hlavní nabídce nebo během hry přes **Esc** nastav **Výstrahy** od ticha do 100 % a **Šetrný obraz**. Změny se ukládají na tomto PC. Ticho vypíná sirénu, poslední impuls a varovné praskání proudu. Střelba, potvrzené zásahy, prostředí a šipky zůstávají. Šetrný obraz nechá výstražná světla svítit trvale a omezí pohyb nabídky, záblesky a pohyb zbraně.
+V hlavní nabídce nebo během hry přes **Esc → Nastavení → Zvuk** nastav **Výstrahy** od ticha do 100 % a **Šetrný obraz**. Změny se ukládají na tomto PC. Ticho vypíná sirénu, poslední impuls a varovné praskání proudu. Střelba, potvrzené zásahy, prostředí a šipky zůstávají. Šetrný obraz nechá výstražná světla svítit trvale a omezí pohyb nabídky, záblesky a pohyb zbraně.
 
 **Bílý proud** · [Celá elektrárna, výstroj, srovnání a testy](Docs/Priliv-elektrarna.md) · [Původní úsek 0.7 D](Docs/Priliv-bily-proud.md)
 
@@ -38,11 +44,11 @@ V balíčku spusť `Windows\Prohlidka.cmd`. Za 48 sekund uvidíš napouštění 
 
 **Boti a příliv** · [Výsledky, vyvážení a opakování zkoušek](Docs/Priliv-unik.md) · [Mapa úniků](Docs/Unik/unik.svg) · [Voda 0.7 B](Docs/Priliv-cyklus.md) · [Suchá reference 0.7 A](Docs/Priliv-sucho.md) · [Plán dokončení](Docs/Priliv-dokonceni.md)
 
-**Spusť `Windows\EternalArena.exe` a stiskni Enter.** Začne týmový zápas na Přílivu se třemi boty na obtížnosti 3 z 5. Hraješ ve dvojici proti dvojici. Pro volné prozkoumání zbraní nastav nula botů, pro devět skokových startů vyber **Trénink**. Pro hru bez týmů zvol **Každý proti všem**.
+**Spusť `Windows\EternalArena.exe` a stiskni Enter.** Začne týmový zápas na Přílivu se třemi boty na obtížnosti 2 z 5. Hraješ ve dvojici proti dvojici. Pro volné prozkoumání zbraní ve **Vlastním zápase** nastav nula botů, pro devět skokových startů vyber **Trénink**. Pro hru bez týmů zvol **Každý proti všem**.
 
 ### Jak za dvě minuty vyzkoušet příliv
 
-1. Nech vpravo vybraný **Cyklus / 2 min**. Stačí výchozí tři boti. Odpočet před začátkem kola se do cyklu nepočítá. Při rozcvičení o samotě zůstává dno suché.
+1. Spusť **Rychlou hru** nebo ve **Vlastním zápase** nech vpravo vybraný **Cyklus / 2 min**. Stačí výchozí tři boti. Odpočet před začátkem kola se do cyklu nepočítá. Při rozcvičení o samotě zůstává dno suché.
 2. Najdi turbínu a sejdi do jímky. V čase **9:05** uslyšíš dvojtón. Uvidíš i odpočet a šipku k západní rampě R1 nebo východní R2. V **9:00** se začne zvedat voda. Běh po mokrém dně směřuje k 5 m/s. Nad 1,2 m od chodidel proud ubírá 10 zdraví za sekundu i přes brnění.
 3. Uteč nahoru a z mostu sleduj hladinu. Při **8:50** dosáhne 3 m, v **8:10** začne klesat a v **8:00** se znovu otevře dno. Stejný cyklus se opakuje do konce kola. Běžný skok z hluboké vody nestačí. Píst může pomoci.
 4. Pro srovnání zvol v nové hře **Sucho**. Nastavení hostitele platí pro oba režimy a převezmou ho všichni příchozí. Trénink a síťové spouštěče .cmd zůstávají suché.
@@ -55,11 +61,11 @@ Z ochozu u Vřetena se rozhlédni po dně kolem turbíny. Pro víc příležitos
 - **Nabídka** reaguje na myš i klávesnici. Nahoru, dolů nebo Tab vybírají řádek, vlevo a vpravo mění nastavení. Enter potvrzuje. Přes **O mapě** u Přílivu zjistíš, kam běžet pro první zbraň.
 - **Týmový souboj** hrají Vlna (modrý kruh) a Žár (oranžový trojúhelník). Nahoře najdeš značku **TY** u svého týmu. Tab ukáže obě skóre a osobní výsledky. Střelba projde spoluhráčem, spojenci se navzájem nezraňují ani neodhazují. Za frag máš bod ty i tým, za vlastní smrt bez cizího přičinění jeden ztrácíte. Hraje se do 35 bodů nebo 10 minut. [Podrobná pravidla a testy 0.6](Docs/Tymy.md)
 - **Každý proti všem** má limit 25 bodů nebo 10 minut. V obou režimech jsou k dispozici čtyři zbraně, osm způsobů střelby a 16 společných stanovišť. H nebo F1 otevře nápovědu.
-- **Esc** nejprve zavře nápovědu. Ve hře z nabídky nabízí pokračování, návrat do hlavní nabídky nebo ukončení hry. Síťový zápas běží dál, trénink se pozastaví. Když hostitel opustí zápas, relace končí všem.
+- **Esc** nejprve zavře nápovědu. V rozehrané hře nabídne pokračování, nastavení, návrat do hlavní nabídky nebo ukončení hry. Síťový zápas běží dál, trénink se pozastaví. Když hostitel opustí zápas, relace končí všem.
 
 ### Připojení bez skriptů
 
-1. Na každém PC spusť stejnou sestavu 0.7 J. Na prvním vyber **Založit LAN**, režim, Sucho nebo Cyklus, 0–6 botů a obtížnost. Zkontroluj místní IPv4 a potvrď. V rozehraném zápase otevři **Esc** a předej spoluhráčům adresu a 12místný kód. Chcete-li začít společně bez rozběhnutého kola, založte hru bez botů.
+1. Na každém PC spusť stejnou sestavu 0.7 K. Na prvním vyber **Vlastní zápas → Založit LAN**, režim, Sucho nebo Cyklus, 0–6 botů a obtížnost. Zkontroluj místní IPv4 a potvrď. V rozehraném zápase otevři **Esc** a předej spoluhráčům adresu a 12místný kód. Chcete-li začít společně bez rozběhnutého kola, založte hru bez botů.
 2. Na dalším PC vyber **Připojit se → Domácí LAN**, zkontroluj vlastní IPv4 a zadej adresu hostitele a kód. Po výběru pole přepíšeš jeho hodnotu číslicemi. Delete vymaže pole. Backspace při zahájení přepisu smaže starou hodnotu, při zadávání odebere poslední číslici. Používej důvěryhodnou privátní síť se stejnými prvními třemi čísly IPv4 a průchozím UDP 28742. Přenos je nešifrovaný. Hra nemění firewall ani nastavení sítě.
 3. Na jednom PC spusť první hru přes **Na tomto PC**. V druhém okně vyber **Připojit se → Na tomto PC**. Celkem je osm míst včetně botů. V oknech můžeš přepínat přes Alt + Tab.
 
@@ -128,7 +134,7 @@ Bedna M doplní munici do všech nesených zbraní. Brnění B pohltí polovinu 
 ### Volitelný spouštěč LAN.cmd pro hru každý proti všem
 
 1. Přenes celou složku Windows na všechny herní počítače. Na každém zjisti místní IPv4 aktivního adaptéru přes `ipconfig`. Spouštěč přijme soukromé adresy se stejnými prvními třemi čísly, například `192.168.1.20` a `192.168.1.21`.
-2. Na prvním PC spusť **LAN.cmd**, vyber **1** a zadej svou místní adresu. Enter zachová hru bez botů. Můžeš také přidat 1–6 botů a zvolit obtížnost. Počítej s nejvýše osmi místy včetně botů a používej všude verzi 0.7 J. Otevře se hra. Ostatním sděl adresu a vygenerovaný dvanáctimístný kód. Okno s kódem pak můžeš zavřít klávesou Enter.
+2. Na prvním PC spusť **LAN.cmd**, vyber **1** a zadej svou místní adresu. Enter zachová hru bez botů. Můžeš také přidat 1–6 botů a zvolit obtížnost. Počítej s nejvýše osmi místy včetně botů a používej všude verzi 0.7 K. Otevře se hra. Ostatním sděl adresu a vygenerovaný dvanáctimístný kód. Okno s kódem pak můžeš zavřít klávesou Enter.
 3. Na každém dalším PC spusť **LAN.cmd**, vyber **2**, zadej vlastní adresu, adresu prvního PC a kód. Všichni hrajete myší a klávesnicí. Pro návrat zopakuj tento krok, dokud hostitel hraje.
 4. Přenos používá UDP 28742. Kód omezuje náhodné připojení, přenos je nešifrovaný. Používej výhradně v důvěryhodné síti s již povoleným provozem. Spouštěč nemění firewall ani směrovač. Při blokovaném spojení zůstává dostupná místní dvojice. Dvě fyzická zařízení zatím nebyla ověřena.
 
