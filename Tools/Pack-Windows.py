@@ -22,6 +22,10 @@ def package(archive, engine, source, output, label):
     installed = engine / 'Source/ThirdParty/DirectML/bin/Win64/DirectML.dll'
     if digest(shipped) != digest(installed):
         raise ValueError('DirectML.dll differs from the engine used to build the game')
+    if (archive / 'EternalArena/Binaries/Win64/EternalArena-Win64-Shipping.exe').exists():
+        for redist in (archive / 'Engine/Extras/Redist/en-us').glob('*'):
+            if redist.is_file() and digest(redist) != digest(engine / 'Extras/Redist/en-us' / redist.name):
+                raise ValueError(f'Prerequisite differs from engine: {redist.name}')
     if not label.isascii() or not label.replace('-', '').replace('.', '').isalnum():
         raise ValueError('Use a filename with ASCII letters, digits, dots and hyphens')
     if output.is_relative_to(archive):

@@ -7,7 +7,9 @@
     [switch]$Verify
 )
 $ErrorActionPreference = 'Stop'
-$game = (Resolve-Path -LiteralPath (Join-Path $Windows 'EternalArena\Binaries\Win64\EternalArena.exe')).Path
+$bin = Join-Path $Windows 'EternalArena\Binaries\Win64'
+$shipping = Join-Path $bin 'EternalArena-Win64-Shipping.exe'
+$game = if (Test-Path -LiteralPath $shipping) { $shipping } else { (Resolve-Path -LiteralPath (Join-Path $bin 'EternalArena.exe')).Path }
 $common = @('-NoMessaging','-nosplash','-NoSaveConfig','-NoScreenMessages','-NoSteam')
 $children = [System.Collections.Generic.List[System.Diagnostics.Process]]::new()
 function Read-ArenaNumber([string]$Label,[int]$Min,[int]$Max,[int]$DefaultValue) {
@@ -37,6 +39,7 @@ function Read-PrivateIp([string]$Label) {
     return $value
 }
 
+if ($Verify -and $game -eq $shipping) { throw 'Pro sestavu Shipping spusť Zkouska-dema.cmd. Vývojové testy používají sestavu Development.' }
 if ($Verify) {
     if (!$dual -and $Mode -ne 'Host') { throw 'Kontrola vyžaduje místní souboj nebo Host.' }
     $udp = [System.Net.Sockets.UdpClient]::new([System.Net.IPEndPoint]::new([System.Net.IPAddress]::Loopback,0))

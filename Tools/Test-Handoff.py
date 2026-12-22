@@ -101,7 +101,13 @@ def main():
     for name in paths:
         if name.startswith('Tools/Play/'):
             check(portable[Path(name).name] == tracked[name],name)
-    check('EternalArena.exe' in portable and 'EternalArena/Binaries/Win64/EternalArena.exe' in portable
+    exe = 'EternalArena/Binaries/Win64/EternalArena'
+    shipping = exe+'-Win64-Shipping.exe' in portable
+    check(shipping != (exe+'.exe' in portable), 'Require exactly one player executable')
+    if shipping:
+        check('Engine/Extras/Redist/en-us/vc_redist.x64.exe' in portable, 'Missing Visual C++ x64 runtime')
+        check('Zkouska-dema.cmd' in portable and 'Overit-soubory.cmd' in portable, 'Missing demo checks')
+    check('EternalArena.exe' in portable
           and 'NOTICES.txt' in portable and 'Tise.cmd' in portable, 'Windows package')
     for ext in ('.utoc','.ucas','.pak'):
         check('EternalArena/Content/Paks/EternalArena-Windows'+ext in portable,ext)

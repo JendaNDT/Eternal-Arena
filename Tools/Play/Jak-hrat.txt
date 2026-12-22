@@ -1,4 +1,18 @@
-ETERNAL ARENA   /   PŘÍLIV 0.7 M
+ETERNAL ARENA   /   PŘÍLIV 0.7 N
+
+První spuštění na Windows x64
+Rozbal celou složku Windows na místní disk. Spusť Overit-soubory.cmd.
+Pokud chybí knihovny MSVCP140, VCRUNTIME140 nebo VCRUNTIME140_1,
+v balíčku Shipping najdeš instalační program Microsoft Visual C++ ve
+složce Engine/Extras/Redist/en-us jako vc_redist.x64.exe. Kontrola
+sama nic neinstaluje. Není třeba mít Unreal Editor ani vývojové nástroje.
+
+Zkouska-dema.cmd projde bez zvuku trénink, Týmy i Classic. Ponech hru
+v popředí asi 105 sekund. Můžeš hrát, Esc kontrolu předčasně ukončí.
+Zavři předem jiné místní zápasy na portu 28742. Zkouška používá pouze
+tento počítač a vlastní složku pro výsledky. Nemění tvé herní volby.
+V aplikaci Průzkumník otevři %LOCALAPPDATA%\EternalArena\Zkouska\Saved
+a vyhledej Priliv-demo.txt. PASS MENU na konci znamená úspěch.
 
 EternalArena.exe otevře nabídku. Tise.cmd ji otevře bez zvuku.
 Výchozí je Direct3D 11. DX12-Tise.cmd spustí stejnou hru přes Direct3D 12
@@ -24,7 +38,8 @@ Kontrola-PC.cmd spustí zhruba půlminutovou tichou prohlídku přes DirectX 11.
 Kontrola-DX12.cmd umožní srovnání s DirectX 12. Během měření nech okno
 vpředu a neměň jeho velikost. Esc ukončí kontrolu i výsledkovou obrazovku.
 Hra měří skutečnou velikost obrazu a plynulost při plné kvalitě bez boje.
-Výsledek najdeš také v EternalArena/Saved/Kontrola-PC.txt. Pro srovnání
+Výsledek najdeš v souboru Kontrola-PC.txt ve složce Saved. Ve verzi
+Shipping ji hledej pod %LOCALAPPDATA%\EternalArena. Pro srovnání
 si jej před dalším měřením zkopíruj. Přepnutí profilu je na tobě.
 
 V Nastavení / Obraz vyber dole profil a potvrď tlačítkem Použít.
@@ -50,7 +65,7 @@ Zbrane.cmd    •  35 s v enginu, Esc pro předčasné ukončení.
 21–35 s  Stojany, odběr B1, střih na poslední sekundu, obnova a ponor.
 V zápase volí zbraně 1–4, kolečko nebo Q. Levé tlačítko drž, pravé stiskni.
 Začínáš se Sponou. W1 a W2 nesou Píst, W3 na mostě Vřeteno, W4 a W5 Hřeben.
-Pro hru v LAN použij na všech počítačích verzi 0.7 M. Prohlídky běží místně, bez připojení.
+Pro hru v LAN použij na všech počítačích verzi 0.7 N. Prohlídky běží místně, bez připojení.
 Windows  •  Týmový souboj a každý proti všem pro 2–8 hráčů
 
 Poslech.cmd předvede zvuk v aréně během 35 sekund. Nech okno hry
@@ -176,7 +191,7 @@ Hra po LAN přes volitelný spouštěč
 Na každém PC potřebuješ stejnou celou složku Windows. Spusť LAN.cmd.
 První hráč vybere 1 a zadá místní IPv4. Enter ponechá hru bez botů.
 Může také přidat 1–6 botů a zvolit jejich úroveň. Ostatním sdělí
-adresu a kód. Používejte stejnou verzi 0.7 M, dohromady nejvýš 8 hráčů.
+adresu a kód. Používejte stejnou verzi 0.7 N, dohromady nejvýš 8 hráčů.
 Každý další vybere 2 a zadá vlastní IPv4, IPv4 hostitele a dvanáctimístný kód.
 Používej jen důvěryhodnou privátní síť se shodnými prvními třemi čísly
 adres a už povoleným UDP 28742. Přenos je nešifrovaný. Spouštěče

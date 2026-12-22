@@ -65,14 +65,17 @@ void ARunner::BeginPlay()
         PC->SetInputMode(FInputModeGameOnly());
         PC->bShowMouseCursor=false;
     }
-    CheckInputs=FParse::Param(FCommandLine::Get(),TEXT("ArenaInput"));
 #if !UE_BUILD_SHIPPING
+    CheckInputs=FParse::Param(FCommandLine::Get(),TEXT("ArenaInput"));
     MeasureCurrent=FApp::CanEverRender() && FParse::Param(FCommandLine::Get(),TEXT("MeasureCurrent"))
         && FParse::Param(FCommandLine::Get(),TEXT("unattended"));
-#endif
     Checking=FParse::Param(FCommandLine::Get(),TEXT("ArenaTest"));
     FParse::Value(FCommandLine::Get(),TEXT("ArenaPhoto="),ViewShot);
     FParse::Value(FCommandLine::Get(),TEXT("ArenaBench="),Bench);
+#else
+    int Tour=0;
+    if(FParse::Value(FCommandLine::Get(),TEXT("ArenaPhoto="),Tour) && Tour==8)ViewShot=8;
+#endif
     ProbePC.Active=ViewShot==8 && FApp::CanEverRender() && FParse::Param(FCommandLine::Get(),TEXT("PrilivCheck"));
     LoadOptions();
     Select(0);
@@ -286,7 +289,7 @@ void ARunner::Controls(float Dt)
     if (!Menu && PC->WasInputKeyJustPressed(EKeys::Escape))
     {
         if (Help) Help=false;
-        else if (GetWorld()->WorldType==EWorldType::Game) PC->ConsoleCommand(TEXT("quit"));
+        else if (GetWorld()->WorldType==EWorldType::Game) FPlatformMisc::RequestExit(false);
     }
     double MX,MY;
     PC->GetInputMouseDelta(MX,MY);
@@ -314,9 +317,14 @@ void ARunner::Tick(float Dt)
 #endif
         return;
     }
+    if (ViewShot==8) { CurrentStudy(FPlatformTime::Seconds()); return; }
+#if !UE_BUILD_SHIPPING
     if (Checking) { RunChecks(); return; }
     if (ViewShot || Bench) { CaptureFrame(); return; }
+#endif
     Controls(FMath::Min(.08f,Dt));
     AudioFrame(Dt);
+#if !UE_BUILD_SHIPPING
     if (CheckInputs) InputChecks();
+#endif
 }

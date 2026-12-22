@@ -17,9 +17,10 @@ void AFlowHUD::DrawHUD()
     if (!R || !R->Plant || !Canvas) return;
 #if !UE_BUILD_SHIPPING
     if (R->Duel && R->Duel->Survey) return;
-    if (!R->Duel && !R->ProbePC.Active && (R->ViewShot==7 || R->ViewShot==8)) return;
 #endif
-    if (R->InMenu()) { R->Menu->Paint(*this,*Canvas); return; }
+    if (!R->Duel && !R->ProbePC.Active && (R->ViewShot==7 || R->ViewShot==8)) return;
+    if (R->InMenu()) { R->Menu->Paint(*this,*Canvas); R->Menu->PaintDemo(*this,*Canvas); return; }
+    if (R->Menu) R->Menu->PaintDemo(*this,*Canvas);
     const float K=FMath::Min(Canvas->SizeX/1440.f,Canvas->SizeY/810.f);
     if (K<.01f) return;
     const float W=Canvas->SizeX/K,H=Canvas->SizeY/K,CX=W/2,CY=H/2;

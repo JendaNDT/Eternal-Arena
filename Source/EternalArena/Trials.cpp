@@ -10,6 +10,7 @@
 #include "InputKeyEventArgs.h"
 #include "Components/AudioComponent.h"
 
+#if !UE_BUILD_SHIPPING
 void ARunner::RunChecks()
 {
     if (Frames!=4) return;
@@ -355,3 +356,4 @@ void ARunner::CaptureFrame()
     }
     if (View>9) FPlatformMisc::RequestExit(false);
 }
+#endif

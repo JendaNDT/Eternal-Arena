@@ -110,6 +110,7 @@ bool FPlayerPrefs::Enabled()
 {
     const TCHAR* Args=FCommandLine::Get();
     FString Root;
+    if(FParse::Param(Args,TEXT("PrilivDemo")) && FParse::Param(Args,TEXT("NoSound")))return false;
     return !FParse::Param(Args,TEXT("unattended")) ||
         (FParse::Param(Args,TEXT("OptionTrial")) && FParse::Value(Args,TEXT("UserDir="),Root));
 }

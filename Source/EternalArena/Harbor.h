@@ -17,6 +17,7 @@ public:
     void Digit(int D);
     void Close();
     void GuideKey();
+    void PaintDemo(AFlowHUD& H,UCanvas& Canvas) const;
 private:
     enum class EPage { Home, Game, Leave, Setup, Options, Confirm, Video, HelpPage };
     enum EChoice { Route, Mode, Count, Level, WaterMode, LocalIp, Address, Pass, Start, Training, Exit, Map, Back, Home, Quick, Custom, Connect, OptionsRow, Return, Approve, Discard, Default, Apply, Guide, Section, PicturePreset, Setting=50 };
@@ -53,6 +54,18 @@ private:
     void Aim(float X,float Y);
     void Choose(int Row,int Value);
     void Begin();
+    // Optional local walkthrough uses normal menu choices and client snapshots only.
+    enum class EDemo : uint8 { Off, Home, Training, Quick, Team, Reset, Classic, Finish, Error };
+    EDemo Demo=EDemo::Off;
+    double DemoSince=0;
+    bool DemoGuest=false, DemoPair=false, SawAlarm=false, SawWater=false, SawPeer=false;
+    FString DemoMessage, DemoReport;
+    void LaunchDemo();
+    void AdvanceDemo();
+    void DemoStep(EDemo Next,const TCHAR* Caption);
+    bool DemoCaptured=false;
+    void CaptureDemo(const TCHAR* Image);
+    void RecordDemo(const FString& Label);
     void ConfigureNetwork();
     FString* Field();
     TArray<int> Rows() const;

@@ -13,6 +13,8 @@ FHarbor::FHarbor(ARunner& In) : R(In)
 {
     Settings.Load();
     ChoosePage(EPage::Home);
+    LaunchDemo();
+    if(Demo!=EDemo::Off)return;
 #if !UE_BUILD_SHIPPING
     const auto* Args=FCommandLine::Get();
     if (FParse::Param(Args,TEXT("unattended")) && FParse::Param(Args,TEXT("MenuCheck")))
@@ -356,7 +358,16 @@ bool FHarbor::Tick(float Dt)
 #if !UE_BUILD_SHIPPING
     if (Test) Trial();
 #endif
-    if(Page==EPage::Video && FPlatformTime::Seconds()>=Deadline)RevertVideo();
+    if(Demo!=EDemo::Off)
+    {
+        if(PC->WasInputKeyJustPressed(EKeys::Escape))
+        {
+            FPlatformMisc::RequestExit(false);
+            return true;
+        }
+        AdvanceDemo();
+    }
+    else if(Page==EPage::Video && FPlatformTime::Seconds()>=Deadline)RevertVideo();
     else if(PC->WasInputKeyJustPressed(EKeys::Escape) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right))Handle(EKeys::Escape);
     else if(Capture>=0)
     {

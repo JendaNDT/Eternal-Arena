@@ -52,7 +52,7 @@ void FPrilivProbe::Sample(double Now,double Elapsed,double Duration,FIntPoint Pi
         Preset=P95<=5.5 && FPS>=180 ? 2 : P95<=10 && FPS>=90 ? 1 : 0;
     }
     const FString Report=FString::Printf(
-        TEXT("Příliv 0.7 M  /  Prohlídka bez boje  /  Plný 100 %%  /  limit 240 FPS\n")
+        TEXT("Příliv 0.7 N  /  Prohlídka bez boje  /  Plný 100 %%  /  limit 240 FPS\n")
         TEXT("PCPROBE api=%s res=%dx%d valid=%d frames=%d seconds=%.3f fps=%.2f p95=%.3f p99=%.3f max=%.3f over25=%d preset=%d\n")
         TEXT("Časy snímků v ms. Orientační profil pro zápas při stejném rozlišení    %s\n"),
         *RHI,Size.X,Size.Y,int(Valid()),Intervals.Num(),Total,FPS,P95,P99,Peak,Spikes,
