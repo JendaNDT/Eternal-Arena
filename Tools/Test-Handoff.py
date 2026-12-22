@@ -106,6 +106,15 @@ def main():
     check(shipping != (exe+'.exe' in portable), 'Require exactly one player executable')
     if shipping:
         check('Engine/Extras/Redist/en-us/vc_redist.x64.exe' in portable, 'Missing Visual C++ x64 runtime')
+        if 'Tools/Play/Hlaseni.txt' in tracked:
+            check({'0-START.txt','Hlaseni.txt','Jak-hrat.txt'} <= portable.keys(), 'Missing demo documentation')
+            for n in ('0-START.txt','Hlaseni.txt','Jak-hrat.txt'):
+                guide = (args.windows / n).read_text(encoding='utf-8-sig')
+                check('F8' in guide and '0.7 O' in guide, 'Stale '+n)
+            form = 'https://github.com/JendaNDT/Eternal-Arena/issues/new'
+            links = re.findall(r'https://[^\s]+', (args.windows/'Hlaseni.txt').read_text(encoding='utf-8-sig'))
+            check(links == [form[:-4], form], 'Wrong feedback links')
+            check(form in (ROOT/MODULE/'Feedback.cpp').read_text(encoding='utf-8'), 'Wrong feedback site')
         check('Zkouska-dema.cmd' in portable and 'Overit-soubory.cmd' in portable, 'Missing demo checks')
     check('EternalArena.exe' in portable
           and 'NOTICES.txt' in portable and 'Tise.cmd' in portable, 'Windows package')

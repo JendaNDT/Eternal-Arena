@@ -1,0 +1,23 @@
+ETERNAL ARENA   /   PŘÍLIV     •     DEMO 0.7 O
+Windows x64     /   Jedna mapa, dva režimy, až osm účastníků
+
+01    Rozbal celý ZIP do nové složky. Ponech obsah Windows pohromadě.
+      Overit-soubory.cmd ověří soubory a knihovny Visual C++.
+      Při potížích otevři Jak-hrat.txt, oddíl První spuštění.
+
+02    EternalArena.exe otevře nabídku. Tise.cmd ji otevře bez zvuku.
+      Enter spustí Týmy se třemi boty. Pro vlastní zápas či domácí
+      LAN použij nabídku hry. Samostatný Trénink je vždy suchý.
+      Hra pro jednoho s boty nevyžaduje internet ani uživatelský účet.
+
+03    WASD pro pohyb, mezerník pro skok. Zkus ho držet i při dopadu.
+      Tlačítka myši volí dva režimy střelby. H nebo F1 zobrazí pomoc.
+      Při výstraze před přílivem vyběhni z jímky po rampě R1 nebo R2.
+
+04    F8 připraví podklad k chybě nebo námětu. Ve hře zkontroluj
+      údaje a ulož TXT nebo zkopíruj podklad. Popis doplň sám.
+      Hra sama nic neodesílá. Podrobnosti najdeš v Hlaseni.txt.
+
+      Hra se nespustí? Zkus Bezpecny-obraz.cmd. Poškozený balíček
+      rozbal znovu. Když potíž trvá, použij šablonu v Hlaseni.txt.
+      Zkouska-dema.cmd za necelé dvě minuty prověří oba režimy potichu.

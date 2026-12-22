@@ -25,6 +25,8 @@ void FHarbor::LaunchDemo()
     if(TestSeat && FParse::Value(Args,TEXT("DemoPort="),LocalPort) && LocalPort>=1024 && LocalPort<=65535)
     {
         Port=LocalPort;
+        ReportTrial=FParse::Param(Args,TEXT("DemoFeedback")) && FParse::Param(Args,TEXT("DemoFrames")) &&
+                    !FParse::Param(Args,TEXT("DemoPartner"));
         DemoGuest=FParse::Param(Args,TEXT("DemoPartner"));
         DemoPair=DemoGuest || FParse::Param(Args,TEXT("DemoPair"));
     }
@@ -80,6 +82,7 @@ void FHarbor::AdvanceDemo()
         return;
     }
     if(Age>110.)return Fail(TEXT("Čas vypršel. Zkontroluj místní spojení."));
+    if(ReportTrial && TryReportDemo(Age))return;
     if(Demo==EDemo::Home)
     {
         if(Age>.75 && !DemoCaptured){ CaptureDemo(TEXT("01-Nabidka.png")); return; }
@@ -88,7 +91,7 @@ void FHarbor::AdvanceDemo()
         if(!Client || !Client->Viewport || Page!=EPage::Home || Targets.IsEmpty())
             return Fail(TEXT("Nabídku nelze zobrazit."));
         FIntPoint Res=Client->Viewport->GetSizeXY();
-        RecordDemo(FString::Printf(TEXT("Eternal Arena 0.7 N / Příliv\n%s %s %dx%d audio=off map=%s\nMENU"),
+        RecordDemo(FString::Printf(TEXT("Eternal Arena 0.7 O / Příliv\n%s %s %dx%d audio=off map=%s\nMENU"),
             UE_BUILD_SHIPPING?TEXT("Shipping"):TEXT("Development"),GDynamicRHI->GetName(),
             Res.X,Res.Y,*R.GetWorld()->GetMapName()));
         if(DemoGuest)
@@ -195,9 +198,74 @@ void FHarbor::AdvanceDemo()
     RecordDemo(TEXT("PASS MENU"));
 }
 
+// Automated visits use menu hit targets and ordinary focus navigation. The
+// unattended check only writes TXT into its private profile. It never uses
+// the clipboard, launches a browser, submits an issue or changes the match.
+bool FHarbor::TryReportDemo(double Age)
+{
+    if(ReportCheck>=24)return false;
+    const int Stage=ReportCheck/6,Action=ReportCheck%6;
+    if(Action==0)
+    {
+        const bool Ready=Stage==0 ? Demo==EDemo::Home && DemoCaptured && Age>=.95 :
+            Stage==1 ? Demo==EDemo::Training && Age>=1.8 && DemoCaptured :
+            Stage==2 ? Demo==EDemo::Team && SawWater && R.Duel && R.Duel->State.ActiveSteps>=4218 :
+            Demo==EDemo::Classic && DemoCaptured && R.Duel && R.Duel->State.ActiveSteps>=112;
+        if(!Ready || FScreenshotRequest::IsScreenshotRequested())return false;
+        if(Stage==0)Click(880,75);
+        else if(Stage==1){Handle(EKeys::Escape);Choose(FeedbackRow,0);}
+        else Choose(FeedbackRow,0);
+        if(Page!=EPage::Report)return false;
+        ++ReportCheck;
+        return true;
+    }
+    if(Page!=EPage::Report)return false;
+    if(Targets.IsEmpty())return true;
+    if(Action==1)
+    {
+        if(Stage==0)Handle(EKeys::Right);
+        if(Stage==1)Click(1160,210);
+        if(Stage==2)Click(255,215);
+        if(Stage==3)Click(990,210);
+        ++ReportCheck;
+        return true;
+    }
+    if(Action==2)
+    {
+        if(Stage==0)
+        {
+            Handle(EKeys::Down);
+            Handle(EKeys::Right);
+        }
+        else if(Stage==1 || Stage==2)Click(880,312);
+        ++ReportCheck;
+        return true;
+    }
+    if(Action==3)
+    {
+        if(Stage==2)Click(619,312);
+        ++ReportCheck;
+        return true;
+    }
+    if(Action==4)
+    {
+        Click(714,658);
+        const TCHAR* Screens[]={TEXT("07-Hlaseni.png"),TEXT("08-Namet.png"),TEXT("09-Voda.png"),TEXT("10-Classic.png")};
+        CaptureDemo(Screens[Stage]);
+        RecordDemo(SavedReport.IsEmpty()?TEXT("REPORT FAIL"):TEXT("REPORT SAVED"));
+        ++ReportCheck;
+        return true;
+    }
+    if(FScreenshotRequest::IsScreenshotRequested())return true;
+    Handle(EKeys::Escape);
+    if(Stage==1)Handle(EKeys::Escape);
+    ++ReportCheck;
+    return true;
+}
+
 void FHarbor::PaintDemo(AFlowHUD& H,UCanvas& Canvas) const
 {
-    if(Demo==EDemo::Off)return;
+    if(Demo==EDemo::Off || Page==EPage::Report)return;
     const float K=FMath::Min(Canvas.SizeX/1440.f,Canvas.SizeY/810.f);
     const float X=Canvas.SizeX*.5f+(Showing()?-65:-326)*K;
     const float Y=Showing()?Canvas.SizeY*.5f+86*K:Canvas.SizeY-118*K;

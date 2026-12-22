@@ -65,6 +65,7 @@ void FHarbor::Paint(AFlowHUD& H,UCanvas& Canvas)
         Text(TEXT("ETERNAL"),X+70,Y-13,45,Ice);
         Text(TEXT("ARENA"),X+238,Y-13,45,Sea);
     };
+    #include "FeedbackPanel.inl"
     #include "HarborPanels.inl"
     if (Page==EPage::Leave)
     {
@@ -79,6 +80,7 @@ void FHarbor::Paint(AFlowHUD& H,UCanvas& Canvas)
         Button(Home,0,459,450,522,60,TEXT("Zpět do hlavní nabídky"));
         Button(Exit,0,459,523,522,60,TEXT("Ukončit hru"));
         Button(OptionsRow,0,459,596,522,60,TEXT("Nastavení"));
+        Button(FeedbackRow,0,459,667,522,50,TEXT("F8    /    Zpětná vazba"));
         Text(TEXT("Esc    /    zpět do hry"),720,730,18,Muted,.5f);
         return;
     }
@@ -88,7 +90,8 @@ void FHarbor::Paint(AFlowHUD& H,UCanvas& Canvas)
         Box(-ExtraX,-ExtraY,615+ExtraX,810+ExtraY*2,Deep);
         for (int I=0;I<36;++I) Box(615+I*4,-ExtraY,4.2f,810+ExtraY*2,C(.003f,.012f,.024f,.94f*(36-I)/36));
         Logo(60,58);
-        Text(TEXT("0.7 N"),552,55,18,Muted,1);
+        Button(FeedbackRow,0,668,47,260,55,TEXT("F8    Zpětná vazba"));
+        Text(TEXT("0.7 O"),552,55,18,Muted,1);
         if(FParse::Param(FCommandLine::Get(),TEXT("NoSound")))
             Text(TEXT("BEZ ZVUKU"),552,86,16,Gold,1);
         Box(58,121,496,1,Rule);

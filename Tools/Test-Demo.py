@@ -26,7 +26,34 @@ def screen(path, size):
             struct.unpack('>II', header[16:24]) == size, path)
 
 
-def verify(demo, mode, backend, size):
+def reports(saved, size, mode):
+    files = sorted((saved / "Hlaseni").glob("*.txt"))
+    require(len(files) == 4, files)
+    data = [p.read_text(encoding="utf-8-sig") for p in files]
+    for name in ['07-Hlaseni','08-Namet','09-Voda','10-Classic']:
+        screen(saved / (name+'.png'), size)
+    for t in data:
+        require(t.startswith('Eternal Arena / Příliv 0.7 O / Windows x64\n'), t)
+        require(not re.search(r'(?i)\\|@|https?:|\d{10}|127\.0|192\.168|ticket|nonce|profil A|SECRET', t), t)
+        require(len(t) < 510, 'unexpected extra metadata')
+    home, = (x for x in data if 'Hlavní nabídka' in x)
+    require('Plynulost\nVýskyt: Občas' in home and 'bez zvuku' in home and 'p95' not in home, home)
+    idea, = (x for x in data if 'Trénink' in x)
+    require('Námět' in idea and 'Výskyt:' not in idea and 'Co bych změnil' in idea, idea)
+    require(all(x not in idea for x in ('D3D', 'bez zvuku', 'p95', 'ms', '×')), idea)
+    tide, = (x for x in data if 'Týmy' in x)
+    require('Hratelnost\nVýskyt: Vždy' in tide and 'příliv' in tide and 'hráči 1, boti 3' in tide, tide)
+    classic, = (x for x in data if 'Classic' in x)
+    require('Připojení' in classic and 'sucho' in classic and 'hráči 1, boti 7' in classic, classic)
+    for t in (home,tide,classic):
+        require(f'{size[0]} × {size[1]}' in t and 'Jak chybu vyvolat' in t, t)
+    require('Mapa XYZ' not in home and all('Mapa XYZ (m)' in t for t in (idea,tide,classic)), data)
+    for t in (tide,classic):
+        require(re.search(r'\d+ snímků / p95 [0-9.]+ ms / max [0-9.]+ ms',t), t)
+    print('FEEDBACK PASS', mode, len(files), flush=True)
+
+
+def verify(demo, mode, backend, size, feedback=False):
     demo = demo.resolve(strict=True)
     require((demo.parent / 'EternalArena/Binaries/Win64/EternalArena-Win64-Shipping.exe').is_file(),
             'Need Shipping layout')
@@ -73,6 +100,8 @@ def verify(demo, mode, backend, size):
         if mode == 'solo':
             # Development-only switches must not override the Shipping frontend.
             extra += ['-ArenaInput', '-ArenaTest', '-ArenaBench=1', '-ArenaPhoto=7', '-MenuCheck']
+        if feedback and mode != 'probe':
+            extra += ['-DemoFeedback', '-PrivateTest=SECRET']
         player, saved = launch('A', extra)
         if mode == 'probe':
             completed(player, saved, 90)
@@ -94,11 +123,17 @@ def verify(demo, mode, backend, size):
             screen(other / '03-Druhy-klient.png', size)
         completed(player, saved, 155)
         result = note.read_text(encoding='utf-8-sig')
+        if feedback:
+            require(result.count('REPORT SAVED') == 4 and 'REPORT FAIL' not in result, result)
+            reports(saved, size, mode)
+            result=result.replace('REPORT SAVED\n','')
+        else:
+            require(not (saved/'Hlaseni').exists(), 'unexpected report')
         require(f'Shipping D3D{backend} {width}x{height} audio=off map=L_Priliv' in result, result)
         require('MENU\nTRAINING\nLOCAL\n' in result and ('PAIR 5' in result) == (mode == 'pair'), result)
         event = re.search(r'ALARM (\d+)\nHIGH (\d+)\nTDM 4\nCLASSIC 8\nPASS MENU\n$', result)
         require(event and 3300 <= int(event[1]) < 3600 and 4200 <= int(event[2]) < 6600, result)
-        images = sorted(saved.glob('*.png'))
+        images = sorted(saved.glob('0[1-6]-*.png'))
         require([p.name[:2] for p in images] == ['01','02','03','04','05','06'], images)
         for img in images:
             screen(img, size)
@@ -118,6 +153,7 @@ if __name__ == '__main__':
     parser.add_argument('mode', choices=['solo', 'pair', 'probe'])
     parser.add_argument('--api', choices=['11', '12'], default='11')
     parser.add_argument('--size', default=None)
+    parser.add_argument('--feedback', action='store_true', help='Test the local report, without a browser or clipboard')
     args = parser.parse_args()
     res = tuple(map(int, (args.size or ('1920x1080' if args.mode == 'probe' else '1280x720')).split('x')))
-    verify(args.game, args.mode, args.api, res)
+    verify(args.game, args.mode, args.api, res, args.feedback)

@@ -49,7 +49,7 @@ if(Page==EPage::Home)
         }
     };
     Box(73,51,43,3,Sea);
-    Text(TEXT("P Ř Í L I V     /     D E M O     0.7 N"),133,40,18,Sea);
+    Text(TEXT("P Ř Í L I V     /     D E M O     0.7 O"),133,40,18,Sea);
     Word(TEXT("ETERNAL"),70,87,51,64,Ice);
     Word(TEXT("ARENA"),70,166,72.5,83,Sea);
     const int Ids[]={Quick,Custom,Connect,Training,OptionsRow,Exit};
@@ -86,6 +86,10 @@ if(Page==EPage::Home)
     Text(Note.IsEmpty()?FString(Help[Active]):Note,70,718,Note.IsEmpty()?21:18,Note.IsEmpty()?Ice:Gold);
     Text(TEXT("↑ ↓   Výběr       Enter   Potvrdit       Esc   Zpět"),70,760,18,Muted);
     if(FParse::Param(FCommandLine::Get(),TEXT("NoSound"))){Box(1034,52,150,51,Deep);Text(TEXT("BEZ ZVUKU"),1109,67,18,Gold,.5);}
+    bool Ask=Zone(FeedbackRow,0,782,52,244,51);
+    Box(782,52,244,51,Ask?Hot:Deep);
+    Text(TEXT("F8"),801,65,22,Sea);
+    Text(TEXT("Zpětná vazba"),848,65,22,Ask?Sea:Ice);
     bool GuideHot=Zone(Guide,0,1192,52,188,51);
     Box(1192,52,188,51,GuideHot?Hot:Deep);
     Text(TEXT("F1"),1212,65,22,Sea);
@@ -131,6 +135,7 @@ if(Page==EPage::HelpPage)
     Action(4,TEXT("Výsledky"),TEXT("Tab"));
     Action(5,TEXT("Nápověda ve hře"),TEXT("F1   /   H"));
     Action(6,TEXT("Nastavení a odchod"),TEXT("Esc"));
+    Text(TEXT("F8    /    Zpětná vazba a hlášení chyb"),752,570,21,Sea);
     Text(TEXT("TÝMY    /    2 NA 2"),752,216,22,Sea);
     Text(TEXT("V rychlé hře máš jednoho spojence."),752,257,24,Ice);
     Text(TEXT("Vyhrává tým s 35 body nebo ten,"),752,290,24,Ice);

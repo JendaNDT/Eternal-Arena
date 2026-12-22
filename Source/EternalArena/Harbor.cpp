@@ -57,6 +57,8 @@ void FHarbor::Close()
 
 void FHarbor::ChoosePage(EPage To)
 {
+    if(To==EPage::Game && (Page==EPage::Home || InSetup()))SampleCount=NextSample=0;
+    LastSample=0;
     Page=To;
     Targets.Reset();
     Hover=-1;
@@ -105,9 +107,16 @@ void FHarbor::ConfigureNetwork()
 
 TArray<int> FHarbor::Rows() const
 {
-    if(Page==EPage::Home)return {Quick,Custom,Connect,Training,OptionsRow,Exit,Map,Guide};
+    if(Page==EPage::Home)return {Quick,Custom,Connect,Training,OptionsRow,Exit,Map,Guide,FeedbackRow};
+    if(Page==EPage::Report)
+    {
+        TArray<int> Items{Topic};
+        if(ReportTopic!=5)Items.Add(Frequency);
+        Items.Append({IncludeStats,CopyReport,SaveReport,OnlineReport,Return});
+        return Items;
+    }
     if(Page==EPage::HelpPage)return {Return,Training,Quick};
-    if(Page==EPage::Leave)return {Back,Home,Exit,OptionsRow};
+    if(Page==EPage::Leave)return {Back,Home,Exit,OptionsRow,FeedbackRow};
     if(Page==EPage::Confirm || Page==EPage::Video)return {Return,Approve};
     if(Page==EPage::Options)
     {
@@ -126,7 +135,7 @@ TArray<int> FHarbor::Rows() const
     if (Tab==1 || (Tab==2 && !LocalJoin)) List.Add(LocalIp);
     if (Tab==2 && !LocalJoin) {List.Add(Address); List.Add(Pass);}
     if (Tab!=2) List.Add(WaterMode);
-    List.Append({Start,Training,Return,Map});
+    List.Append({Start,Training,Return,Map,FeedbackRow});
     return List;
 }
 
@@ -194,6 +203,7 @@ void FHarbor::Begin()
         Note=TEXT("Připojení se nezdařilo. Ověř místní IPv4.");
         return;
     }
+    PlayingLAN=S.Network;
     if (Tab==1) Shared=Local+TEXT("    /    ")+S.Code;
     ChoosePage(EPage::Game);
     if (Host) UE_LOG(LogTemp,Display,TEXT("MENU cycle=%d"),Host->State.Cycle);
@@ -212,6 +222,8 @@ void FHarbor::Choose(int Row,int Value)
             Adjusting?PrilivSignal::Adjust:PrilivSignal::Select);
         if(Adjusting)LastDetent=Time;
     }
+    if(Page==EPage::Report){ ReportAction(Row,Value);return; }
+    if(Row==FeedbackRow){OpenReport();return;}
     if(Page==EPage::Options){ Edit(Row,Value);return; }
     if(Page==EPage::Video){ if(Row==Approve)SaveDraft();else RevertVideo();return; }
     if(Page==EPage::Confirm)
@@ -276,6 +288,7 @@ void FHarbor::Handle(FKey Key)
     if (Key==EKeys::Escape)
     {
         if (R.Help) { R.Help=false; return; }
+        if (Page==EPage::Report){ Choose(Return,0);return; }
         if (Page==EPage::Game) ChoosePage(EPage::Leave);
         else if (Page==EPage::Leave) ChoosePage(EPage::Game);
         else if(Page==EPage::Options)
@@ -314,7 +327,9 @@ void FHarbor::Handle(FKey Key)
     }
     int Dir=Key==EKeys::Left?-1:1;
     if (!Select && Key!=EKeys::Right && Key!=EKeys::Left) return;
-    if(Focus==Section)Choose(Section,(Category+4+Dir)%4);
+    if(Focus==Topic)Choose(Topic,(ReportTopic+6+Dir)%6);
+    else if(Focus==Frequency)Choose(Frequency,(ReportFrequency+3+Dir)%3);
+    else if(Focus==Section)Choose(Section,(Category+4+Dir)%4);
     else if(Focus==PicturePreset)
     {
         const int I=Draft.Quality();
@@ -352,6 +367,7 @@ void FHarbor::Click(float X,float Y)
 bool FHarbor::Tick(float Dt)
 {
     Time+=Dt;
+    if(Page==EPage::Game)SamplePlay();
     auto* PC=CastChecked<APlayerController>(R.GetController());
     if (Page==EPage::Home && !PC->bShowMouseCursor) ChoosePage(EPage::Home);
     auto Was=Page;
@@ -366,6 +382,12 @@ bool FHarbor::Tick(float Dt)
             return true;
         }
         AdvanceDemo();
+    }
+    else if(PC->WasInputKeyJustPressed(EKeys::F8) && Capture<0 &&
+        (Page==EPage::Home || InSetup() || Page==EPage::Leave || Page==EPage::Game || Page==EPage::Report))
+    {
+        if(Page==EPage::Report) Choose(Return,0);
+        else Choose(FeedbackRow,0);
     }
     else if(Page==EPage::Video && FPlatformTime::Seconds()>=Deadline)RevertVideo();
     else if(PC->WasInputKeyJustPressed(EKeys::Escape) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right))Handle(EKeys::Escape);
@@ -416,7 +438,7 @@ bool FHarbor::Tick(float Dt)
         Host->Tick(Dt);
         R.SetActorLocation(View);
     }
-    if(Showing() && !R.Duel && Page!=EPage::Leave && (Page==EPage::Home || InSetup() || Previous==EPage::Home))
+    if(Showing() && !R.Duel && Page!=EPage::Leave && (Page==EPage::Home || InSetup() || (Page==EPage::Report?(ReportFrom==EPage::Home || ReportFrom==EPage::Setup):Previous==EPage::Home)))
     {
         R.Look.Yaw=R.Steady?29:29+2*FMath::Sin(Time*.12);
         PC->SetControlRotation(R.Look);

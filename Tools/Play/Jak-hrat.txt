@@ -1,4 +1,16 @@
-ETERNAL ARENA   /   PŘÍLIV 0.7 N
+ETERNAL ARENA   /   PŘÍLIV 0.7 O
+
+Hlášení chyb a námětů
+F8 otevře Zpětnou vazbu v nabídce, při připojování i během hraní.
+Vyber téma a četnost, zkontroluj údaje a případně vypni technickou
+část. Šipky nahoru a dolů mění řádek, vlevo a vpravo volbu.
+Enter potvrdí. Hra zachytí stav v okamžiku otevření včetně pozice
+na mapě. Probíhající síťový zápas se přitom nezastaví.
+Čas p95 v milisekundách znamená, že 95 % posledních měřených snímků
+trvalo nejvýše tolik. Hra počítá až 300 snímků bez času v nabídkách.
+Použij Kopírovat podklad nebo Uložit TXT. Popis problému a postup
+zopakování doplň po vložení. Hra nic sama neodesílá. Otevřít GitHub
+zobrazí prázdný formulář pro veřejné hlášení. Viz též Hlaseni.txt.
 
 První spuštění na Windows x64
 Rozbal celou složku Windows na místní disk. Spusť Overit-soubory.cmd.
@@ -65,7 +77,7 @@ Zbrane.cmd    •  35 s v enginu, Esc pro předčasné ukončení.
 21–35 s  Stojany, odběr B1, střih na poslední sekundu, obnova a ponor.
 V zápase volí zbraně 1–4, kolečko nebo Q. Levé tlačítko drž, pravé stiskni.
 Začínáš se Sponou. W1 a W2 nesou Píst, W3 na mostě Vřeteno, W4 a W5 Hřeben.
-Pro hru v LAN použij na všech počítačích verzi 0.7 N. Prohlídky běží místně, bez připojení.
+Pro hru v LAN použij na všech počítačích verzi 0.7 O. Prohlídky běží místně, bez připojení.
 Windows  •  Týmový souboj a každý proti všem pro 2–8 hráčů
 
 Poslech.cmd předvede zvuk v aréně během 35 sekund. Nech okno hry
@@ -191,7 +203,7 @@ Hra po LAN přes volitelný spouštěč
 Na každém PC potřebuješ stejnou celou složku Windows. Spusť LAN.cmd.
 První hráč vybere 1 a zadá místní IPv4. Enter ponechá hru bez botů.
 Může také přidat 1–6 botů a zvolit jejich úroveň. Ostatním sdělí
-adresu a kód. Používejte stejnou verzi 0.7 N, dohromady nejvýš 8 hráčů.
+adresu a kód. Používejte stejnou verzi 0.7 O, dohromady nejvýš 8 hráčů.
 Každý další vybere 2 a zadá vlastní IPv4, IPv4 hostitele a dvanáctimístný kód.
 Používej jen důvěryhodnou privátní síť se shodnými prvními třemi čísly
 adres a už povoleným UDP 28742. Přenos je nešifrovaný. Spouštěče

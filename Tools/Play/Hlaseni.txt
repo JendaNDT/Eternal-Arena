@@ -1,0 +1,35 @@
+ETERNAL ARENA   /   PŘÍLIV     •     DEMO 0.7 O
+Chyby a náměty
+
+Když hra běží
+Stiskni F8 co nejdřív po problému. Vyber téma a četnost, případně
+vypni technické údaje. Tab nebo šipky nahoru a dolů přepínají řádky,
+šipky do stran mění volbu, Enter potvrzuje. Námět má vlastní otázky.
+Podklad zachycuje okamžik otevření. V zápase hra běží dál.
+Zkopíruj podklad a stiskni Ctrl + V ve formuláři nebo v editoru.
+Připiš kroky a výsledek. Pokud použiješ Uložit TXT, v Průzkumníku zadej
+%LOCALAPPDATA%\EternalArena\Saved\Hlaseni
+Při spouštění s vlastním uživatelským adresářem hledej Saved\Hlaseni v něm.
+
+Sdílení je na tobě
+Hra neodesílá hlášení. Volba Otevřít GitHub otevře prázdný formulář
+v prohlížeči. GitHub vyžaduje účet a odeslané hlášení je veřejné.
+Před odesláním zkontroluj text. Neuváděj adresy, kód LAN, přístupové
+údaje, osobní soubory ani celý log. U snímků zakryj soukromé údaje.
+Bez účtu můžeš uložit místní text pro předání autorovi jinou cestou.
+
+Dříve nahlášené chyby
+https://github.com/JendaNDT/Eternal-Arena/issues
+Nové hlášení
+https://github.com/JendaNDT/Eternal-Arena/issues/new
+
+Když se hra nespustí, zkopíruj tuto část a doplň ji
+----------------------------------------------------
+Eternal Arena / Příliv 0.7 O / Windows x64
+Krátký název chyby
+Co jsem spustil a jak chybu zopakovat
+Co se stalo (případné chybové hlášení bez osobních údajů)
+Co jsem očekával
+Podaří se chybu zopakovat vždy, občas nebo jen jednou?
+Výsledek Overit-soubory.cmd a Bezpecny-obraz.cmd
+Volitelně verze Windows a model grafické karty

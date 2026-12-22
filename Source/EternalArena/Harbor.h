@@ -19,8 +19,8 @@ public:
     void GuideKey();
     void PaintDemo(AFlowHUD& H,UCanvas& Canvas) const;
 private:
-    enum class EPage { Home, Game, Leave, Setup, Options, Confirm, Video, HelpPage };
-    enum EChoice { Route, Mode, Count, Level, WaterMode, LocalIp, Address, Pass, Start, Training, Exit, Map, Back, Home, Quick, Custom, Connect, OptionsRow, Return, Approve, Discard, Default, Apply, Guide, Section, PicturePreset, Setting=50 };
+    enum class EPage { Home, Game, Leave, Setup, Options, Confirm, Video, HelpPage, Report };
+    enum EChoice { Route, Mode, Count, Level, WaterMode, LocalIp, Address, Pass, Start, Training, Exit, Map, Back, Home, Quick, Custom, Connect, OptionsRow, Return, Approve, Discard, Default, Apply, Guide, Section, PicturePreset, FeedbackRow, Topic, Frequency, IncludeStats, CopyReport, SaveReport, OnlineReport, Setting=50 };
     struct FTarget { int Row, Value; float X,Y,W,H; };
     ARunner& R;
     Tide::FRules Settings;
@@ -66,6 +66,23 @@ private:
     bool DemoCaptured=false;
     void CaptureDemo(const TCHAR* Image);
     void RecordDemo(const FString& Label);
+    // Feedback snapshots belong to the local UI. Never serialize a player or session.
+    EPage ReportFrom=EPage::Home;
+    int ReportTopic=0, ReportFrequency=0;
+    bool WithStats=true, ReportTrial=false, PlayingLAN=false;
+    FString Scene, Situation, VideoSummary, Timing, SavedReport, GamePlace, SetupNote;
+    static constexpr int FrameCount=300;
+    float Intervals[FrameCount]={};
+    int SampleCount=0, NextSample=0;
+    double LastSample=0;
+    void SamplePlay();
+    void OpenReport();
+    void ReportAction(int Row,int Value);
+    FString ReportText() const;
+    static const TCHAR* ReportLabel(int Index);
+    static const TCHAR* FrequencyLabel(int Index);
+    bool TryReportDemo(double Age);
+    int ReportCheck=0;
     void ConfigureNetwork();
     FString* Field();
     TArray<int> Rows() const;
