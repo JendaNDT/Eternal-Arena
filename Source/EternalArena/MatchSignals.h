@@ -8,8 +8,9 @@ enum EVoice { None=-1, Select=44, Adjust, Back, Pulse, Gate, Continue, Overtime,
 inline int Outcome(const Tide::FState& S)
 {
     if(S.Cancelled || !(S.Finalists&(1u<<S.Slot)) || !S.Winners)return Stop;
-    if(S.Teams ? (S.Points[0]==S.Points[1]) : ((S.Winners&(S.Winners-1))!=0))return Draw;
-    return S.Winners&(1u<<S.Slot)?Win:Loss;
+    if(S.Teams && S.Points[0]==S.Points[1])return Draw;
+    if(!(S.Winners&(1u<<S.Slot)))return Loss;
+    return !S.Teams && (S.Winners&(S.Winners-1))?Draw:Win;
 }
 inline int Change(const Tide::FState& Prev,const Tide::FState& S,bool Connected)
 {

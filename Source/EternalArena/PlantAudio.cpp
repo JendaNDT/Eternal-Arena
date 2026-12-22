@@ -705,6 +705,11 @@ void ARunner::AudioCheck()
     Now.Winners=1; Test(Changed()==Sig::Win,TEXT("first"));
     Now.Winners=2; Test(Changed()==Sig::Loss,TEXT("second place"));
     Now.Winners=3; Test(Changed()==Sig::Draw,TEXT("shared"));
+    Now.Finalists=255;Now.Winners=126;Now.Slot=7;
+    Test(Changed()==Sig::Loss,TEXT("six tied leaders, eighth loses"));
+    Now.Slot=2;
+    Test(Changed()==Sig::Draw,TEXT("six tied leaders, second shares"));
+    Now.Slot=0;Now.Winners=3;
     Now.Teams=true;Now.Points[0]=10;
     Test(Changed()==Sig::Win,TEXT("two on one side"));
     Now.Points[1]=10;

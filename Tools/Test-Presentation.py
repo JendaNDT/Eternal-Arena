@@ -32,13 +32,21 @@ def check(exe, small, full):
     data = log.read_text(encoding='utf-8', errors='replace')
     assert not re.search('SOUND stereo start|Fatal error|: Error: |Ensure condition failed|send retry', data)
     assert 'SOUND checks=10 errors=0' in data
-    assert 'POLISH checks=34 errors=0 cues=11' in data
+    assert 'POLISH checks=36 errors=0 cues=11' in data
     setup = 'teams=0 bots=7' if full else 'teams=1 bots=3'
     assert 'POLISH trial passed' in data and f'MENU play host=1 {setup} level=2 lan=0' in data
     assert f'steady={int(small)}' in data
     edges = [int(x) for x in re.findall(r'POLISH edge=(\d+)', data)]
     assert edges[:-1] in ([47, 47, 47, 48], [47, 47, 47, 48, 50]), edges
-    assert edges[-1] in (51, 52, 53), edges
+    # Derive the listener's result separately from the received scoreboard.
+    board = re.search(r'POLISH board slot=(\d+) winners=(\d+) teams=(\d+) gap=(-?\d+)', data)
+    assert board
+    slot, winners, teams, gap = map(int, board.groups())
+    assert teams == int(not full) and winners > 0
+    owns_win = (winners >> slot) & 1
+    shared = gap == 0 if teams else owns_win and winners.bit_count() > 1
+    expected = 52 if shared else 51 if owns_win else 53
+    assert edges[-1] == expected, (edges, board.groups(), expected)
     names = ['Demo', 'Warm', 'Gate', 'Start', 'Live', 'Score', 'Results']
     if 50 in edges:
         names.append('Extra')

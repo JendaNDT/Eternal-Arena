@@ -260,7 +260,7 @@ void AFlowHUD::DrawHUD()
                 const int Result=PrilivSignal::Outcome(S);
                 const auto Outcome=Result==PrilivSignal::Stop?TEXT("NEDOHRÁNO"):
                     Result==PrilivSignal::Win?TEXT("VÝHRA"):Result==PrilivSignal::Loss?TEXT("PROHRA"):
-                    S.Teams?TEXT("REMÍZA"):TEXT("SHODA");
+                    S.Teams?TEXT("REMÍZA"):TEXT("SDÍLÍŠ VÝHRU");
                 const Color Tint=Result==PrilivSignal::Win?Orange:White;
                 Text(FString::Printf(TEXT("%s    /    FRAGY   %d    •    SMRTI   %d"),Outcome,S.P[D.Me].Kills,S.P[D.Me].Deaths),
                     X+775,Top+31,19,Tint,1);

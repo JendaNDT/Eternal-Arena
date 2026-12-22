@@ -230,6 +230,9 @@ void FHarbor::Trial()
             if(R.Duel->State.Phase!=Results)return;
             Expect(!R.Duel->State.Cancelled && R.Duel->State.Winners==Host->State.Winners &&
                 R.Duel->State.Finalists==Host->State.Finalists && R.Duel->State.Finalists);
+            UE_LOG(LogTemp,Display,TEXT("POLISH board slot=%u winners=%u teams=%d gap=%d"),
+                R.Duel->State.Slot,uint32(R.Duel->State.Winners),int(R.Duel->State.Teams),
+                R.Duel->State.Points[0]-R.Duel->State.Points[1]);
             Shot(TEXT("Results.png"));DelaySeconds=.7;break;
         case 211:
             UE_LOG(LogTemp,Display,TEXT("POLISH trial passed"));
