@@ -6,9 +6,10 @@ import struct
 import subprocess
 import tempfile
 from pathlib import Path
+from verify_gpu import selected
 
 
-def check(exe, small, full, api=None, size=None):
+def check(exe, small, full, api=None, size=None, adapter=None, eco=False):
     home = Path(__file__).resolve().parents[1]
     (home / 'Generated').mkdir(exist_ok=True)
     job = Path(tempfile.mkdtemp(prefix='presentation-', dir=home / 'Generated'))
@@ -27,6 +28,12 @@ def check(exe, small, full, api=None, size=None):
            '-SoundCheck', f'-DuelShots={job}']
     if api:
         cmd.append('-d3d' + api)
+    if adapter is not None:
+        assert api == '11' and adapter >= 0
+        cmd.append(f'-graphicsadapter={adapter}')
+    if eco:
+        cmd.remove('-ExecCmds=t.MaxFPS 90')
+        cmd.append('-SafeVideo')
     if full:
         cmd.append('-PresentationFFA')
     if small:
@@ -35,8 +42,7 @@ def check(exe, small, full, api=None, size=None):
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, timeout=70)
     data = log.read_text(encoding='utf-8', errors='replace')
     assert not re.search('SOUND stereo start|Fatal error|: Error: |Ensure condition failed|send retry', data)
-    if api:
-        assert 'LogD3D'+api+'RHI:' in data
+    selected(data, api, adapter)
     assert 'SOUND checks=10 errors=0' in data
     assert 'POLISH checks=36 errors=0 cues=11' in data
     setup = 'teams=0 bots=7' if full else 'teams=1 bots=3'
@@ -69,5 +75,9 @@ if __name__ == '__main__':
     parser.add_argument('--ffa', action='store_true', help='Full FFA via custom local setup')
     parser.add_argument('--api', choices=['11', '12'])
     parser.add_argument('--size', help='override dimensions, e.g. 1280x960')
+    parser.add_argument('--adapter', type=int, help='D3D11 adapter index in the game log')
+    parser.add_argument('--eco', action='store_true', help='use recovery preset instead of normal quality')
+    if not __debug__:
+        parser.error('requires asserts')
     args = parser.parse_args()
-    check(args.game, args.small, args.ffa, args.api, args.size)
+    check(args.game, args.small, args.ffa, args.api, args.size, args.adapter, args.eco)

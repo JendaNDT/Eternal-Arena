@@ -1,5 +1,6 @@
 """Check the Win64 launchers, actual scene, menu and profile in a silent isolated seat."""
 from pathlib import Path
+from verify_gpu import selected
 import argparse
 import re
 import struct
@@ -12,7 +13,7 @@ FLAGS = ['-unattended', '-NoSound', '-NoMessaging', '-nop4', '-NoSaveConfig', '-
          '-NoLiveCoding', '-nosplash', '-windowed', '-RenderOffscreen', '-ForceRes', '-OptionTrial']
 
 
-def run(exe, api, size, mode):
+def run(exe, api, size, mode, adapter=None):
     w, h = map(int, size.split('x'))
     root = ROOT / 'Generated'
     root.mkdir(exist_ok=True)
@@ -24,6 +25,9 @@ def run(exe, api, size, mode):
     prefs.write_bytes(PROFILE)
     log = job / 'game.log'
     cmd = [str(exe.resolve(strict=True)), *FLAGS, f'-UserDir={saved.parent}', f'-abslog={log}']
+    if adapter is not None:
+        assert api == '11' and adapter >= 0
+        cmd.append(f'-graphicsadapter={adapter}')
     if mode == 'menu':
         cmd += [f'-d3d{api}']
     else:
@@ -41,7 +45,8 @@ def run(exe, api, size, mode):
                    stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, timeout=100)
     data = log.read_text(encoding='utf-8', errors='replace')
     assert not re.search('SOUND stereo start|Fatal error|: Error: |Ensure condition failed|MENU test failed', data)
-    assert 'LogD3D'+api+'RHI:' in data and '-NoSound' in data
+    assert '-NoSound' in data
+    selected(data, api, adapter)
     if mode != 'menu':
         assert prefs.read_bytes() == PROFILE
     if mode == 'probe':
@@ -74,5 +79,8 @@ if __name__ == '__main__':
     parser.add_argument('mode', choices=['menu', 'safe', 'probe'])
     parser.add_argument('--api', choices=['11', '12'], default='11')
     parser.add_argument('--size', default=None)
+    parser.add_argument('--adapter', type=int, help='D3D11 adapter index in the game log')
+    if not __debug__:
+        parser.error('requires asserts')
     args = parser.parse_args()
-    run(args.game, args.api, args.size or ('1280x720' if args.mode == 'safe' else '1920x1080'), args.mode)
+    run(args.game, args.api, args.size or ('1280x720' if args.mode == 'safe' else '1920x1080'), args.mode, args.adapter)

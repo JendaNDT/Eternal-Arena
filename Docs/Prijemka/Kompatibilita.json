@@ -1,0 +1,97 @@
+{
+  "revision": "a2c22b4c37cf555a68e60c7503faa1ccb8737ba3",
+  "noSound": true,
+  "renderOffscreen": true,
+  "gpus": [
+    "NVIDIA GeForce RTX 5080",
+    "AMD Radeon(TM) Graphics"
+  ],
+  "tour_1080p": {
+    "rtx11": {
+      "api": "D3D11",
+      "res": "1920x1080",
+      "valid": 1,
+      "frames": 7199,
+      "seconds": 29.998,
+      "fps": 239.98,
+      "p95": 4.187,
+      "p99": 4.227,
+      "max": 4.342,
+      "over25": 0,
+      "preset": 2
+    },
+    "rtx12": {
+      "api": "D3D12",
+      "res": "1920x1080",
+      "valid": 1,
+      "frames": 7199,
+      "seconds": 29.997,
+      "fps": 239.99,
+      "p95": 4.19,
+      "p99": 4.223,
+      "max": 4.402,
+      "over25": 0,
+      "preset": 2
+    },
+    "amd11": {
+      "api": "D3D11",
+      "res": "1920x1080",
+      "valid": 1,
+      "frames": 552,
+      "seconds": 30.038,
+      "fps": 18.38,
+      "p95": 63.579,
+      "p99": 134.002,
+      "max": 1257.84,
+      "over25": 476,
+      "preset": 0
+    },
+    "amd11_concurrent": {
+      "api": "D3D11",
+      "res": "1920x1080",
+      "valid": 1,
+      "frames": 619,
+      "seconds": 30.0,
+      "fps": 20.63,
+      "p95": 64.188,
+      "p99": 118.498,
+      "max": 1247.499,
+      "over25": 468,
+      "preset": 0
+    }
+  },
+  "classic_7bots": {
+    "rtx11_1080p": {
+      "fps": 239.99,
+      "limit": 240,
+      "api": "D3D11",
+      "samples": 28795.0,
+      "total": 119985.5,
+      "mean": 4.167,
+      "p50": 4.156,
+      "p95": 4.462,
+      "p99": 4.589,
+      "worst": 5.352,
+      "p999": 4.939,
+      "over12_5": 0.0,
+      "over25": 0.0,
+      "over50": 0.0
+    },
+    "amd11_720p_70pct": {
+      "fps": 60.0,
+      "limit": 60,
+      "api": "D3D11",
+      "samples": 7199.0,
+      "total": 119985.3,
+      "mean": 16.667,
+      "p50": 16.664,
+      "p95": 16.916,
+      "p99": 17.12,
+      "worst": 17.685,
+      "p999": 17.49,
+      "over12_5": 7199.0,
+      "over25": 0.0,
+      "over50": 0.0
+    }
+  }
+}

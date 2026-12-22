@@ -192,6 +192,12 @@ Copy-Item -Path .\Tools\Play\* -Destination "$out\Windows"
 & "$out\Windows\EternalArena.exe"
 ```
 
+Pro předání si z čistého sestavení vytvoř ještě kontrolovaný balíček. Vol **novou** výstupní složku mimo archiv UAT. Zahrne kontrolní seznam pro `Overit-soubory.cmd`, ověří přiloženou knihovnu DirectML proti enginu a po rozbalení ZIPu znovu porovná obsah. Vyžaduje Python 3.11 nebo novější. Postup a meze najdeš v [protokolu M](Docs/Priliv-kompatibilita.md).
+
+```powershell
+python -B Tools/Pack-Windows.py "$out\Windows" $ue "$out\Predani-M" --label Eternal-Arena-0.7-M-Windows
+```
+
 ## Podklady a ověření
 
 - [Týmy 0.6, nabídka a výsledky testů](Docs/Tymy.md)

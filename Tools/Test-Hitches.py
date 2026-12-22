@@ -14,11 +14,11 @@ def require(ok, label):
     if not ok:
         raise RuntimeError(label)
 
-def report(log, fps, periods, eviction, visibility):
+def report(log, fps, periods, eviction, visibility, eco=False):
     require('-nosound' in log.lower() and 'SOUND stereo start' not in log, 'sound')
     require('MENU play host=1 teams=0 bots=7' in log, 'host')
     require(not re.search(r'Fatal error|Ensure condition failed|Assertion failed|FFA reconnect',log), 'game')
-    for key,value in [('t.MaxFPS',fps), ('r.VSync',0), ('r.ScreenPercentage',100),
+    for key,value in [('t.MaxFPS',fps), ('r.VSync',0), ('r.ScreenPercentage',70 if eco else 100),
                       ('r.DynamicRes.OperationMode',0), ('r.pso.evictiontime',eviction)]:
         require(f'{key} = "{value}"'.lower() in log.lower(),key)
     if visibility in ('buffer','on'):
@@ -30,11 +30,14 @@ def report(log, fps, periods, eviction, visibility):
     if visibility == 'default':
         require(not re.search(r'-ExecCmds=[^\n]*r\.(?:NumBufferedOcclusionQueries|AllowOcclusionQueries)\b', log, re.I),
                 'Unexpected occlusion override')
+    resolution='1280x720' if eco else '1920x1080'
+    if eco:
+        require('-safevideo' in log.lower() and fps == 60, 'recovery mode')
     results = []
     for period in range(1,periods+1):
         p = {'period':period}
         for name in ['frame','draw','gpu','game','drawcalls']:
-            matches = re.findall(rf'WHITE_STATS period={period} 1920x1080 {name} (.+)',log)
+            matches = re.findall(rf'WHITE_STATS period={period} {resolution} {name} (.+)',log)
             require(len(matches)==1, name)
             p[name] = dict((k,float(v)) for k,v in re.findall(r'(\w+)=([\d.]+)',matches[0]))
             require(p[name]['mean']>0, name)
@@ -163,12 +166,17 @@ def run(args):
     path=Path(tempfile.mkdtemp(prefix='hitches-',dir=root))
     print(path,flush=True)
     seconds=120*args.periods+20
+    width, height, percentage = (1280,720,70) if args.eco else (1920,1080,100)
     flags=['-NoSound','-NoMessaging','-nop4','-NoLiveCoding','-NoSaveConfig','-NoScreenMessages',
            '-unattended','-nosplash','-PrilivReview','-ReviewHost',f'-abslog={path}/view.log',
            f'-UserDir={path}/user',f'-DuelPort={port}','-RenderOffscreen','-ForceRes','-windowed',
-           '-ResX=1920','-ResY=1080','-MeasureCurrent',
-           f'-ExecCmds=t.MaxFPS {args.fps},r.Vsync 0,r.ScreenPercentage 100,r.DynamicRes.OperationMode 0,r.pso.evictiontime {args.eviction}',
+           f'-ResX={width}',f'-ResY={height}','-MeasureCurrent',
+           f'-ExecCmds=t.MaxFPS {args.fps},r.Vsync 0,r.ScreenPercentage {percentage},r.DynamicRes.OperationMode 0,r.pso.evictiontime {args.eviction}',
            '-LogCmds=LogGarbage Verbose,LogGarbageCollection Verbose',f'-seconds={seconds}']
+    if args.eco:
+        flags.append('-SafeVideo')
+    if args.adapter is not None:
+        flags.append(f'-graphicsadapter={args.adapter}')
     if args.rhi!='default':
         flags.append('-'+args.rhi)
     if args.visibility != 'default':
@@ -188,6 +196,8 @@ def run(args):
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('game',type=Path)
+    cli.add_argument('--eco', action='store_true',help='Test SafeVideo at 1280x720 / 70 percent, limit 60')
+    cli.add_argument('--adapter',type=int,help='D3D11 adapter index in the game log')
     cli.add_argument('--fps',type=int,choices=[0,240],default=0)
     cli.add_argument('--periods',type=int,choices=[1,2,3,4],default=1)
     cli.add_argument('--rhi',choices=['default','d3d11','d3d12'],default='default',
@@ -201,6 +211,12 @@ if __name__=='__main__':
     cli.add_argument('--read',type=Path,help='Recheck an existing probe folder')
     cli.add_argument('--psos',action='store_true',help='Independent 3,000-frame PSO count at 120 FPS instead of frame timing')
     a=cli.parse_args()
+    if a.adapter is not None and (a.rhi!='d3d11' or a.adapter<0 or a.psos):
+        cli.error('Use --adapter with --rhi d3d11 and frame timing')
+    if a.eco:
+        if a.fps or a.psos or a.rhi!='d3d11':
+            cli.error('Use --eco with --rhi d3d11 without an FPS override or --psos')
+        a.fps=60
     if a.ticks and not a.read:
         cli.error('Use --ticks with --read on the corresponding probe folder')
     if a.psos and (a.ticks or a.visibility!='default' or a.eviction!=60 or a.periods!=1 or a.fps or a.trace!='frame,bookmark'):
@@ -214,7 +230,12 @@ if __name__=='__main__':
         (folder/'counts.json').write_text(json.dumps(counts,indent=2)+'\n',encoding='utf-8')
         print(counts)
         raise SystemExit(0)
-    results=report(log,a.fps,a.periods,a.eviction,a.visibility)
+    results=report(log,a.fps,a.periods,a.eviction,a.visibility,a.eco)
+    if a.adapter is not None:
+        from verify_gpu import selected
+        results['adapter']=selected(log,'11',a.adapter)
+    if a.eco:
+        results['preset']='SafeVideo 1280x720 at 70%'
     results['rhi']=backend(log,a.rhi)
     if a.ticks:
         results['insights_window_max_ms']=trace_times(a.ticks,log,results['periods'])
