@@ -123,6 +123,28 @@ bool FPlayerPrefs::Save() const
     IFileManager::Get().Delete(*Tmp);
     return false;
 }
+// A preset only edits scene quality and frame pacing. Window, sync,
+// accessibility and all input preferences remain independent.
+void FPlayerPrefs::SetQuality(int Id)
+{
+    static constexpr int Limits[]={0,2,5};
+    Id=FMath::Clamp(Id,0,2);
+    Limit=Limits[Id]; Render=70+15*Id; Shadows=Id; AA=Id==2?2:1;
+}
+int FPlayerPrefs::Quality() const
+{
+    FPlayerPrefs Trial;
+    for(int I=0;I<3;++I)
+    {
+        Trial.SetQuality(I);
+        if(Trial.Limit==Limit && Trial.Render==Render && Trial.Shadows==Shadows && Trial.AA==AA)return I;
+    }
+    return -1;
+}
+const TCHAR* FPlayerPrefs::QualityLabel(int Id)
+{
+    return Id==0?TEXT("Úsporný"):Id==1?TEXT("Vyvážený"):Id==2?TEXT("Plný"):TEXT("Vlastní");
+}
 void FPlayerPrefs::ApplyGraphics() const
 {
     auto Set=[](const TCHAR* Id,int N)

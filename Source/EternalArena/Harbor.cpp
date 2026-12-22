@@ -26,6 +26,8 @@ FHarbor::FHarbor(ARunner& In) : R(In)
         if(FParse::Param(Args,TEXT("PresentationTrial")) && FParse::Param(Args,TEXT("NoSound")) &&
            FParse::Param(Args,TEXT("RenderOffscreen")) && FParse::Value(Args,TEXT("UserDir="),Root))
             Test=200;
+        if(Test==50 && FParse::Param(Args,TEXT("CompatTrial")) && FParse::Param(Args,TEXT("NoSound")) &&
+           FParse::Param(Args,TEXT("RenderOffscreen"))) Test=240;
         FParse::Value(Args,TEXT("DuelShots="),Shots);
         FParse::Value(Args,TEXT("DuelPort="),Port);
         Due=.7;
@@ -109,6 +111,7 @@ TArray<int> FHarbor::Rows() const
     {
         TArray<int> Fields{Section};
         for(int I=0;I<Length();++I)Fields.Add(Setting+First()+I);
+        if(!Category)Fields.Add(PicturePreset);
         Fields.Append({Apply,Default,Discard});
         return Fields;
     }
@@ -310,6 +313,11 @@ void FHarbor::Handle(FKey Key)
     int Dir=Key==EKeys::Left?-1:1;
     if (!Select && Key!=EKeys::Right && Key!=EKeys::Left) return;
     if(Focus==Section)Choose(Section,(Category+4+Dir)%4);
+    else if(Focus==PicturePreset)
+    {
+        const int I=Draft.Quality();
+        Choose(PicturePreset,I<0?1:(I+3+Dir)%3);
+    }
     else if(Focus>=Setting){if(Select || Category!=3)Choose(Focus,Dir);}
     else if (Focus==Route) Choose(Route,(Tab+3+Dir)%3);
     else if (Focus==Mode) Choose(Mode,Tab==2?!LocalJoin:Teams);

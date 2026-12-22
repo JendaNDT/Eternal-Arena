@@ -184,6 +184,50 @@ void FHarbor::Trial()
     double DelaySeconds=.26;
     switch (Test)
     {
+        case 240:
+            Expect(R.Prefs.Angle==95 && R.Prefs.Mouse==15 && R.Steady && R.WarningLevel==4);
+            Shot(TEXT("Home.png"));break;
+        case 241: Mouse(260,590);break;
+        case 242:
+        {
+            Expect(Page==EPage::Options && Category==0);
+            if(R.TemporaryVideo)
+            {
+                Expect(R.Prefs.Quality()==0 && !R.Prefs.Sync && R.Prefs.Window==1 && R.Prefs.Size==2);
+                R.SaveOptions();
+                Shot(TEXT("Recovery.png"));
+            }
+            else
+            {
+                Expect(Draft.Quality()==2 && Draft.Sync==1);
+                Shot(TEXT("Original.png"));
+            }
+            break;
+        }
+        case 243:
+            if(R.TemporaryVideo){ UE_LOG(LogTemp,Display,TEXT("COMPAT safe passed")); FPlatformMisc::RequestExit(false); }
+            else Mouse(768,588);
+            break;
+        case 244: Expect(Draft.Quality()==0 && Focus==PicturePreset);Key(EKeys::Right);break;
+        case 245: Expect(Draft.Quality()==1);Key(EKeys::Left);break;
+        case 246: Expect(Draft.Quality()==0);Mouse(1135,710);break;
+        case 247: Expect(R.Prefs.Quality()==0 && R.Prefs.Sync==1);Shot(TEXT("Low.png"));break;
+        case 248: Mouse(1210,590);break;
+        case 249: Expect(Draft.Quality()==2); Mouse(1135,710);break;
+        case 250: Expect(R.Prefs.Quality()==2); Mouse(1102,429);break;
+        case 251: Expect(Draft.Quality()==-1); Mouse(962,588);break;
+        case 252: Expect(Draft.Quality()==1); Mouse(1140,710);break;
+        case 253:
+            Expect(R.Prefs.Quality()==1 && R.Prefs.Sync==1 && R.Prefs.Mouse==15 && R.Steady && R.WarningLevel==4);
+            Shot(TEXT("Balanced.png"));break;
+        case 254:
+        {
+            auto Actual=[](const TCHAR* Name){return IConsoleManager::Get().FindConsoleVariable(Name)->GetInt();};
+            Expect(Actual(TEXT("t.MaxFPS"))==120 && Actual(TEXT("r.AntiAliasingMethod"))==1 &&
+                Actual(TEXT("r.ScreenPercentage"))==85 && Actual(TEXT("r.ShadowQuality"))==3);
+            UE_LOG(LogTemp,Display,TEXT("COMPAT profile passed"));
+            FPlatformMisc::RequestExit(false);break;
+        }
         case 200:
             Expect(Page==EPage::Home && Focus==Quick);
             Shot(TEXT("Demo.png"));break;

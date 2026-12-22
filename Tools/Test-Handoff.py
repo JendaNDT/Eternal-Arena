@@ -31,6 +31,7 @@ def main():
     parser.add_argument('out', type=Path)
     parser.add_argument('--revision', default='HEAD', help='Source of the executable')
     parser.add_argument('--source', type=Path, default=ROOT, help='Exact build checkout, including Git line endings')
+    parser.add_argument('--make-index', action='store_true', help='Add portable checksums after UAT verification')
     args = parser.parse_args()
     ROOT = args.source.resolve(strict=True)
     version = git('rev-parse','--verify',args.revision+'^{commit}')
@@ -76,6 +77,8 @@ def main():
         check(not set(f.parts).intersection({'Saved','Intermediate','DerivedDataCache','.git'})
               and f.suffix.lower() not in ('.pdb','.log','.dmp','.utrace')
               and not name.startswith('Manifest_'),name)
+        if name == 'Soubory.json':
+            continue  # verified below against every other byte in the delivery
         portable[name] = record(f)
         check(portable[name] == record(args.archive/name),name+' differs from UAT archive')
         with f.open('rb') as stream:
@@ -102,6 +105,14 @@ def main():
           and 'NOTICES.txt' in portable and 'Tise.cmd' in portable, 'Windows package')
     for ext in ('.utoc','.ucas','.pak'):
         check('EternalArena/Content/Paks/EternalArena-Windows'+ext in portable,ext)
+    if 'Overit-soubory.cmd' in portable:
+        index = args.windows / 'Soubory.json'
+        encoded = (json.dumps({n: p['sha256'] for n, p in portable.items()}, indent=2, sort_keys=True)+'\n').encode()
+        if args.make_index:
+            with index.open('xb') as f:
+                f.write(encoded)
+        check(index.read_bytes() == encoded, 'Wrong verification index')
+        portable[index.name] = record(index)
     report = dict(revision=version, engine=project['EngineAssociation'], ufs=cooked,
                   source=tracked, windows=portable, total=sum(p['bytes'] for p in portable.values()))
     args.out.parent.mkdir(parents=True,exist_ok=True)

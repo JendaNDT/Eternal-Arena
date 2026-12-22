@@ -21,6 +21,9 @@ struct FPlayerPrefs
     FString Value(int Index) const;
     void Decode(const FString& Text);
     FString Encode() const;
+    void SetQuality(int Id);
+    int Quality() const;
+    static const TCHAR* QualityLabel(int Id);
     void ApplyGraphics() const;
     static void Resize(FIntPoint Size,int Mode);
     static bool DisplayOverride();

@@ -73,6 +73,7 @@ void ARunner::BeginPlay()
     Checking=FParse::Param(FCommandLine::Get(),TEXT("ArenaTest"));
     FParse::Value(FCommandLine::Get(),TEXT("ArenaPhoto="),ViewShot);
     FParse::Value(FCommandLine::Get(),TEXT("ArenaBench="),Bench);
+    ProbePC.Active=ViewShot==8 && FApp::CanEverRender() && FParse::Param(FCommandLine::Get(),TEXT("PrilivCheck"));
     LoadOptions();
     Select(0);
     if (GetWorld()->WorldType==EWorldType::Game && (Listen || FParse::Param(FCommandLine::Get(),TEXT("DuelHost"))

@@ -75,6 +75,22 @@ for(int J=0;J<Length();++J)
     bool Waiting=IsKey && Capture==Id-19;
     Text(Waiting?TEXT("Stiskni klávesu"):Draft.Value(Id),1202,Y+12,21,Waiting?Gold:Sea,.5);
 }
+if(Category==0)
+{
+    const int ActivePreset=Draft.Quality();
+    Box(456,567,872,49,Deep);
+    Text(ActivePreset<0?TEXT("Vlastní profil"):TEXT("Profil obrazu"),480,579,22,Ice);
+    for(int I=0;I<3;++I)
+    {
+        const float X=700+I*210;
+        bool Active=ActivePreset==I;
+        bool Lit=Zone(PicturePreset,I,X,567,207,49) && (UsingMouse || Active || (ActivePreset<0 && I==1));
+        Box(X,567,207,49,Active?Sea:Lit?Hot:Tile);
+        if(Lit)Box(X,613,207,3,Gold);
+        Text(FPlayerPrefs::QualityLabel(I),X+104,579,22,Active?Deep:Lit?Gold:Ice,.5);
+    }
+    if(R.TemporaryVideo)Text(TEXT("Nouzový obraz"),110,581,21,Gold);
+}
 if(Category==1)
 {
     if(FParse::Param(FCommandLine::Get(),TEXT("NoSound")))

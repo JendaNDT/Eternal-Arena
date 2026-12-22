@@ -25,7 +25,7 @@ void FHarbor::SaveDraft()
 {
     const auto Old=R.Prefs;
     R.AdoptPrefs(Draft,true);
-    if(!R.SaveOptions())
+    if(!R.SaveOptions(true))
     {
         R.AdoptPrefs(Old,true);
         if(Page==EPage::Video)RevertVideo();
@@ -50,6 +50,11 @@ void FHarbor::Edit(int Row,int Value)
     if(Row==Section)
     {
         Category=Value; Focus=Section;
+    }
+    else if(Row==PicturePreset && !Category)
+    {
+        Draft.SetQuality(Value);
+        Note=TEXT("Profil mění limit FPS, rozlišení scény, vyhlazování a stíny. Potvrď tlačítkem Použít.");
     }
     else if(Row==Default)
     {

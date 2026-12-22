@@ -37,6 +37,15 @@ void ARunner::LoadOptions()
         AdoptPrefs(ProfileData,Display);
         if(Display && ProfileData.Window)FPlayerPrefs::Resize(FPlayerPrefs::Resolution(ProfileData.Size),ProfileData.Window);
     }
+    // Never reapply a bad saved screen mode while recovering a profile.
+    TemporaryVideo=FParse::Param(Args,TEXT("SafeVideo"));
+    if(TemporaryVideo || ProbePC.Active)
+    {
+        FPlayerPrefs Local=Prefs;
+        Local.SetQuality(ProbePC.Active?2:0);
+        Local.Window=1; Local.Size=2; Local.Sync=0;
+        AdoptPrefs(Local,true);
+    }
 #if !UE_BUILD_SHIPPING
     if(FParse::Param(Args,TEXT("unattended")))
     {
@@ -49,11 +58,13 @@ void ARunner::LoadOptions()
 #endif
     UE_LOG(LogTemp,Display,TEXT("SOUND options warning=%d steady=%d walk=%d"),WarningLevel,Steady,Listen);
 }
-bool ARunner::SaveOptions()
+bool ARunner::SaveOptions(bool Explicit)
 {
     Prefs.Mouse=FMath::Clamp(FMath::RoundToInt(Sensitivity/.004),2,40);
     Prefs.Warnings=WarningLevel; Prefs.QuietView=Steady;
+    if(ProbePC.Active || (TemporaryVideo && !Explicit))return true;
     if(!Prefs.Save()){UE_LOG(LogTemp,Warning,TEXT("SOUND settings unavailable"));return false;}
+    TemporaryVideo=false;
     UE_LOG(LogTemp,Display,TEXT("SOUND saved warning=%d steady=%d"),WarningLevel,Steady);
     return true;
 }

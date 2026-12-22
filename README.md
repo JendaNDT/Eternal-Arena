@@ -1,4 +1,8 @@
-# Eternal Arena • Příliv 0.7 L
+# Eternal Arena • Příliv 0.7 M
+
+**Kompatibilita Windows** · [Profily, měření a ověření 0.7 M](Docs/Priliv-kompatibilita.md)
+
+Otevři `Windows/EternalArena.exe` nebo použij `Tise.cmd`. Při potížích s obrazem pomůže `Bezpecny-obraz.cmd`. Pro porovnání DirectX 11 a 12 spusť jednotlivě `Kontrola-PC.cmd` a `Kontrola-DX12.cmd`. Obě kontroly běží bez zvuku. Po prohlídce zavři výsledek klávesou Esc. V nabídce **Nastavení → Obraz** vyber **Úsporný**, **Vyvážený** nebo **Plný** a klikni na **Použít**.
 
 **Orientace, průběh zápasu a zvuk** · [Novinky a protokol 0.7 L](Docs/Priliv-signaly.md)
 

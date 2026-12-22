@@ -88,7 +88,7 @@ void FHarbor::Paint(AFlowHUD& H,UCanvas& Canvas)
         Box(-ExtraX,-ExtraY,615+ExtraX,810+ExtraY*2,Deep);
         for (int I=0;I<36;++I) Box(615+I*4,-ExtraY,4.2f,810+ExtraY*2,C(.003f,.012f,.024f,.94f*(36-I)/36));
         Logo(60,58);
-        Text(TEXT("0.7 L"),552,55,18,Muted,1);
+        Text(TEXT("0.7 M"),552,55,18,Muted,1);
         if(FParse::Param(FCommandLine::Get(),TEXT("NoSound")))
             Text(TEXT("BEZ ZVUKU"),552,86,16,Gold,1);
         Box(58,121,496,1,Rule);

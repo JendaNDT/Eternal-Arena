@@ -4,6 +4,7 @@
 #include "Camera/CameraComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
 #include "UnrealClient.h"
 #include "ProceduralMeshComponent.h"
 #include "Materials/MaterialInterface.h"
@@ -99,8 +100,15 @@ void ARunner::CurrentStudy(double Now)
             return;
         }
     }
-    const double Age=Now-StartTime;
     constexpr int Cuts[]={0,1,2,3,47,4,5,48,49,50,51,6,8,27,28,30,32,34,35,38,36};
+    const double Age=(Now-StartTime)*(ProbePC.Active?2.:1.);
+    if(ProbePC.Active)
+    {
+        auto* Client=GetWorld()->GetGameViewport();
+        const FIntPoint Res=Client && Client->Viewport?Client->Viewport->GetSizeXY():FIntPoint::ZeroValue;
+        ProbePC.Sample(Now,Now-StartTime,1.5*UE_ARRAY_COUNT(Cuts),Res);
+        if(ProbePC.Done)return;
+    }
     const int32 Cut=Tour?int32(Age/3.):FMath::Max(0,Frames-440)/64;
     if(Cut>=(Tour?int(UE_ARRAY_COUNT(Cuts)):int(UE_ARRAY_COUNT(Views))))
     {

@@ -5,6 +5,7 @@
 #include "GameFramework/Pawn.h"
 #include "TideCycle.h"
 #include "PlayerPrefs.h"
+#include "PCProbe.h"
 #include "Practice.generated.h"
 
 UCLASS()
@@ -53,10 +54,12 @@ public:
     void WorldTone(int Type,FVector Point,float Gain=1.f);
     void AudioEnd();
     void LoadOptions();
+    FPrilivProbe ProbePC;
     FPlayerPrefs Prefs;
     float SmoothFrame=0;
     void AdoptPrefs(const FPlayerPrefs& Value,bool Graphics);
-    bool SaveOptions();
+    bool TemporaryVideo=false;
+    bool SaveOptions(bool Explicit=false);
     void AudioCheck();
     TSharedPtr<class FPlantAudio> SoundStage;
     int WarningLevel=8;

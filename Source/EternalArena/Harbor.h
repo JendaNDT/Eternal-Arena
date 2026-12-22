@@ -19,7 +19,7 @@ public:
     void GuideKey();
 private:
     enum class EPage { Home, Game, Leave, Setup, Options, Confirm, Video, HelpPage };
-    enum EChoice { Route, Mode, Count, Level, WaterMode, LocalIp, Address, Pass, Start, Training, Exit, Map, Back, Home, Quick, Custom, Connect, OptionsRow, Return, Approve, Discard, Default, Apply, Guide, Section, Setting=50 };
+    enum EChoice { Route, Mode, Count, Level, WaterMode, LocalIp, Address, Pass, Start, Training, Exit, Map, Back, Home, Quick, Custom, Connect, OptionsRow, Return, Approve, Discard, Default, Apply, Guide, Section, PicturePreset, Setting=50 };
     struct FTarget { int Row, Value; float X,Y,W,H; };
     ARunner& R;
     Tide::FRules Settings;

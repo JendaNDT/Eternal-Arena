@@ -17,7 +17,7 @@ void AFlowHUD::DrawHUD()
     if (!R || !R->Plant || !Canvas) return;
 #if !UE_BUILD_SHIPPING
     if (R->Duel && R->Duel->Survey) return;
-    if (!R->Duel && (R->ViewShot==7 || R->ViewShot==8)) return;
+    if (!R->Duel && !R->ProbePC.Active && (R->ViewShot==7 || R->ViewShot==8)) return;
 #endif
     if (R->InMenu()) { R->Menu->Paint(*this,*Canvas); return; }
     const float K=FMath::Min(Canvas->SizeX/1440.f,Canvas->SizeY/810.f);
@@ -54,6 +54,41 @@ void AFlowHUD::DrawHUD()
         Canvas->DrawItem(Stroke);
     };
 
+    if(R->ProbePC.Active)
+    {
+        const auto& Test=R->ProbePC;
+        if(!Test.Done)
+        {
+            Box(CX-390,H-113,780,76,Panel);
+            Box(CX-390,H-41,780*Test.Progress,4,Aqua);
+            Text(TEXT("PŘÍLIV    /    KONTROLA PC"),CX-365,H-90,23,Aqua);
+            Text(FString::Printf(TEXT("%.0f %%     •     Esc   Ukončit"),Test.Progress*100),CX+365,H-90,23,White,1);
+            return;
+        }
+        const float X=CX-440,Y=CY-260;
+        Box(X-40,Y-30,960,582,Color(.003f,.014f,.028f,.96f));
+        Box(X-40,Y-30,960,5,Aqua);
+        Text(TEXT("P Ř Í L I V     /     KONTROLA PC"),X,Y+8,23,Aqua);
+        Text(FString::Printf(TEXT("%s    /    %d × %d"),*Test.RHI,Test.Size.X,Test.Size.Y),X+880,Y+8,23,Muted,1);
+        Text(TEXT("Prohlídka bez boje"),X,Y+56,47,White);
+        Text(TEXT("Profil Plný    •    scéna 100 %    •    limit 240 FPS    •    bez zvuku"),X,Y+121,23,Muted);
+        Box(X,Y+175,880,1,Muted);
+        const TCHAR* Captions[]={TEXT("PRŮMĚR"),TEXT("95 % SNÍMKŮ DO"),TEXT("NAD 25 ms")};
+        const FString Metrics[]={FString::Printf(TEXT("%.1f FPS"),Test.FPS),FString::Printf(TEXT("%.2f ms"),Test.P95),
+            FString::Printf(TEXT("%d snímků"),Test.Spikes)};
+        for(int I=0;I<3;++I)
+        {
+            Text(Captions[I],X+I*310,Y+201,20,Muted);
+            Text(Metrics[I],X+I*310,Y+235,39,White);
+        }
+        Box(X,Y+312,880,94,Color(.018f,.082f,.102f,1));
+        Text(Test.Valid()?TEXT("Pro první zápas zkus profil"):TEXT("Měření se nezdařilo"),X+24,Y+337,28,White);
+        Text(Test.Valid()?FPlayerPrefs::QualityLabel(Test.Preset):TEXT("Opakuj bez změny okna"),X+855,Y+337,29,Test.Valid()?Aqua:Orange,1);
+        Text(TEXT("Nastavení   /   Obraz   /   Profil obrazu      •      Žádné volby jsme nezměnili."),X,Y+431,22,Muted);
+        Text(Test.Saved?TEXT("Výsledek v souboru Saved / Kontrola-PC.txt"):TEXT("Soubor s výsledkem nelze uložit."),X,Y+492,20,Muted);
+        Text(TEXT("Esc    Ukončit"),X+880,Y+489,23,White,1);
+        return;
+    }
     const auto& PKeys=R->Prefs;
     auto NameOf=[&](int Id){return FPlayerPrefs::KeyName(PKeys.Keys[Id]);};
     if(PKeys.Frames && R->SmoothFrame>0)
