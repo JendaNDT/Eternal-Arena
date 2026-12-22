@@ -66,7 +66,12 @@ void ARunner::CurrentStudy(double Now)
         {TEXT("44-Vjezd"),P(60.,37.,3.63),P(69.,37.,5.68),3940,90},
         {TEXT("45-Velin-noc"),P(16.2,41.5,5.63),P(10.,42.,7.85),3440,79},
         {TEXT("46-Podlaha"),P(6.,46.5,5.63),P(7.,43.9,4.2),0,88},
-        {TEXT("47-Velin-R1"),P(16.9,15.2,5.63),P(11.9,22.64,8.3),0,89}
+        {TEXT("47-Velin-R1"),P(16.9,15.2,5.63),P(11.9,22.64,8.3),0,89},
+        {TEXT("48-R1"),P(23,19,1.63),P(18,19,2.1),3420,100},
+        {TEXT("49-R2"),P(49,37,1.63),P(54,37,2.1),3420,100},
+        {TEXT("50-R2-voda"),P(49,37,4.7),P(54,37,3.8),4600,100},
+        {TEXT("51-R3"),P(46,8,5.63),P(46,15,6.45),0,98},
+        {TEXT("52-R4"),P(46,48,5.63),P(46,41,6.45),0,98}
     };
     if(Frames==1)
     {
@@ -95,7 +100,7 @@ void ARunner::CurrentStudy(double Now)
         }
     }
     const double Age=Now-StartTime;
-    constexpr int Cuts[]={0,1,2,3,4,5,6,8,27,28,30,32,34,35,38,36};
+    constexpr int Cuts[]={0,1,2,3,47,4,5,48,49,50,51,6,8,27,28,30,32,34,35,38,36};
     const int32 Cut=Tour?int32(Age/3.):FMath::Max(0,Frames-440)/64;
     if(Cut>=(Tour?int(UE_ARRAY_COUNT(Cuts)):int(UE_ARRAY_COUNT(Views))))
     {

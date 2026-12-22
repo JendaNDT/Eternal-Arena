@@ -2,6 +2,8 @@
 // thread only supplies visibility probes, listener axes and accepted events.
 #include "Practice.h"
 #include "Duel.h"
+#include "MatchSignals.h"
+#include "Misc/Crc.h"
 #include "AudioDevice.h"
 #include "ISubmixBufferListener.h"
 #include "Components/AudioComponent.h"
@@ -15,7 +17,7 @@
 
 namespace Inlet
 {
-constexpr int Rate=48000, Beds=6, Channels=26, Kinds=44;
+constexpr int Rate=48000, Beds=6, Channels=26, Kinds=PrilivSignal::Count;
 enum { Steel=29, DeckLand, Splash, Wade, Dive, Breathe, Late, Spare, HighStep, HighLand, Swell };
 bool Alert(int N){return N==25 || N==26 || N==27 || N==Late || N==Spare;}
 bool Impact(int N){return N==11 || N==12 || N==15;}
@@ -24,6 +26,7 @@ int Rank(int N,bool World)
 {
     if(Impact(N)) return 6;
     if(Alert(N)) return 5;
+    if(N>=PrilivSignal::Select && N<PrilivSignal::Pulse)return 2;
     if(!World && !Foot(N)) return 4;
     if(N==23 && World) return 1;
     return Foot(N)?2:3;
@@ -36,8 +39,47 @@ float GainFor(int N)
     if(N==13 || N==2) return .52f;
     return .57f;
 }
+// Short struck resonators share a D/A tuning. UI detents, race lights and
+// results have different envelopes, registers and note order. No file I/O.
+void MakeSignal(TArray<float>& Out,int Id)
+{
+    using namespace PrilivSignal;
+    struct FNotes { double Length,Spacing,Gain,Tail,Hz[4]; };
+    static constexpr FNotes Pattern[]={
+        {.14,.033,.24,.029,{587,880}},         // confirm
+        {.06,0,.17,.011,{740}},                // slider
+        {.16,.044,.23,.034,{554,370}},         // return
+        {.18,0,.36,.065,{440,880}},            // countdown
+        {.53,.052,.34,.147,{294,440,587}},    // begin
+        {.40,.070,.29,.098,{440,587}},         // resume
+        {.68,.12,.32,.151,{294,311,466}},      // overtime
+        {1.19,.139,.31,.248,{294,440,554,880}},
+        {1.02,.16,.29,.210,{440,392,440}},
+        {1.10,.17,.29,.225,{440,349,294}},
+        {.47,.09,.28,.122,{330,247}}
+    };
+    static_assert(UE_ARRAY_COUNT(Pattern)==PrilivSignal::Count-PrilivSignal::Select);
+    const auto& Tune=Pattern[Id-PrilivSignal::Select];
+    Out.SetNumZeroed(int(Tune.Length*Rate));
+    for(int I=0;I<Out.Num();++I)
+    {
+        const double T=double(I)/Rate;
+        double V=0;
+        for(int J=0;J<4;++J)
+        {
+            const double U=T-J*Tune.Spacing;
+            if(U<0 || !Tune.Hz[J])break;
+            const double A=2*UE_PI*U*Tune.Hz[J];
+            const double Ring=exp(-U/Tune.Tail);
+            V+=Ring*(1.-exp(-U*750.))*(sin(A)+.21*Ring*sin(A*2.008)+.114*Ring*Ring*sin(A*3.13));
+        }
+        Out[I]=float(Tune.Gain*V*FMath::Min(1.,(Tune.Length-T)*38.));
+    }
+}
+
 void MakeVoice(TArray<float>& Out,int Kind)
 {
+    if(Kind>=PrilivSignal::Select){MakeSignal(Out,Kind);return;}
     const double Duration=Kind==25?.72:Kind==2?.59:Kind==0?.21:
         (Kind==Dive || Kind==Breathe || Kind==Splash)?.65:Foot(Kind)?.43:.32;
     FRandomStream Noise(158+Kind);
@@ -197,7 +239,7 @@ struct FEngineSound
     uint32 Seed=94637, Gen=0, PitchSerial=0;
     int Delay=0, Duck=0;
     double Clock=0;
-    float Drown=0, Cover=0, Stress=0, AlertGain=0;
+    float FocusGain=1, Drown=0, Cover=0, Stress=0, AlertGain=0;
     TArray<int16> Block;
     static float Smooth(float& x,float y,float a){return x+=a*(y-x);}
     float Wave(double Time,double Hz){return Sin[int64(Time*Hz*4096.)&4095];}
@@ -213,7 +255,7 @@ struct FEngineSound
     }
     void Start(const FEvent& E,const FListener& Mix)
     {
-        if(Alert(E.Type) && Mix.Level<=0) return;
+        if(Alert(E.Type)? Mix.Level<=0 : Mix.Effects<=0) return;
         int P=Rank(E.Type,E.World),Choice=-1;
         // Last four seats are reserved for damage, confirmation and danger.
         const int Limit=P>=5?Channels:Channels-4;
@@ -245,7 +287,7 @@ struct FEngineSound
         }
         if(Gen!=Mix.Generation)
         {
-            Gen=Mix.Generation; Duck=0;Stress=0;
+            Gen=Mix.Generation; Duck=0;Stress=0; FocusGain=1;
             for(auto& V:Pool) V.Priority=0;
             FMemory::Memzero(EchoL);FMemory::Memzero(EchoR);
         }
@@ -293,6 +335,8 @@ struct FEngineSound
             Smooth(AlertGain,Mix.Level,.006f);
             float Pump=Duck>0?.501187f:1.f;
             if(Duck>0)--Duck;
+            // Leave room for the siren, then recover without a gain step.
+            const float Focus=Smooth(FocusGain,Duck>0?.68f:1.f,Duck>0?.0023f:.00017f);
             Stress*=.99978f;
             for(int J=0;J<Beds;J++)
             {
@@ -339,7 +383,12 @@ struct FEngineSound
                 if(At+1>=A.Num()){V.Priority=0;continue;}
                 float Sample=Smooth(V.Low,FMath::Lerp(A[At],A[At+1],V.Cursor-At),Coeff[Index]);
                 V.Cursor+=V.Pitch;
-                if(Alert(N)) Sample*=AlertGain*(1.f-.43f*Stress);
+                if(Alert(N)) Sample*=AlertGain*(1.f-.24f*Stress);
+                else if(!Impact(N))
+                {
+                    if(N>=PrilivSignal::Select || N==23 || N==20) Sample*=Focus*(1.f-.50f*Stress);
+                    else if(V.Data.World && !Foot(N)) Sample*=(.55f+.45f*Focus)*(1.f-.18f*Stress);
+                }
                 float SL=Sample*Smooth(V.L,ToL[Index],.038f),SR=Sample*Smooth(V.R,ToR[Index],.038f);
                 L+=SL;R+=SR;
                 if(V.Data.World || Foot(N) || N==2 || (N>=7 && N<=10))
@@ -359,7 +408,7 @@ struct FEngineSound
             Clock+=1./Rate;
         }
         if(Samples&1) Block.Last()=0;
-        Output->QueueAudio(reinterpret_cast<const uint8*>(Block.GetData()),Samples*sizeof(int16));
+        if(Output)Output->QueueAudio(reinterpret_cast<const uint8*>(Block.GetData()),Samples*sizeof(int16));
         ++Buffers;
     }
 };
@@ -629,4 +678,98 @@ void ARunner::AudioCheck()
         Mixer->Pool[24].Data.Type==12 && Mixer->Pool[25].Data.Type==27,TEXT("priorities"));
     Test(Mixer->Rejected.Load()==60 && Mixer->Stolen.Load()==48,TEXT("bounded pool"));
     UE_LOG(LogTemp,Display,TEXT("SOUND checks=%d errors=%d"),Pass,Errors);
+#if !UE_BUILD_SHIPPING
+    if(!FParse::Param(FCommandLine::Get(),TEXT("NoSound")))return;
+    Pass=Errors=0;
+    namespace Sig=PrilivSignal;
+    Tide::FState Prev,Now;
+    Prev.Session=Now.Session=4;Prev.Tick=155;Now.Tick=156;
+    Prev.Phase=Tide::Countdown;Now.Phase=Tide::Locked;Now.Remaining=180;
+    auto Changed=[&](){return Sig::Change(Prev,Now,true);};
+    Test(Changed()==Sig::Pulse && Sig::Change(Prev,Now,false)==Sig::None,TEXT("arm versus join"));
+    Prev=Now;++Now.Tick;--Now.Remaining;
+    Test(Changed()==Sig::None,TEXT("one pulse"));
+    Now.Remaining=120;
+    Test(Changed()==Sig::Pulse,TEXT("second"));
+    Prev=Now;Now.Remaining=60;
+    Test(Changed()==Sig::None,TEXT("old tick"));
+    ++Now.Tick;
+    Test(Changed()==Sig::Pulse,TEXT("final"));
+    Now.Phase=Tide::Play;
+    Test(Changed()==Sig::Gate,TEXT("play"));
+    Prev.Phase=Tide::Resuming;
+    Test(Changed()==Sig::Continue,TEXT("resume"));
+    Prev.Phase=Tide::Play; Now.Phase=Tide::Extra;
+    Test(Changed()==Sig::Overtime,TEXT("extra"));
+    Now.Phase=Tide::Results;Now.Finalists=3;
+    Now.Winners=1; Test(Changed()==Sig::Win,TEXT("first"));
+    Now.Winners=2; Test(Changed()==Sig::Loss,TEXT("second place"));
+    Now.Winners=3; Test(Changed()==Sig::Draw,TEXT("shared"));
+    Now.Teams=true;Now.Points[0]=10;
+    Test(Changed()==Sig::Win,TEXT("two on one side"));
+    Now.Points[1]=10;
+    Test(Changed()==Sig::Draw,TEXT("teams equal"));
+    Now.Cancelled=true;
+    Test(Changed()==Sig::Stop,TEXT("cancelled"));
+    Prev.Phase=Tide::Results;
+    Test(Changed()==Sig::None,TEXT("no repeat"));
+
+    // Exercise the real bus offline. Render never opens an audio device.
+    auto& Bus=*Mixer;
+    auto& M=Bus.Next;
+    auto Clean=[&]()
+    {
+        const uint32 Generation=M.Generation+1;
+        M=Inlet::FListener{}; M.Generation=Generation;
+        Bus.Render(nullptr,128);
+    };
+    struct FLevel { double L=0,R=0,Mono=0; int Max=0; };
+    auto Measure=[&](int Blocks)
+    {
+        FLevel A;
+        for(int I=0;I<Blocks;++I)
+        {
+            Bus.Render(nullptr,1920);
+            for(int J=0;J<Bus.Block.Num();J+=2)
+            {
+                const double L=Bus.Block[J],Rt=Bus.Block[J+1];
+                A.L+=L*L; A.R+=Rt*Rt; A.Mono+=.25*(L+Rt)*(L+Rt);
+                A.Max=FMath::Max(A.Max,int(FMath::Max(fabs(L),fabs(Rt))));
+            }
+        }
+        return A;
+    };
+    TSet<uint32> Variants;
+    for(int N=Sig::Select;N<Sig::Count;++N)
+    {
+        Clean();Bus.Queue({FVector::ZeroVector,N});
+        const auto Sample=Measure(60);
+        Test(Sample.Max>800 && Sample.Max<25000 && Sample.Mono==Sample.L,TEXT("mono cue"));
+        Variants.Add(FCrc::MemCrc32(Bus.Bank[N].GetData(),Bus.Bank[N].Num()*sizeof(float)));
+    }
+    Test(Variants.Num()==Sig::Count-Sig::Select,TEXT("unique"));
+    auto ListenAt=[&](int Side,bool Behind)
+    {
+        Clean();M.Right=FVector(0,Side,0);
+        Bus.Queue({FVector(110,510,0),7,1,true,Behind});
+        return Measure(16);
+    };
+    const auto Right=ListenAt(1,false),Left=ListenAt(-1,false),Behind=ListenAt(1,true);
+    Test(Right.R>Right.L*5 && Right.R==Left.L && Right.L==Left.R,TEXT("rotation"));
+    Test(Behind.Mono>0 && Behind.Mono<.30*Right.Mono,TEXT("occlusion"));
+    Clean();M.Effects=0;Bus.Queue({FVector::ZeroVector,Sig::Gate});
+    Test(!Measure(10).Max,TEXT("effects mute"));
+    Bus.Queue({FVector::ZeroVector,25});
+    Test(Measure(30).Max>1000,TEXT("independent alarm"));
+    Clean();M.Master=0;Bus.Queue({FVector::ZeroVector,Sig::Gate});Bus.Queue({FVector::ZeroVector,25});
+    Test(!Measure(25).Max,TEXT("master mute"));
+    Clean();M.Level=0; Bus.Queue({FVector::ZeroVector,25});
+    Test(!Measure(10).Max,TEXT("alert mute"));
+    Clean();for(int J=0;J<22;++J)Bus.Queue({FVector(100,50,0),7,1,true});
+    for(int N:{25,27,11,12})Bus.Queue({FVector::ZeroVector,N});
+    const auto Stress=Measure(40);
+    Test(Stress.Max>21000 && Stress.Max<29400 && Bus.Peak.Load()==32,TEXT("headroom"));
+    UE_LOG(LogTemp,Display,TEXT("POLISH checks=%d errors=%d cues=%d peak=%d voices=%d ratio=%.3f occluded=%.3f"),
+        Pass,Errors,Variants.Num(),Stress.Max,Bus.Peak.Load(),sqrt(Right.R/Right.L),sqrt(Behind.Mono/Right.Mono));
+#endif
 }

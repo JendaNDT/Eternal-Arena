@@ -1,4 +1,5 @@
 #include "Duel.h"
+#include "MatchSignals.h"
 #include "Bots.h"
 #include "DrySurvey.h"
 #include <limits>
@@ -529,6 +530,14 @@ void FDuel::Read(const FState& S)
     const auto& P=S.P[Me];
     const bool Fresh=Local.Life!=P.Life || State.Round!=S.Round || State.Session!=S.Session;
     if (!Ever && !P.Active) return;
+    const int MatchTone=PrilivSignal::Change(State,S,Ever);
+    if(MatchTone!=PrilivSignal::None)
+    {
+        R.Tone(MatchTone);
+#if !UE_BUILD_SHIPPING
+        if(R.AudioTest) UE_LOG(LogTemp,Display,TEXT("POLISH edge=%d phase=%d left=%d tick=%u"),MatchTone,int(S.Phase),S.Remaining,S.Tick);
+#endif
+    }
     if (!Ever)
     {
         Ever=true;
@@ -537,11 +546,9 @@ void FDuel::Read(const FState& S)
     }
     if (S.Phase!=State.Phase)
     {
-        if (S.Phase==Play || S.Phase==Results || S.Phase==Extra) R.Tone(23);
         if (S.Phase==Results || S.Phase==Locked) { R.Help=false; R.Detail=false; }
         if (S.Frozen() || State.Frozen()) History.Reset();
     }
-    if ((S.Phase==Locked || S.Phase==Resuming) && S.Remaining/60!=State.Remaining/60) R.Tone(20);
     State=S;
     if (!State.Frozen()) History.Add(S);
     if (History.Num()>15) History.RemoveAt(0,1,EAllowShrinking::No);

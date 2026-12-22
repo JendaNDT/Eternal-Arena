@@ -1,4 +1,4 @@
-ETERNAL ARENA   /   PŘÍLIV 0.7 K
+ETERNAL ARENA   /   PŘÍLIV 0.7 L
 
 EternalArena.exe otevře nabídku. Tise.cmd ji otevře bez zvuku.
 Výchozí je Direct3D 11. DX12-Tise.cmd spustí stejnou hru přes Direct3D 12
@@ -9,7 +9,12 @@ zvolit režim, obtížnost, příliv i místní síť. Pro sólo zvol Trénink.
 Kruh označuje Vlnu, trojúhelník Žár. Po 55 sekundách dá výstraha
 5 sekund na únik z jímky. Sleduj šipky R1 a R2. Kliknutím na
 kartu Příliv otevřeš přehled vody. Esc otevře nabídku v zápase.
-Pro LAN použijte shodnou verzi 0.7 K na všech počítačích.
+Značky R1 a R2 vedou z jímky. Nad vodou zůstane číslo i při přílivu.
+R3 a R4 označují nájezdy na most. Čísla 01 a 02 označují strojní věže.
+Pod časem vidíš cíl zápasu. Pruhy pod skóre ukazují postup k cíli.
+Pět dílků u hladiny sleduje cyklus vody. Bílá ryska ukazuje aktuální
+fázi, žlutý úsek předchází vzestupu. Do skóre nahlédneš přes Tab.
+Odpočet a výsledky ztišíš v části Souboj a pohyb, sirénu ve Výstrahách.
 
 Postavy.cmd   •  36 s v enginu bez zvuku. Esc ukončí ukázku.
  0– 9 s   Vlna, Žár, červená výstroj pro hru každý proti každému.
@@ -26,7 +31,7 @@ Zbrane.cmd    •  35 s v enginu, Esc pro předčasné ukončení.
 21–35 s  Stojany, odběr B1, střih na poslední sekundu, obnova a ponor.
 V zápase volí zbraně 1–4, kolečko nebo Q. Levé tlačítko drž, pravé stiskni.
 Začínáš se Sponou. W1 a W2 nesou Píst, W3 na mostě Vřeteno, W4 a W5 Hřeben.
-Pro hru v LAN použij na všech počítačích verzi 0.7 K. Prohlídky běží místně, bez připojení.
+Pro hru v LAN použij na všech počítačích verzi 0.7 L. Prohlídky běží místně, bez připojení.
 Windows  •  Týmový souboj a každý proti všem pro 2–8 hráčů
 
 Poslech.cmd předvede zvuk v aréně během 35 sekund. Nech okno hry
@@ -47,7 +52,8 @@ změny, Zpět zahodí rozepsané volby na všech kartách.
   Pro výměnu dvou kláves nejprve použij třetí volnou. H, L, R a čísla
   zůstávají pevné. Níže jsou uvedeny výchozí klávesy.
 
-Prohlidka.cmd spustí 48 sekund pohledů z enginu bez souboje. Esc ji ukončí.
+Prohlidka.cmd spustí 63 sekund pohledů z enginu bez souboje. Esc ji ukončí.
+Ve 12.–33. sekundě uvidíš R1 a R2 s vodou i bez ní a obě cesty na most.
 Hladina v prohlídce se pro srovnání mění zrychleně.
 
 Ve Vlastním zápase začínáš se třemi boty na úrovni 3. Zvol režim, počet 0–7 a obtížnost 1–5. Bez botů
@@ -151,7 +157,7 @@ Hra po LAN přes volitelný spouštěč
 Na každém PC potřebuješ stejnou celou složku Windows. Spusť LAN.cmd.
 První hráč vybere 1 a zadá místní IPv4. Enter ponechá hru bez botů.
 Může také přidat 1–6 botů a zvolit jejich úroveň. Ostatním sdělí
-adresu a kód. Používejte stejnou verzi 0.7 K, dohromady nejvýš 8 hráčů.
+adresu a kód. Používejte stejnou verzi 0.7 L, dohromady nejvýš 8 hráčů.
 Každý další vybere 2 a zadá vlastní IPv4, IPv4 hostitele a dvanáctimístný kód.
 Používej jen důvěryhodnou privátní síť se shodnými prvními třemi čísly
 adres a už povoleným UDP 28742. Přenos je nešifrovaný. Spouštěče

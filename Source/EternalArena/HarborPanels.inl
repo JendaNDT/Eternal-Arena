@@ -49,7 +49,7 @@ if(Page==EPage::Home)
         }
     };
     Box(73,51,43,3,Sea);
-    Text(TEXT("P Ř Í L I V     /     D E M O     0.7 K"),133,40,18,Sea);
+    Text(TEXT("P Ř Í L I V     /     D E M O     0.7 L"),133,40,18,Sea);
     Word(TEXT("ETERNAL"),70,87,51,64,Ice);
     Word(TEXT("ARENA"),70,166,72.5,83,Sea);
     const int Ids[]={Quick,Custom,Connect,Training,OptionsRow,Exit};

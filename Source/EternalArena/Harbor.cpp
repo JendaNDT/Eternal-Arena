@@ -1,4 +1,5 @@
 #include "Harbor.h"
+#include "MatchSignals.h"
 #include "Practice.h"
 #include "PrilivArena.h"
 #include "GameFramework/PlayerController.h"
@@ -22,6 +23,9 @@ FHarbor::FHarbor(ARunner& In) : R(In)
         FString Root;
         if(FParse::Param(Args,TEXT("OptionTrial")) && FParse::Value(Args,TEXT("UserDir="),Root))
             Test=FParse::Param(Args,TEXT("ReadOptions"))?70:50;
+        if(FParse::Param(Args,TEXT("PresentationTrial")) && FParse::Param(Args,TEXT("NoSound")) &&
+           FParse::Param(Args,TEXT("RenderOffscreen")) && FParse::Value(Args,TEXT("UserDir="),Root))
+            Test=200;
         FParse::Value(Args,TEXT("DuelShots="),Shots);
         FParse::Value(Args,TEXT("DuelPort="),Port);
         Due=.7;
@@ -196,7 +200,13 @@ void FHarbor::Choose(int Row,int Value)
     Focus=Row;
     Note.Reset();
     Replace=true;
-    R.Tone(20);
+    const bool Adjusting=Value!=0 || (Page==EPage::Options && Row>=Setting);
+    if(!Adjusting || Time-LastDetent>=.078)
+    {
+        R.Tone(Row==Back || Row==Discard || Row==Return?PrilivSignal::Back:
+            Adjusting?PrilivSignal::Adjust:PrilivSignal::Select);
+        if(Adjusting)LastDetent=Time;
+    }
     if(Page==EPage::Options){ Edit(Row,Value);return; }
     if(Page==EPage::Video){ if(Row==Approve)SaveDraft();else RevertVideo();return; }
     if(Page==EPage::Confirm)

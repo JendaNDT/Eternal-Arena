@@ -46,7 +46,7 @@ private:
     FVector2D Pointer=FVector2D(-1,-1);
     float Scale=1, OffsetX=0, OffsetY=0;
     int Hover=-1;
-    double Time=0;
+    double Time=0, LastDetent=-1;
     void ChoosePage(EPage To);
     void Handle(FKey K);
     void Click(float X,float Y);

@@ -1,5 +1,6 @@
 #include "PrilivArena.h"
 #include "CurrentPlant.h"
+#include "Pilotage.h"
 #include "FlowData.h"
 #include "TideCycle.h"
 #include "ProceduralMeshComponent.h"
@@ -532,6 +533,7 @@ void APrilivArena::WhiteCurrent()
             if(Index==2 || Index==10 || Index==12)
                 Dispatch(G,L,Windows,Base,Size,Index);
             else Housing(G,L,Base,Size,Index>12?0:Index%2?1:3);
+            if(Index>=13)Relief(G,L,Base,Size,Index);
             Drain(G,Base,Size);
             continue;
         }
@@ -573,6 +575,10 @@ void APrilivArena::WhiteCurrent()
             Bridge(G,L,Mid,Size,Dn,Flat);
         }
     }
+    RampBeacon(G,L,Alarm,P(18,19,0),-AxisY,1);
+    RampBeacon(G,L,Alarm,P(54,37,0),AxisY,2);
+    BridgePaint(G,P(46,12,4),-AxisX);
+    BridgePaint(G,P(46,44,4),AxisX);
     Exit(G,L,Alarm,P(18,19,0),-AxisY);
     Exit(G,L,Alarm,P(54,37,0),AxisY);
     Wall(G,L,Alarm,P(54,12,0),-AxisX,18);

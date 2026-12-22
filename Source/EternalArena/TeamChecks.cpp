@@ -180,9 +180,60 @@ void FHarbor::Trial()
     {
         if (!OK) { UE_LOG(LogTemp,Error,TEXT("MENU test failed at %d"),Test); FPlatformMisc::RequestExit(false); }
     };
+    const bool FullTrial=Test>=200 && FParse::Param(FCommandLine::Get(),TEXT("PresentationFFA"));
     double DelaySeconds=.26;
     switch (Test)
     {
+        case 200:
+            Expect(Page==EPage::Home && Focus==Quick);
+            Shot(TEXT("Demo.png"));break;
+        case 201:
+            if(FullTrial)
+            {
+                Choose(Custom,0);
+                Teams=false; Bots=7; Skill=2; Cycling=true;
+                Choose(Start,0);
+            }
+            else Key(EKeys::Enter);
+            break;
+        case 202:
+            if(!Host || !R.Duel || Tab!=0){Expect(false);return;}
+            // Both fixtures open only loopback. Shorten this test clock
+            // during the countdown. All points, deaths and breaks still come from play.
+            Host->Rules.Time=(FullTrial?18:12)*60;
+            Host->Rules.Overtime=4*60;
+            Expect(R.Duel->Population()==(FullTrial?8:4) && R.Duel->State.Phase==Countdown);
+            Shot(TEXT("Warm.png"));break;
+        case 203:
+            if(R.Duel->State.Phase==Countdown)return;
+            Expect(R.Duel->State.Phase==Locked);
+            Shot(TEXT("Gate.png"));break;
+        case 204:
+            if(R.Duel->State.Phase==Locked)return;
+            Expect(R.Duel->State.Phase==Play);
+            Shot(TEXT("Start.png"));DelaySeconds=1.4;break;
+        case 205: Shot(TEXT("Live.png")); Key(EKeys::W); break;
+        case 206: R.Detail=true; Shot(TEXT("Score.png")); DelaySeconds=.6;break;
+        case 207: R.Detail=false;break;
+        case 208:
+            if(R.Duel->State.Phase==Play)
+            {
+                if(!R.Duel->Local.Alive()){Shot(TEXT("Return.png"));break;}
+                return;
+            }
+            break;
+        case 209:
+            if(R.Duel->State.Phase==Play)return;
+            if(R.Duel->State.Phase==Extra)Shot(TEXT("Extra.png"));
+            break;
+        case 210:
+            if(R.Duel->State.Phase!=Results)return;
+            Expect(!R.Duel->State.Cancelled && R.Duel->State.Winners==Host->State.Winners &&
+                R.Duel->State.Finalists==Host->State.Finalists && R.Duel->State.Finalists);
+            Shot(TEXT("Results.png"));DelaySeconds=.7;break;
+        case 211:
+            UE_LOG(LogTemp,Display,TEXT("POLISH trial passed"));
+            FPlatformMisc::RequestExit(false);break;
         case 80: Expect(Page==EPage::Home && Focus==Quick); Shot(TEXT("Front.png"));break;
         case 81: Mouse(260,414);Test=0;break;
         case 85: Mouse(215,465);Test=39;break;

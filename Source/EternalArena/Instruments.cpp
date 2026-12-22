@@ -1,6 +1,7 @@
 #include "Practice.h"
 #include "Sight.inl"
 #include "Duel.h"
+#include "MatchSignals.h"
 #include "Harbor.h"
 #include "HudStroke.h"
 #include "Engine/Canvas.h"
@@ -166,11 +167,13 @@ void AFlowHUD::DrawHUD()
         }
         else
         {
-        Box(CX-209,24,4,67,Aqua); Box(CX+205,24,4,67,Coral);
-        Text(FString::FromInt(P.Score),CX-145,27,34,Aqua,.5);
-        Text(TEXT("TY"),CX-145,68,15,Muted,.5);
-        Text(Best==MIN_int32?TEXT("–"):FString::FromInt(Best),CX+145,27,34,Coral,.5);
-        Text(TEXT("SOUPEŘ"),CX+145,68,15,Muted,.5);
+            Box(CX-209,24,4,67,Aqua); Box(CX+205,24,4,67,Coral);
+            int Rank=1;
+            for(int I:Rows)if(S.P[I].Active && S.P[I].Score>P.Score)++Rank;
+            Text(FString::FromInt(P.Score),CX-145,27,34,Aqua,.5);
+            Text(FString::Printf(TEXT("TY   •   %d."),Rank),CX-145,68,15,Muted,.5);
+            Text(Best==MIN_int32?TEXT("–"):FString::FromInt(Best),CX+145,27,34,Coral,.5);
+            Text(TEXT("SOUPEŘ"),CX+145,68,15,Muted,.5);
         }
         Text(S.Phase==Tide::Warmup?(S.Teams?TEXT("TDM"):TEXT("FFA")):FString::Printf(TEXT("%02d:%02d"),Time/60,Time%60),CX,26,34,White,.5);
         Text(FString::Printf(TEXT("%d / 8    •    CÍL %d"),D.Population(),S.Goal),CX,68,15,Muted,.5);
@@ -180,6 +183,18 @@ void AFlowHUD::DrawHUD()
         {
             Box(W-444,82,414,48,Panel);
             Text(D.Listening,W-237,93,22,White,.5f);
+        }
+        if(!End && (S.Phase==Tide::Play || S.Phase==Tide::Extra))
+        {
+            // Both bars grow out from the clock. Best is the highest other active score.
+            for(int J=0;J<2;++J)
+            {
+                int Score=S.Teams?S.Points[J]:J?Best:P.Score;
+                float Width=122*FMath::Clamp(float(Score)/FMath::Max(1,S.Goal),0.f,1.f);
+                const Color Tint=S.Teams?(J?FireOrange:TideBlue):(J?Coral:Aqua);
+                Box(CX+(J?84:-206),88,122,4,Color(.06f,.13f,.19f));
+                if(Width>0)Box(CX+(J?84:-84-Width),88,Width,4,Tint);
+            }
         }
         if (End || (R->Detail && !R->Help))
         {
@@ -204,16 +219,18 @@ void AFlowHUD::DrawHUD()
             }
             else Text(TEXT("CLASSIC    /    PŘÍLIV"),X+775,Y+39,19,Muted,1);
             if (S.Teams) Text(TEXT("TÝM"),X+35,Y+103,16,Muted);
+            else Text(TEXT("#"),X+45,Y+103,18,Muted);
             Text(TEXT("HRÁČ"),X+100,Y+103,18,Muted);
             Text(TEXT("BODY"),X+445,Y+103,18,Muted,1);
             Text(TEXT("FRAGY"),X+548,Y+103,18,Muted,1);
             Text(TEXT("SMRTI"),X+647,Y+103,18,Muted,1);
             Text(TEXT("MS"),X+755,Y+103,18,Muted,1);
             float Top=Y+140;
+            int Place=0;
             for (int N=0;N<Rows.Num();++N)
             {
                 const int I=Rows[N]; const auto& Entry=S.P[I];
-                const bool Won=End && (S.Winners&(1<<I));
+                const bool Won=End && !(S.Teams && S.Points[0]==S.Points[1]) && (S.Winners&(1<<I));
                 Color Ink=Won?Orange:I==D.Me?Aqua:Entry.Active?White:Muted;
                 Box(X+24,Top,762,46,I==D.Me?Color(.016f,.14f,.17f,.99f):Color(.026f,.055f,.077f,.92f));
                 if (Won || I==D.Me) Box(X+24,Top,5,46,Ink);
@@ -223,9 +240,14 @@ void AFlowHUD::DrawHUD()
                     Box(X+24,Top,5,46,Side);
                     Text(Entry.Team==1?TEXT("VLNA"):TEXT("ŽÁR"),X+35,Top+12,16,Side);
                 }
-                else Text(FString::Printf(TEXT("%02d"),N+1),X+45,Top+10,20,Muted);
+                else if(End || Entry.Active)
+                {
+                    if(!N || Entry.Score!=S.P[Rows[N-1]].Score)Place=N+1;
+                    Text(FString::Printf(TEXT("%d."),Place),X+45,Top+10,20,Muted);
+                }
                 Text(Label(Entry),X+100,Top+8,23,Ink);
-                Text(Won && (!S.Teams || I!=D.Me)?TEXT("VÍTĚZ"):I==D.Me?TEXT("TY"):!Entry.Active && !End?TEXT("ODEŠEL"):TEXT(""),X+275,Top+12,16,Ink);
+                const TCHAR* Badge=I==D.Me?TEXT("TY"):Won?TEXT("VÍTĚZ"):!Entry.Active && !End?TEXT("ODEŠEL"):TEXT("");
+                Text(Badge,X+282,Top+12,16,Ink);
                 Text(FString::FromInt(Entry.Score),X+445,Top+7,25,Ink,1);
                 Text(FString::FromInt(Entry.Kills),X+548,Top+9,22,White,1);
                 Text(FString::FromInt(Entry.Deaths),X+647,Top+9,22,White,1);
@@ -233,36 +255,79 @@ void AFlowHUD::DrawHUD()
                 Top+=50;
             }
             Text(End?FString::Printf(TEXT("Rozcvičení za %d s"),Time):TEXT("Tab    /    zavřít tabulku"),X+36,Top+31,21,Aqua);
-            Text(FString::Printf(TEXT("60 Hz    /    korekce %.1f cm"),D.Correction),X+775,Top+31,19,Muted,1);
+            if(End && !P.Waiting && (S.Finalists&(1u<<D.Me)))
+            {
+                const int Result=PrilivSignal::Outcome(S);
+                const auto Outcome=Result==PrilivSignal::Stop?TEXT("NEDOHRÁNO"):
+                    Result==PrilivSignal::Win?TEXT("VÝHRA"):Result==PrilivSignal::Loss?TEXT("PROHRA"):
+                    S.Teams?TEXT("REMÍZA"):TEXT("SHODA");
+                const Color Tint=Result==PrilivSignal::Win?Orange:White;
+                Text(FString::Printf(TEXT("%s    /    FRAGY   %d    •    SMRTI   %d"),Outcome,S.P[D.Me].Kills,S.P[D.Me].Deaths),
+                    X+775,Top+31,19,Tint,1);
+            }
+            else if(!End)Text(FString::Printf(TEXT("60 Hz    /    korekce %.1f cm"),D.Correction),X+775,Top+31,19,Muted,1);
             return;
         }
-        if (!D.Status.IsEmpty()) Pill(D.Status,102,Orange,720);
+        const bool StartLight=S.Phase==Tide::Locked || S.Phase==Tide::Resuming;
+        const bool Opening=S.Phase==Tide::Play && S.ActiveSteps<60 && !R->Listen;
+        auto Meter=[&](float MidX,float MidY,float Radius,float Fill,Color Ink)
+        {
+            constexpr int N=36;
+            for(int J=0;J<N;++J)
+            {
+                const float A=(J-9)*2*UE_PI/N,B=A+5.52f/N;
+                Line(MidX+Radius*cos(A),MidY+Radius*sin(A),MidX+Radius*cos(B),MidY+Radius*sin(B),
+                    J%3==0?5:3,J<N*Fill?Ink:Color(.052f,.13f,.16f));
+            }
+        };
+        // Same start gate in both modes. Keep the centre clear for pre-aim.
+        if (StartLight && !P.Waiting && D.Status.IsEmpty())
+        {
+            const bool Return=S.Phase==Tide::Resuming;
+            const Color Signal=S.Teams?Own:Aqua;
+            const float X=CX-218,Y=CY-214;
+            Box(X,Y,436,114,Shade);
+            Box(X,Y,4,114,Signal);
+            const float Fill=R->Steady?float(Time)/3.f:float(S.Remaining)/180.f;
+            Meter(X+62,Y+56,39,Fill,Signal);
+            Text(FString::FromInt(Time),X+62,Y+28,44,White,.5);
+            Text(Return?TEXT("POKRAČUJEME"):S.Teams?(P.Team==1?TEXT("TÝM VLNA"):TEXT("TÝM ŽÁR")):TEXT("SÁM ZA SEBE"),X+126,Y+14,27,Signal);
+            Text(Return?TEXT("Hra se znovu rozběhne"):FString::Printf(TEXT("Cíl zápasu   •   %d bodů"),S.Goal),X+126,Y+50,21,White);
+            for(int J=0;J<3;J++)Box(X+126+J*95,Y+89,87,6,J<4-Time?Signal:Color(.07f,.15f,.18f));
+        }
+        else if (!D.Status.IsEmpty()) Pill(D.Status,102,Orange,720);
         else if (P.Waiting) { Pill(TEXT("Další kolo začne po výsledcích"),102,Orange,520); return; }
         else if (S.Phase==Tide::Warmup) Pill(TEXT("ROZCVIČENÍ    /    čekám na dalšího hráče"),102,Aqua,510);
         else if (S.Phase==Tide::Countdown) Pill(FString::Printf(TEXT("START ZA %d s    /    příprava"),Time),102,Aqua);
-        else if (S.Phase==Tide::Locked || S.Phase==Tide::Resuming)
-            Pill(FString::Printf(TEXT("%s    /    %d"),S.Phase==Tide::Locked?TEXT("NA START"):TEXT("POKRAČUJEME"),Time),CY-103,Orange);
         else if (S.Phase==Tide::Paused) Pill(FString::Printf(TEXT("PAUZA   /   čekám na návrat   •   %d s"),Time),102,Orange,520);
+        else if (Opening && !P.Safe() && P.Alive() && D.Kill<=0) Pill(TEXT("START"),102,S.Teams?Own:Aqua,186);
         else if (P.Safe())
         {
             // The two limits run concurrently. Distance is radial, not total travel.
             const int Time10=FMath::CeilToInt(P.ShieldLeft()*10.-1.e-6);
             const int Range10=FMath::CeilToInt(P.RadiusLeft(D.Rules.ProtectionRadius)*.1);
-            Pill(FString::Printf(TEXT("OCHRANA    %d,%d s    /    %d,%d m"),Time10/10,Time10%10,
-                Range10/10,Range10%10),102,Aqua,342);
+            const FString Protection=FString::Printf(TEXT("OCHRANA    %d,%d s    •    %d,%d m"),
+                Time10/10,Time10%10,Range10/10,Range10%10);
+            Pill(Opening?TEXT("START    /    ")+Protection:Protection,102,Aqua,Opening?422:342);
             const double Fraction=FMath::Min(P.ShieldLeft()/P.Shield,P.RadiusLeft(D.Rules.ProtectionRadius)/D.Rules.ProtectionRadius);
-            Box(CX-171,141,342.f*float(Fraction),3,Aqua);
+            Box(CX-(Opening?211:171),141,(Opening?422.f:342.f)*float(Fraction),3,Aqua);
         }
-        else if (S.Phase==Tide::Extra) Pill(TEXT("SHODA   /   prodloužení"),102,Orange);
-        else if (D.Kill>0) Pill(TEXT("SOUPEŘ VYŘAZEN"),102,Orange,246);
+        else if (D.Kill>0 && P.Alive()) Pill(TEXT("SOUPEŘ VYŘAZEN"),102,Orange,246);
+        else if (S.Phase==Tide::Extra) Pill(TEXT("PRODLOUŽENÍ"),102,Orange,255);
         if (!P.Alive())
         {
             Box(0,0,W,H,Color(.08f,.005f,.015f,.50f));
-            Pill(TEXT("VYŘAZEN"),CY-47,Coral,360);
             const int Tenths=FMath::Max(0,FMath::CeilToInt(P.Return*10.-1.e-6));
-            Pill(FString::Printf(TEXT("Návrat za %d,%d s"),Tenths/10,Tenths%10),CY+2,White,360);
+            const float X=CX-232,Y=CY-49;
+            Box(X,Y,464,101,Shade);
+            Box(X,Y,4,101,Coral);
+            const bool Held=S.Frozen();
+            Meter(X+56,Y+50,33,Held?0:R->Steady?.05f*Tenths:float(P.Return*.5),Coral);
+            Text(Held?TEXT("II"):FString::Printf(TEXT("%d,%d"),Tenths/10,Tenths%10),X+56,Y+32,26,White,.5);
+            Text(TEXT("VYŘAZENÍ"),X+115,Y+15,26,Coral);
+            Text(Held?TEXT("Návrat po obnovení hry"):TEXT("Automatický návrat do hry"),X+115,Y+51,21,White);
             Pill(FString::Printf(TEXT("Ochrana 0,9 s    •    končí střelbou, sběrem či za hranicí %d m"),
-                int(D.Rules.ProtectionRadius/100.)),CY+56,Aqua,650);
+                int(D.Rules.ProtectionRadius/100.)),CY+62,Aqua,650);
             return;
         }
         if (S.Cycle && (S.Phase==Tide::Play || S.Phase==Tide::Extra))
@@ -277,7 +342,17 @@ void AFlowHUD::DrawHUD()
             const TCHAR* Names[]={TEXT("ODLIV"),TEXT("POZOR   /   VZESTUP ZA"),TEXT("STOUPÁ"),TEXT("PŘÍLIV"),TEXT("KLESÁ")};
             Box(30,86,318,65,Panel); Box(30,86,5,65,Ink);
             Text(FString::Printf(TEXT("%s   %d s"),Names[int(Phase)],Seconds),48,94,21,Ink);
-            Text(FString::Printf(TEXT("JÍMKA    %.2f m     /     3 m"),Level*.001).Replace(TEXT("."),TEXT(",")),48,123,17,White);
+            Text(FString::Printf(TEXT("HLADINA    %.2f m"),Level*.001).Replace(TEXT("."),TEXT(",")),48,123,17,White);
+            // Five segments map the actual 55 / 5 / 10 / 40 / 10 s cycle.
+            for(int J=0;J<5;++J)
+            {
+                const int A=J?D.Basin.Boundary[J-1]:0;
+                const int B=D.Basin.Boundary[J];
+                const float Start=208+128.f*A/D.Basin.Boundary[4];
+                const float Len=128.f*(B-A)/D.Basin.Boundary[4]-2;
+                Box(Start,130,Len,6,J==int(Phase)?Ink:J==1?Orange:Color(.13f,.25f,.31f));
+            }
+            Box(207+128.f*Kt/D.Basin.Boundary[4],126,2,14,White);
             Box(30,151,318,4,Shade); Box(30,151,318.f*Level/D.Basin.Top,4,Ink);
 
             const auto Foot=R->Feet();
