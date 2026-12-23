@@ -67,7 +67,7 @@ Každá aréna má dva až tři stavy a v pevném intervalu mezi nimi přepíná
 | Mapa | Prostředí | Co se mění | Náročnost |
 |---|---|---|---|
 | [Zatmění](Zatmeni.md) | Solární relé | Den se zraňujícím paprskem uprostřed, za zatmění tma a volný střed | Zóna poškození a obraz |
-| [Odstředivka](Odstredivka.md) | Rotační prstenec stanice | Běžná a nízká tíže | Jedno číslo v pohybu |
+| [Odstředivka](Odstredivka.md) | Hala stanice s vnějším pláštěm, 96 × 80 m | V hale běžná a nízká tíže, na plášti trvale nízká | Tíže podle času a místa, 24 stojanů místo 16 |
 | [Příliv](Priliv-zaplavovani.md) | Pobřežní elektrárna, stávající mapa | Moře zaplavuje jímku, spodní patro je nedostupné nebo zraňuje | Jedna vodorovná plocha |
 | [Reaktor](Reaktor.md) | Jádro elektrárny | Štíty kolem středu se na 20 s spustí a odkryjí velké brnění, při zavření projde puls | [Pohyblivé kolize](Pohyblive-kolize.md) |
 | [Překladiště](Prekladiste.md) | Nákladní dok | Jeřáby přestavují šest kontejnerů mezi třemi rozestaveními, řada kontejnerů tvoří most | [Pohyblivé kolize](Pohyblive-kolize.md) |

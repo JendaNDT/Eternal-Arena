@@ -3,20 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Odstředivka – 3D model mapy</title>
-<meta name="claude:search" content="Interaktivní 3D model herní arény Odstředivka pro arena střílečku. Modelem lze otáčet, přepínat pohledy a střídat dva stavy haly: plný chod s běžnou tíží a volnoběh s nízkou tíží. Tmavá sci-fi hala se šachtou uprostřed, galerií, věžemi a zavěšenou lávkou; figurka ukazuje dráhu skoku. Level design, greybox, blockout.">
+<title>Odstředivka – větší návrh</title>
+<meta name="claude:search" content="Interaktivní 3D model herní arény Odstředivka, větší návrh 96 × 80 m. Modelem jde otáčet, přepínat pohledy a střídat běžnou a nízkou tíži v hale. Kolem haly vede vnější plášť s lodí, tunelem, rozbitou lávkou a ostrovem s anténou, kde je tíže nízká pořád. Tmavé sci-fi, level design, greybox, blockout.">
 <style>
-html,body{margin:0;height:100%;background:#0E1116;color:#E8EDF2;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:#07090C;color:#E8EDF2;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-#top{position:fixed;left:12px;top:12px;right:12px;pointer-events:none}
-#top h1{margin:0;font-size:18px;letter-spacing:.08em;text-transform:uppercase}
-#state{margin-top:4px;font-size:14px;font-weight:600}
-#hint{margin-top:2px;font-size:13px;color:#9FB0C0}
-#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:linear-gradient(transparent,rgba(14,17,22,.9) 40%)}
+#top{position:fixed;left:12px;top:12px;right:12px;pointer-events:none;text-shadow:0 1px 3px #000}
+#top h1{margin:0;font-size:20px}
+#state{margin-top:4px;font-size:15px;font-weight:600;color:var(--acc)}
+#hint{margin-top:2px;font-size:13px;color:#A9B8C6;max-width:60ch}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:linear-gradient(transparent,rgba(7,9,12,.9) 40%)}
 button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #47627F;background:#18202A;color:#E8EDF2;font:600 14px system-ui,sans-serif}
 button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #toggle{background:var(--acc);border-color:var(--acc);color:#0E1116}
-#err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:#9FB0C0}
+#err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:#A9B8C6}
+@media (max-width:600px){button{padding:0 10px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -25,252 +27,378 @@ button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
 <div id="top">
   <h1>Odstředivka</h1>
   <div id="state"></div>
-  <div id="hint">Táhni pro otáčení, dvěma prsty přibližuj. Bílá figurka ukazuje skok z galerie.</div>
+  <div id="hint">Táhni pro otáčení, dvěma prsty nebo kolečkem přibližuj. Bílé figurky ukazují skok v hale a skok venku.</div>
 </div>
 <div id="bar">
   <button id="toggle" type="button"></button>
   <button data-view="all" type="button">Celek</button>
   <button data-view="top" type="button">Shora</button>
-  <button data-view="gal" type="button">Z galerie</button>
-  <button data-view="osa" type="button">Z osy</button>
+  <button data-view="shaft" type="button">Šachta</button>
+  <button data-view="ship" type="button">Loď</button>
+  <button data-view="north" type="button">Rozbitá lávka</button>
+  <button data-view="east" type="button">Anténa</button>
+  <button data-view="south" type="button">Tunel</button>
 </div>
 <div id="err">3D zobrazení se v tomto prohlížeči nepodařilo spustit.</div>
+<script id="map" type="application/json">
+{
+  "schema": 1,
+  "id": "Odstredivka",
+  "revision": "Navrh-02",
+  "status": "draft: no tool or code reads this file yet, see Docs/Odstredivka.md",
+  "frame": "m: east,south,up; yaw clockwise from east; points at feet",
+  "arena": {
+    "size": [96, 80],
+    "ceiling": 16,
+    "shell": 0.4,
+    "kill_below": -6,
+    "void": true,
+    "shaft_xyxy": [36, 28, 60, 52]
+  },
+  "players": "4-8",
+  "landmark": "Ship on the west, antenna on the east",
+  "gravity_cycle": {"full": 20, "low": 5.5, "full_s": 60, "warn_s": 5, "low_s": 30, "ramp_s": 1.5},
+  "gravity_zones": {"rule": "position of the feet at the start of the movement step; inside core_xyxy the cycle applies, elsewhere outside", "core_xyxy": [16, 8, 80, 72], "outside": 5.5},
+  "notes": {"decks_xyxyz": "fifth value is the top surface, solid down to the floor", "slabs_xyxyz": "fifth value is the top surface, thickness 0.4", "plats_xyxyzz": "floor pieces: bottom and top", "walls_xyxyzz": "bottom and top"},
+  "plats_xyxyzz": {
+    "CoreN": [16, 8, 80, 18, -1.2, 0],
+    "CoreS": [16, 62, 80, 72, -1.2, 0],
+    "CoreW": [16, 18, 26, 62, -1.2, 0],
+    "CoreE": [70, 18, 80, 62, -1.2, 0],
+    "Dock": [0, 0, 16, 80, -1.2, 0],
+    "NorthW": [16, 0, 40, 8, -1.2, 0],
+    "NorthE": [56, 0, 80, 8, -1.2, 0],
+    "NorthIsle": [46, 1, 50, 5, -1.2, 0],
+    "South": [16, 72, 80, 80, -1.2, 0],
+    "EastN": [80, 0, 96, 28, -1.2, 0],
+    "EastS": [80, 60, 96, 80, -1.2, 0],
+    "EastIsle": [83, 38, 95, 50, 2.8, 4]
+  },
+  "decks_xyxyz": {
+    "G1": [26, 18, 70, 28, 4],
+    "G2": [26, 52, 70, 62, 4],
+    "G3": [26, 28, 36, 52, 4],
+    "G4": [60, 28, 70, 52, 4],
+    "Pillar": [46, 38, 50, 42, 4],
+    "V1": [26, 18, 34, 26, 8],
+    "V2": [62, 18, 70, 26, 8],
+    "V3": [26, 54, 34, 62, 8],
+    "V4": [62, 54, 70, 62, 8]
+  },
+  "slabs_xyxyz": {
+    "Walkway": [47, 28, 49, 38, 4],
+    "Axis1": [34, 26, 62, 29, 12],
+    "Axis2": [34, 51, 62, 54, 12],
+    "Axis3": [34, 29, 37, 51, 12],
+    "Axis4": [59, 29, 62, 51, 12],
+    "ShipRoof": [3, 26, 10, 46, 4],
+    "TunnelRoof1": [28, 73, 42, 80, 4],
+    "TunnelRoof2": [46, 73, 60, 80, 4],
+    "TunnelRoof3": [42, 73, 46, 75, 4],
+    "TunnelRoof4": [42, 78, 46, 80, 4]
+  },
+  "walls_xyxyzz": {
+    "HullN1": [15, 7, 26, 8, 0, 16],
+    "HullN2": [32, 7, 81, 8, 0, 16],
+    "HullN_door": [26, 7, 32, 8, 4, 16],
+    "HullS1": [15, 72, 64, 73, 0, 16],
+    "HullS2": [70, 72, 81, 73, 0, 16],
+    "HullS_door": [64, 72, 70, 73, 4, 16],
+    "HullW1": [15, 8, 16, 37, 0, 16],
+    "HullW2": [15, 37, 16, 43, 0, 4],
+    "HullW3": [15, 37, 16, 43, 10.5, 16],
+    "HullW4": [15, 43, 16, 54, 0, 16],
+    "HullW_door": [15, 54, 16, 60, 4, 16],
+    "HullW5": [15, 60, 16, 72, 0, 16],
+    "HullE1": [80, 8, 81, 20, 0, 16],
+    "HullE_door": [80, 20, 81, 26, 4, 16],
+    "HullE2": [80, 26, 81, 37, 0, 16],
+    "HullE3": [80, 37, 81, 43, 2.8, 4],
+    "HullE4": [80, 37, 81, 43, 10.5, 16],
+    "HullE5": [80, 43, 81, 72, 0, 16],
+    "ShipW": [3, 26, 3.4, 46, 0, 3.6],
+    "ShipE1": [9.6, 26, 10, 34, 0, 3.6],
+    "ShipE2": [9.6, 38, 10, 46, 0, 3.6],
+    "Crate1": [9, 12, 12, 15, 0, 2],
+    "Crate2": [3, 14, 6, 17, 0, 4],
+    "Crate3": [8, 56, 11, 59, 0, 2],
+    "Crate4": [2, 66, 5, 69, 0, 4],
+    "Crate5": [32, 0.4, 35, 4.5, 0, 4],
+    "Crate6": [73, 0.4, 76, 4.5, 0, 4],
+    "TunnelWall": [28, 79.6, 60, 80, 0, 3.6],
+    "TunnelBlock1": [35, 75.5, 37, 77.5, 0, 3.6],
+    "TunnelBlock2": [51, 75.5, 53, 77.5, 0, 3.6],
+    "Panel1": [84, 4, 90, 4.4, 0, 3],
+    "Panel2": [87, 10, 93, 10.4, 0, 3],
+    "Panel3": [84, 67, 90, 67.4, 0, 3],
+    "Panel4": [87, 76, 93, 76.4, 0, 3],
+    "Antenna": [88.5, 47, 89.5, 48, 4, 14],
+    "RailW1": [0, 0, 0.4, 22, 0, 1.2],
+    "RailW2": [0, 50, 0.4, 80, 0, 1.2],
+    "RailNW": [0.4, 0, 26, 0.4, 0, 1.2],
+    "RailNE": [70, 0, 96, 0.4, 0, 1.2],
+    "RailSW": [0.4, 79.6, 28, 80, 0, 1.2],
+    "RailSE": [70, 79.6, 96, 80, 0, 1.2],
+    "RailE1": [95.6, 0.4, 96, 18, 0, 1.2],
+    "RailE2": [95.6, 66, 96, 79.6, 0, 1.2]
+  },
+  "ramps": {
+    "R1": {
+      "low": [18, 40, 0],
+      "high": [26, 40, 4],
+      "width": 6,
+      "shape": "wedge"
+    },
+    "R2": {
+      "low": [78, 40, 0],
+      "high": [70, 40, 4],
+      "width": 6,
+      "shape": "wedge"
+    },
+    "R3": {
+      "low": [48, 10, 0],
+      "high": [48, 18, 4],
+      "width": 6,
+      "shape": "wedge"
+    },
+    "R4": {
+      "low": [48, 70, 0],
+      "high": [48, 62, 4],
+      "width": 6,
+      "shape": "wedge"
+    },
+    "R5": {
+      "low": [42, 21, 4],
+      "high": [34, 21, 8],
+      "width": 4,
+      "shape": "wedge"
+    },
+    "R6": {
+      "low": [54, 21, 4],
+      "high": [62, 21, 8],
+      "width": 4,
+      "shape": "wedge"
+    },
+    "R7": {
+      "low": [42, 59, 4],
+      "high": [34, 59, 8],
+      "width": 4,
+      "shape": "wedge"
+    },
+    "R8": {
+      "low": [54, 59, 4],
+      "high": [62, 59, 8],
+      "width": 4,
+      "shape": "wedge"
+    }
+  },
+  "passages": {
+    "DoorN": [26, 7, 32, 8, 0, 4],
+    "DoorE": [80, 20, 81, 26, 0, 4],
+    "DoorS": [64, 72, 70, 73, 0, 4],
+    "DoorW": [15, 54, 16, 60, 0, 4],
+    "HatchW": [15, 37, 16, 43, 4, 10.5],
+    "HatchE": [80, 37, 81, 43, 4, 10.5]
+  },
+  "spawns_xyzyaw": {
+    "S1": [21, 24, 0, 0],
+    "S2": [21, 34, 0, 0],
+    "S3": [21, 56, 0, 0],
+    "S4": [75, 24, 0, 180],
+    "S5": [75, 46, 0, 180],
+    "S6": [75, 56, 0, 180],
+    "S7": [32, 13, 0, 90],
+    "S8": [54, 13, 0, 90],
+    "S9": [64, 13, 0, 90],
+    "S10": [32, 67, 0, 270],
+    "S11": [42, 67, 0, 270],
+    "S12": [64, 67, 0, 270],
+    "S13": [31, 32, 4, 0],
+    "S14": [65, 48, 4, 180],
+    "S15": [1.5, 3, 0, 45],
+    "S16": [4.5, 77, 0, 315],
+    "S17": [19, 1.5, 0, 45],
+    "S18": [79, 2, 0, 135],
+    "S19": [93.5, 12, 0, 180],
+    "S20": [89.5, 74.5, 0, 180]
+  },
+  "pickups": {
+    "W1": [30, 40, 4, "piston"],
+    "W2": [66, 40, 4, "piston"],
+    "W3": [48, 52.5, 12, "spindle"],
+    "W4": [21, 13, 0, "comb"],
+    "W5": [75, 67, 0, "comb"],
+    "B1": [48, 40, 4, "plate50"],
+    "B2": [66, 22, 8, "plate25"],
+    "B3": [30, 58, 8, "plate25"],
+    "H1": [75, 13, 0, "health25"],
+    "H2": [21, 67, 0, "health25"],
+    "H3": [48, 21, 4, "health25"],
+    "H4": [48, 59, 4, "health25"],
+    "M1": [36, 13, 0, "ammo"],
+    "M2": [60, 67, 0, "ammo"],
+    "M3": [21, 52, 0, "ammo"],
+    "M4": [75, 28, 0, "ammo"],
+    "W6": [6.5, 36, 0, "comb"],
+    "W7": [86, 41, 4, "piston"],
+    "B4": [48, 3, 0, "plate50"],
+    "B5": [34, 76.5, 4, "plate25"],
+    "H5": [44, 76.5, 0, "health25"],
+    "H6": [88, 7, 0, "health25"],
+    "M5": [90, 70.5, 0, "ammo"],
+    "M6": [7, 73, 0, "ammo"]
+  }
+}
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-// Mapa v metrech: x na východ, z na jih, y nahoru. Shodné s půdorysem 64 x 64 m.
+// Model se staví z dat mapy (Design/Odstredivka.json). V datech x, y, výška; tady x, z, y.
+const M = JSON.parse(document.getElementById('map').textContent);
+const OUT = M.gravity_zones.outside;
 const STATES = {
-  full: { name: 'Plný chod', g: 20, v: 8, acc: 0x5CC8E8, css: '#5CC8E8', next: 'Přepnout na volnoběh' },
-  low:  { name: 'Volnoběh', g: 5.5, v: 10.2, acc: 0xF2A33A, css: '#F2A33A', next: 'Přepnout na plný chod' }
+  full: { name: 'Plný chod', g: M.gravity_cycle.full, v: 8, acc: 0x5CC8E8, css: '#5CC8E8', next: 'Přepnout na volnoběh' },
+  low: { name: 'Volnoběh', g: M.gravity_cycle.low, v: 10.2, acc: 0xF2A33A, css: '#F2A33A', next: 'Přepnout na plný chod' }
 };
 let state = 'full';
 const canvas = document.getElementById('c');
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); }
 catch (e) { document.getElementById('err').style.display = 'flex'; throw e; }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x07090C);
-const camera = new THREE.PerspectiveCamera(55, 1, 0.3, 400);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05070A);
+const camera = new THREE.PerspectiveCamera(55, 1, 0.3, 700);
 const controls = new OrbitControls(camera, canvas);
-controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI * 0.495;
-controls.minDistance = 2; controls.maxDistance = 160;
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.55; controls.minDistance = 2; controls.maxDistance = 220;
 
-// --- materiály
-const C = { floor: 0x1B2430, gallery: 0x2C3B4D, tower: 0x47627F, ramp: 0x3A4D63, osa: 0x56708C };
-const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, metalness: 0.15 });
-const accentMat = new THREE.MeshBasicMaterial({ color: STATES.full.acc });
-const hazardMat = new THREE.MeshBasicMaterial({ color: 0xE5484D });
-const edgeMat = new THREE.LineBasicMaterial({ color: 0x7C93AD, transparent: true, opacity: 0.45 });
-const world = new THREE.Group(); scene.add(world);
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .85, metalness: .15, ...o });
+const accent = new THREE.MeshBasicMaterial({ color: STATES.full.acc });
+const hazard = new THREE.MeshBasicMaterial({ color: 0xE5484D });
+const violet = new THREE.MeshBasicMaterial({ color: 0xB58BFF });
+const edge = new THREE.LineBasicMaterial({ color: 0x7C93AD, transparent: true, opacity: .45 });
+const mCore = mat(0x1B2430), mOut = mat(0x37334A), mDeck = mat(0x2C3B4D), mTower = mat(0x47627F), mRamp = mat(0x3A4D63),
+  mAxis = mat(0x56708C), mShip = mat(0xA9B4BF), mCrate = mat(0x6A5B7E), mPanel = mat(0x2B4C9B), mTunnel = mat(0x4C4664), mRail = mat(0x6B6880),
+  mHull = mat(0x4A5A6C, { transparent: true, opacity: .16, depthWrite: false });
 
-function box(x0, x1, y0, y1, z0, z1, material, edges = true) {
-  const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
-  const m = new THREE.Mesh(g, material);
-  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-  world.add(m);
-  if (edges) { const l = new THREE.LineSegments(new THREE.EdgesGeometry(g), edgeMat); l.position.copy(m.position); world.add(l); }
-  return m;
+function box(x0, z0, x1, z1, y0, y1, m, lines = true) {
+  const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), o = new THREE.Mesh(g, m);
+  o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); scene.add(o);
+  if (lines) { const l = new THREE.LineSegments(new THREE.EdgesGeometry(g), edge); l.position.copy(o.position); scene.add(l); }
+  return o;
 }
-// Rampa: kvádr, jehož horní hrana na nízkém konci klesne k zemi. rot otáčí směr stoupání.
-function ramp(cx, cz, len, wid, y0, y1, rot, material) {
-  const g = new THREE.BoxGeometry(len, y1 - y0, wid);
-  const p = g.attributes.position, h = (y1 - y0) / 2;
+function ramp({ low, high, width }) {
+  const dx = high[0] - low[0], dz = high[1] - low[1], len = Math.hypot(dx, dz), y0 = low[2], y1 = high[2];
+  const g = new THREE.BoxGeometry(len, y1 - y0, width), p = g.attributes.position, h = (y1 - y0) / 2;
   for (let i = 0; i < p.count; i++) if (p.getY(i) > 0 && p.getX(i) < 0) p.setY(i, -h);
   g.computeVertexNormals();
-  const m = new THREE.Mesh(g, material);
-  m.position.set(cx, (y0 + y1) / 2, cz); m.rotation.y = rot; world.add(m);
-  const l = new THREE.LineSegments(new THREE.EdgesGeometry(g), edgeMat);
-  l.position.copy(m.position); l.rotation.y = rot; world.add(l);
-}
-
-// --- hala: vnitřní strany stěn a stropu (zvenku je skrz ně vidět dovnitř)
-function wallTexture(low) {
-  const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 512;
-  const x = cv.getContext('2d');
-  x.fillStyle = '#141A22'; x.fillRect(0, 0, 2048, 512);
-  x.fillStyle = '#03050A'; x.fillRect(0, 96, 2048, 176);
-  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 260; i++) {
-    const px = rnd() * 2048, py = 100 + rnd() * 168, a = 0.35 + rnd() * 0.65;
-    x.fillStyle = `rgba(232,237,242,${a})`;
-    if (low) { x.beginPath(); x.arc(px, py, 1 + rnd() * 1.6, 0, 7); x.fill(); }
-    else x.fillRect(px, py, 30 + rnd() * 70, 2);
+  for (const o of [new THREE.Mesh(g, mRamp), new THREE.LineSegments(new THREE.EdgesGeometry(g), edge)]) {
+    o.position.set((low[0] + high[0]) / 2, (y0 + y1) / 2, (low[1] + high[1]) / 2); o.rotation.y = -Math.atan2(dz, dx); scene.add(o);
   }
-  x.fillStyle = '#1B2430';
-  for (let i = 0; i < 2048; i += 128) x.fillRect(i - 6, 96, 12, 176);
-  x.fillStyle = low ? '#F2A33A' : '#5CC8E8';
-  x.fillRect(0, 84, 2048, 6); x.fillRect(0, 278, 2048, 4);
-  x.strokeStyle = '#222C38'; x.lineWidth = 2;
-  for (let i = 0; i < 2048; i += 64) { x.beginPath(); x.moveTo(i, 290); x.lineTo(i, 512); x.stroke(); }
-  const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
-  return t;
 }
-const wallTex = { full: wallTexture(false), low: wallTexture(true) };
-const wallMat = new THREE.MeshBasicMaterial({ map: wallTex.full, side: THREE.BackSide });
-const ceilMat = new THREE.MeshBasicMaterial({ color: 0x10151C, side: THREE.BackSide });
-const none = new THREE.MeshBasicMaterial({ visible: false });
-const hall = new THREE.Mesh(new THREE.BoxGeometry(64, 16, 64), [wallMat, wallMat, ceilMat, none, wallMat, wallMat]);
-hall.position.set(32, 8, 32); world.add(hall);
+const outline = (a, y, m, w = .25) => {
+  const [x0, z0, x1, z1] = a;
+  box(x0, z0, x1, z0 + w, y, y + .07, m, false); box(x0, z1 - w, x1, z1, y, y + .07, m, false);
+  box(x0, z0, x0 + w, z1, y, y + .07, m, false); box(x1 - w, z0, x1, z1, y, y + .07, m, false);
+};
 
-// --- podlaha obvodu (0 m)
-const mF = mat(C.floor);
-box(0, 64, -0.4, 0, 0, 10, mF); box(0, 64, -0.4, 0, 54, 64, mF);
-box(0, 10, -0.4, 0, 10, 54, mF); box(54, 64, -0.4, 0, 10, 54, mF);
-// --- galerie (4 m) kolem šachty 20..44, bloky sahají až na dno šachty
-const mG = mat(C.gallery);
-box(10, 54, -6, 4, 10, 20, mG); box(10, 54, -6, 4, 44, 54, mG);
-box(10, 20, -6, 4, 20, 44, mG); box(44, 54, -6, 4, 20, 44, mG);
-// --- dno šachty, sloup a lávka
-box(20, 44, -6.2, -6, 20, 44, new THREE.MeshBasicMaterial({ color: 0x6E1B20 }), false);
-box(30, 34, -6, 4, 30, 34, mG);
-box(31, 33, 3.6, 4, 20, 30, mat(C.ramp));
-// výstražný obrys šachty
-box(20, 44, 4, 4.08, 20, 20.3, hazardMat, false); box(20, 44, 4, 4.08, 43.7, 44, hazardMat, false);
-box(20, 20.3, 4, 4.08, 20, 44, hazardMat, false); box(43.7, 44, 4, 4.08, 20, 44, hazardMat, false);
-// --- věže (8 m)
-const mT = mat(C.tower);
-for (const [x, z] of [[10, 10], [46, 10], [10, 46], [46, 46]]) box(x, x + 8, 4, 8, z, z + 8, mT);
-// --- rampy 0 -> 4 m a 4 -> 8 m
-const mR = mat(C.ramp), H = Math.PI / 2;
-ramp(6, 32, 8, 6, 0, 4, 0, mR); ramp(58, 32, 8, 6, 0, 4, Math.PI, mR);
-ramp(32, 6, 8, 6, 0, 4, -H, mR); ramp(32, 58, 8, 6, 0, 4, H, mR);
-ramp(22, 13, 8, 4, 4, 8, Math.PI, mR); ramp(42, 13, 8, 4, 4, 8, 0, mR);
-ramp(22, 51, 8, 4, 4, 8, Math.PI, mR); ramp(42, 51, 8, 4, 4, 8, 0, mR);
-// --- osa (12 m): zavěšený rám, dostupný jen za volnoběhu
-const mO = mat(C.osa);
-const osa = [box(18, 46, 11.6, 12, 18, 21, mO), box(18, 46, 11.6, 12, 43, 46, mO), box(18, 21, 11.6, 12, 21, 43, mO), box(43, 46, 11.6, 12, 21, 43, mO)];
-const osaGlow = [box(18, 46, 12, 12.06, 18, 18.25, accentMat, false), box(18, 46, 12, 12.06, 45.75, 46, accentMat, false),
-  box(18, 18.25, 12, 12.06, 18, 46, accentMat, false), box(45.75, 46, 12, 12.06, 18, 46, accentMat, false)];
-for (const [x, z] of [[19.5, 19.5], [44.5, 19.5], [19.5, 44.5], [44.5, 44.5]]) box(x - 0.08, x + 0.08, 12, 16, z - 0.08, z + 0.08, mO, false);
-// --- světelné pásy: strop a hrany galerie
-box(8, 56, 15.9, 16, 8, 8.4, accentMat, false); box(8, 56, 15.9, 16, 55.6, 56, accentMat, false);
-box(8, 8.4, 15.9, 16, 8, 56, accentMat, false); box(55.6, 56, 15.9, 16, 8, 56, accentMat, false);
-box(10, 54, 4, 4.06, 10, 10.2, accentMat, false); box(10, 54, 4, 4.06, 53.8, 54, accentMat, false);
-box(10, 10.2, 4, 4.06, 10, 54, accentMat, false); box(53.8, 54, 4, 4.06, 10, 54, accentMat, false);
+for (const [k, b] of Object.entries(M.plats_xyxyzz)) box(...b, k.startsWith('Core') ? mCore : mOut);
+for (const [k, b] of Object.entries(M.decks_xyxyz)) {
+  const tower = k[0] === 'V';
+  box(b[0], b[1], b[2], b[3], tower ? 4 : k === 'Pillar' ? -6 : 0, b[4], tower ? mTower : mDeck);
+}
+for (const [k, b] of Object.entries(M.slabs_xyxyz))
+  box(b[0], b[1], b[2], b[3], b[4] - .4, b[4], k.startsWith('Axis') ? mAxis : k.startsWith('Ship') ? mShip : k.startsWith('Tunnel') ? mTunnel : mRamp);
+for (const [k, b] of Object.entries(M.walls_xyxyzz))
+  box(...b, k.startsWith('Hull') ? mHull : k.startsWith('Ship') ? mShip : k.startsWith('Panel') ? mPanel : k.startsWith('Crate') ? mCrate : k.startsWith('Rail') ? mRail : mTunnel);
+Object.values(M.ramps).forEach(ramp);
+outline(M.arena.shaft_xyxy, 4, hazard, .3);
+outline([26, 18, 70, 62], 4, accent);
+outline(M.plats_xyxyzz.NorthIsle, 0, hazard, .2); outline(M.plats_xyxyzz.EastIsle, 4, hazard, .25);
+for (const [x0, z0, z1] of [[39.7, 0, 7], [56, 0, 7]]) box(x0, z0, x0 + .3, z1, 0, .07, hazard, false);
+for (const [z0] of [[27.7], [60]]) box(81, z0, 96, z0 + .3, 0, .07, hazard, false);
+const axisGlow = Object.entries(M.slabs_xyxyz).filter(([k]) => k.startsWith('Axis')).map(([, b]) => box(b[0], b[1], b[2], b[3], 12, 12.05, accent, false));
+// svítící rámy průchodů mezi halou a pláštěm
+for (const [x0, z0, x1, z1, y0, y1] of Object.values(M.passages)) {
+  const alongX = x1 - x0 > z1 - z0, t = .25;
+  for (const s of [0, 1]) alongX ? box(s ? x1 - t : x0, z0 - .1, s ? x1 : x0 + t, z1 + .1, y0, y1, violet, false) : box(x0 - .1, s ? z1 - t : z0, x1 + .1, s ? z1 : z0 + t, y0, y1, violet, false);
+  box(x0 - (alongX ? 0 : .1), z0 - (alongX ? .1 : 0), x1 + (alongX ? 0 : .1), z1 + (alongX ? .1 : 0), y1 - t, y1, violet, false);
+}
+// setrvačník pod šachtou ukazuje stav tíže
+const wheel = new THREE.Group(); wheel.position.set(48, -9, 40); scene.add(wheel);
+const ring = new THREE.Mesh(new THREE.TorusGeometry(10, .7, 8, 48), accent); ring.rotation.x = Math.PI / 2; wheel.add(ring);
+for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(20, .5, .6), mAxis); s.rotation.y = i * Math.PI / 6; wheel.add(s); }
 
-// --- předměty: [x, z, výška podlahy, barva]
-const PICK = [
-  [14, 32, 4, 0xF2A33A], [50, 32, 4, 0xF2A33A],            // Píst
-  [5, 5, 0, 0x6FCF7C], [59, 59, 0, 0x6FCF7C],              // Hřeben
-  [32, 44.5, 12, 0xB58BFF],                                // Vřeteno
-  [32, 32, 4, 0x5CC8E8], [50, 14, 8, 0x5CC8E8], [14, 50, 8, 0x5CC8E8], // brnění
-  [59, 5, 0, 0xFFFFFF], [5, 59, 0, 0xFFFFFF], [32, 13, 4, 0xFFFFFF], [32, 51, 4, 0xFFFFFF], // zdraví
-  [20, 5, 0, 0x9FB0C0], [44, 59, 0, 0x9FB0C0], [5, 44, 0, 0x9FB0C0], [59, 20, 0, 0x9FB0C0]  // munice
-];
-const picks = PICK.map(([x, z, y, c], i) => {
-  const big = i < 6;
-  const m = new THREE.Mesh(new THREE.OctahedronGeometry(big ? 0.7 : 0.45), new THREE.MeshBasicMaterial({ color: c }));
-  m.position.set(x, y + 1.3, z); world.add(m); return m;
+const COL = { piston: 0xF2A33A, comb: 0x6FCF7C, spindle: 0xB58BFF, plate50: 0x5CC8E8, plate25: 0x5CC8E8, health25: 0xFFFFFF, ammo: 0x9FB0C0 };
+const picks = Object.values(M.pickups).map(([x, z, y, t]) => {
+  const o = new THREE.Mesh(new THREE.OctahedronGeometry(['health25', 'ammo', 'plate25'].includes(t) ? .5 : .8), new THREE.MeshBasicMaterial({ color: COL[t] }));
+  o.position.set(x, y + 1.3, z); scene.add(o); return o;
 });
 
-// --- světla
-scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-scene.add(new THREE.HemisphereLight(0xbfd4ea, 0x1a2028, 0.6));
-const sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.position.set(-18, 40, 26); scene.add(sun);
-const accentLights = [[12, 12], [52, 12], [12, 52], [52, 52]].map(([x, z]) => {
-  const l = new THREE.PointLight(STATES.full.acc, 0.45, 0, 0); l.position.set(x, 13, z); scene.add(l); return l;
-});
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const sp = new Float32Array(2700);
+for (let i = 0; i < 900; i++) { const a = rnd() * 6.283, u = rnd() * 2 - 1, r = Math.sqrt(1 - u * u) * 380; sp.set([48 + r * Math.cos(a), u * 380, 40 + r * Math.sin(a)], i * 3); }
+const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xE8EDF2, size: 1.6 })));
 
-// --- prach, který se za volnoběhu vznáší
-const DUST = 260, dPos = new Float32Array(DUST * 3);
-for (let i = 0; i < DUST; i++) { dPos[i * 3] = 2 + Math.random() * 60; dPos[i * 3 + 1] = Math.random() * 15; dPos[i * 3 + 2] = 2 + Math.random() * 60; }
-const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
-const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xF2A33A, size: 0.12, transparent: true, opacity: 0.8 }));
-dust.visible = false; world.add(dust);
+scene.add(new THREE.AmbientLight(0xffffff, .45), new THREE.HemisphereLight(0xbfd4ea, 0x1a2028, .7));
+const sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.position.set(-30, 60, 45); scene.add(sun);
+const coreLight = new THREE.PointLight(STATES.full.acc, .6, 0, 0); coreLight.position.set(48, 13, 40); scene.add(coreLight);
 
-// --- figurka a dráha skoku z hrany galerie (x = 20, z = 26) přes šachtu
-const JZ = 26, RUN0 = 12, EDGE = 20, JUMP = 7, HALF = 0.96;
-const runner = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 1.08, 4, 10), new THREE.MeshBasicMaterial({ color: 0xFFFFFF }));
-world.add(runner);
-let arc = null;
-function buildArc() {
-  if (arc) { world.remove(arc); arc.geometry.dispose(); }
-  const S = STATES[state], pts = [];
-  for (let t = 0; t < 6; t += 0.04) {
-    const x = EDGE + S.v * t, y = 4 + JUMP * t - S.g * t * t / 2;
-    if (y < -6) break;
-    if (x >= 44 && y <= 4) { pts.push(new THREE.Vector3(x, 4.05, JZ)); break; }
-    pts.push(new THREE.Vector3(x, y + 0.05, JZ));
+// figurky: jedna skáče přes šachtu, druhá venku přes mezeru v severní lávce
+class Jumper {
+  constructor(from, edge, land, y, z, end) { Object.assign(this, { from, edge, land, y, z, end, t: 0, arc: null });
+    this.body = new THREE.Mesh(new THREE.CapsuleGeometry(.42, 1.08, 4, 10), new THREE.MeshBasicMaterial({ color: 0xFFFFFF })); scene.add(this.body); }
+  set(g, v, color) {
+    Object.assign(this, { g, v, t: 0 });
+    if (this.arc) { scene.remove(this.arc); this.arc.geometry.dispose(); }
+    const pts = [];
+    for (let t = 0; t < 6; t += .04) { const [x, y] = this.at(t); if (y < -6) break; pts.push(new THREE.Vector3(x, y + .06, this.z)); if (x >= this.land && y <= this.y) break; }
+    this.arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color, dashSize: .6, gapSize: .4 }));
+    this.arc.computeLineDistances(); scene.add(this.arc);
   }
-  arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: S.acc, dashSize: 0.5, gapSize: 0.4 }));
-  arc.computeLineDistances(); world.add(arc);
-}
-let jt = 0;
-function stepRunner(dt) {
-  const S = STATES[state]; jt += dt;
-  const tRun = (EDGE - RUN0) / S.v;
-  let x, y;
-  if (jt < tRun) { x = RUN0 + S.v * jt; y = 4; }
-  else {
-    const t = jt - tRun; x = EDGE + S.v * t; y = 4 + JUMP * t - S.g * t * t / 2;
-    if (x >= 44 && y <= 4) { y = 4; if (x > 52) jt = -0.6; }
-    else if (y < -6) jt = -0.8;
+  at(t) { return [this.edge + this.v * t, this.y + 7 * t - this.g * t * t / 2]; }
+  step(dt) {
+    this.t += dt; const run = (this.edge - this.from) / this.v; let x = this.from + this.v * this.t, y = this.y;
+    if (this.t > run) { [x, y] = this.at(this.t - run); if (x >= this.land && y <= this.y) { y = this.y; if (x > this.end) this.t = -.6; } else if (y < -6) this.t = -.8; }
+    this.body.visible = this.t >= 0; this.body.position.set(x, y + .96, this.z);
   }
-  runner.visible = jt >= 0;
-  runner.position.set(x, y + HALF + 0.42, JZ);
 }
+const inside = new Jumper(28, 36, 60, 4, 34, 68), outside = new Jumper(36.2, 40, 56, 0, 6.2, 63);
+outside.set(OUT, 8, 0xB58BFF);
 
-// --- přepínání stavu
-const toggle = document.getElementById('toggle'), label = document.getElementById('state');
-function applyState() {
-  const S = STATES[state];
-  accentMat.color.setHex(S.acc);
-  accentLights.forEach(l => l.color.setHex(S.acc));
-  wallMat.map = wallTex[state]; wallMat.needsUpdate = true;
-  dust.visible = state === 'low';
-  osaGlow.forEach(m => m.visible = state === 'low');
+const toggle = document.getElementById('toggle'), label = document.getElementById('state'), cz = n => String(n).replace('.', ',');
+function apply() {
+  const S = STATES[state]; accent.color.setHex(S.acc); coreLight.color.setHex(S.acc); axisGlow.forEach(o => o.visible = state === 'low');
   document.body.style.setProperty('--acc', S.css);
-  label.textContent = `${S.name} · tíže ${String(S.g).replace('.', ',')} m/s²`;
-  label.style.color = S.css;
-  toggle.textContent = S.next;
-  jt = 0; buildArc();
+  label.textContent = `${S.name} · tíže v hale ${cz(S.g)} m/s², venku pořád ${cz(OUT)} m/s²`;
+  toggle.textContent = S.next; inside.set(S.g, S.v, S.acc);
 }
-toggle.addEventListener('click', () => { state = state === 'full' ? 'low' : 'full'; applyState(); });
+toggle.addEventListener('click', () => { state = state === 'full' ? 'low' : 'full'; apply(); });
 
-// --- pohledy
 const VIEWS = {
-  all: { p: [-6, 36, 72], t: [32, 2, 32] },
-  top: { p: [32, 96, 32.5], t: [32, 0, 32] },
-  gal: { p: [13, 5.62, 40], t: [34, 5, 28] },
-  osa: { p: [44.5, 13.62, 38], t: [28, 2, 27] }
+  all: [[-14, 58, 108], [48, -2, 40]], top: [[48, 112, 40.5], [48, 0, 40]], shaft: [[29, 11, 56], [50, 2, 38]],
+  ship: [[-12, 14, 62], [8, 2, 38]], north: [[30, 11, -16], [50, 0, 6]], east: [[112, 17, 66], [86, 3, 42]], south: [[70, 12, 98], [44, 1, 74]]
 };
 function setView(k) {
-  const v = VIEWS[k]; camera.position.set(...v.p); controls.target.set(...v.t); controls.update();
+  const [p, t] = VIEWS[k], v = new THREE.Vector3(...p), c = new THREE.Vector3(...t);
+  if (camera.aspect < 1) v.sub(c).multiplyScalar(k === 'all' || k === 'top' ? 1.55 : 1.25).add(c);
+  camera.position.copy(v); controls.target.copy(c); controls.update();
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === k));
 }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 65 : 55; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize(); apply(); setView('all');
 
-function resize() {
-  const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 70 : 55; camera.updateProjectionMatrix();
-}
-addEventListener('resize', resize); resize();
-applyState(); setView('all');
-
-const still = matchMedia('(prefers-reduced-motion: reduce)');
-let last = performance.now();
-function frame(now) {
-  const dt = Math.min((now - last) / 1000, 0.05); last = now;
-  if (!still.matches) {
-    stepRunner(dt);
-    picks.forEach((m, i) => { m.rotation.y += dt * 1.2; });
-    if (state === 'full') wallTex.full.offset.x += dt * 0.06;
-    else {
-      const p = dustGeo.attributes.position;
-      for (let i = 0; i < DUST; i++) { let y = p.getY(i) + dt * 0.25; if (y > 15.5) y = 0.2; p.setY(i, y); }
-      p.needsUpdate = true;
-    }
-  } else { jt = 1.4; stepRunner(0); }
-  controls.update();
-  renderer.render(scene, camera);
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
-window.__odstredivka = { setView, toggle: () => toggle.click() };
+const still = matchMedia('(prefers-reduced-motion: reduce)'); let last = performance.now();
+if (still.matches) { inside.step(1.6); outside.step(1.6); }
+renderer.setAnimationLoop(now => {
+  const dt = Math.min((now - last) / 1000, .05); last = now;
+  if (!still.matches) { inside.step(dt); outside.step(dt); picks.forEach(o => o.rotation.y += dt * 1.2); wheel.rotation.y += dt * (state === 'full' ? 2.4 : .08); }
+  controls.update(); renderer.render(scene, camera);
+});
+window.__odstredivka = { setView, toggle: () => toggle.click(), pose(t) { inside.t = outside.t = 0; inside.step(t); outside.step(t); renderer.render(scene, camera); }, stop: () => renderer.setAnimationLoop(null) };
 </script>
 </body>
 </html>
